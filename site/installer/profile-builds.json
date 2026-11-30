@@ -88,6 +88,33 @@
       "delivery": "pending",
       "physical_installation": "pending",
       "vm_qualification": "pending"
+    },
+    {
+      "profile": "debian-kde",
+      "assembly": "passed",
+      "delivery": "signed",
+      "physical_installation": "pending",
+      "run": "https://github.com/aurora-silicon/debian-aurora/actions/runs/46061871131",
+      "source": "722af8ee059d7fff8a349bff221671f72486a80c",
+      "release": "https://github.com/aurora-silicon/debian-aurora/releases/download/payload-debian-kde-46061871131"
+    },
+    {
+      "profile": "debian-gnome",
+      "assembly": "passed",
+      "delivery": "signed",
+      "physical_installation": "pending",
+      "run": "https://github.com/aurora-silicon/debian-aurora/actions/runs/46061874410",
+      "source": "722af8ee059d7fff8a349bff221671f72486a80c",
+      "release": "https://github.com/aurora-silicon/debian-aurora/releases/download/payload-debian-gnome-46061874410"
+    },
+    {
+      "profile": "debian-minimal",
+      "assembly": "passed",
+      "delivery": "signed",
+      "physical_installation": "pending",
+      "run": "https://github.com/aurora-silicon/debian-aurora/actions/runs/46052707206",
+      "source": "722af8ee059d7fff8a349bff221671f72486a80c",
+      "release": "https://github.com/aurora-silicon/debian-aurora/releases/download/payload-debian-minimal-46052707206"
     }
   ]
 }
