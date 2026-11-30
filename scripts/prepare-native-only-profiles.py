@@ -140,12 +140,12 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
     allowed = set(manifest['supported'])
     legacy_models = set(json.loads((ROOT/'keys/supported-models-58.json').read_text())['supported'])
     expanded_models = set(json.loads((ROOT/'keys/supported-models-65.json').read_text())['supported'])
-    if allowed == legacy_models:
-        profiles = CORE_PROFILES
-    elif allowed == expanded_models:
-        profiles = PROFILES
-    else:
+    if allowed not in (legacy_models, expanded_models):
         raise ValueError('published model manifest does not match a release cohort')
+    profiles = CORE_PROFILES
+    optional_profile = source/'Profiles/omarchy-hyprland'
+    if allowed == expanded_models and (optional_profile.exists() or optional_profile.is_symlink()):
+        profiles = PROFILES
     has_debian = any((source/'Profiles'/profile).exists() or (source/'Profiles'/profile).is_symlink()
                      for profile in DEBIAN_PROFILES)
     if has_debian:
@@ -156,6 +156,20 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
     if ({path.name for path in profile_paths} != set(profiles)
             or any(path.is_symlink() or not path.is_dir() for path in profile_paths)):
         raise ValueError('profiles do not contain the complete published model cohort')
+    testing_root = 'fedora-gnome'
+    root_catalog = source/'catalog.json'
+    if allowed == expanded_models and (root_catalog.exists() or root_catalog.is_symlink()):
+        detached = source/'catalog.json.sig'
+        if (root_catalog.is_symlink() or detached.is_symlink()
+                or not root_catalog.is_file() or not detached.is_file()
+                or root_catalog.stat().st_size > 1048576 or detached.stat().st_size != 64):
+            raise ValueError('unsafe current Testing root catalog')
+        raw = root_catalog.read_bytes()
+        verify(raw, detached.read_bytes(), public)
+        model_profiles = {model.get('installationProfile') for model in json.loads(raw)['models']}
+        if len(model_profiles) != 1 or not model_profiles <= set(profiles):
+            raise ValueError('the current Testing root must identify one adopted profile')
+        testing_root, = model_profiles
     stage1_unqualified = set(manifest.get('stage1_unqualified', {})) & allowed
     now = int(time.time())
     issued = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -389,11 +403,11 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
             content = (source/name).read_bytes()
             (staged/name).write_bytes(channel_descriptor(content) if name == 'release.json' else content)
         for name in ('catalog.json', 'catalog.json.sig'):
-            (staged/name).write_bytes((staged/'Profiles/fedora-gnome'/name).read_bytes())
-        for lane in ('testing', 'edge-alpha'):
+            (staged/name).write_bytes((staged/'Profiles'/testing_root/name).read_bytes())
+        for lane, profile in (('testing', testing_root), ('edge-alpha', 'fedora-gnome')):
             (staged/'channels'/lane).mkdir(parents=True)
             (staged/'channels'/lane/'catalog.signed.json').write_bytes(
-                (staged/'Profiles/fedora-gnome/channels'/lane/'catalog.signed.json').read_bytes())
+                (staged/'Profiles'/profile/'channels'/lane/'catalog.signed.json').read_bytes())
         fedora_edge_proof = staged/'Profiles/fedora-gnome/channels/edge-alpha/edge-qualification.json'
         if fedora_edge_proof.is_file():
             (staged/'channels/edge-alpha/edge-qualification.json').write_bytes(fedora_edge_proof.read_bytes())

@@ -20,22 +20,34 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run):
     if len({(item['repository'], item['tag']) for item in items}) != len(items):
         raise ValueError('duplicate delivery in set')
     restore_manifest = None
+    testing_root_profile = None
     if cohort == 'models65':
         required = {('aurora-silicon/' + repository, prefix + '-' + desktop)
                     for prefix, repository in [('fedora', 'fedora-aurora'), ('arch', 'alarm-aurora'),
                                                ('nixos', 'nixos-aurora')]
                     for desktop in ('kde', 'gnome', 'minimal')}
-        required.add(('aurora-silicon/omarchy-aurora', 'omarchy-hyprland'))
         actual = set()
         for item in items:
             core = re.fullmatch(r'payload-((?:fedora|arch|nixos)-(?:kde|gnome|minimal))-'
                                 r'[1-9][0-9]*-models65', item['tag'])
-            omarchy = re.fullmatch(r'payload-(omarchy-hyprland)-[1-9][0-9]*', item['tag'])
-            if core or omarchy:
-                actual.add((item['repository'], (core or omarchy)[1]))
-        if len(items) != 10 or actual != required:
-            raise ValueError('65-model adoption requires the complete ten-profile set: '
-                             'nine models65 variants and one normal Omarchy delivery')
+            if core:
+                actual.add((item['repository'], core[1]))
+        if len(items) != len(required) or actual != required:
+            raise ValueError('65-model adoption requires the complete nine-profile variant set')
+        installer = root / 'site/installer'
+        status = json.loads((installer / 'profile-builds.json').read_bytes())
+        expected = {(item['repository'], item['tag']) for item in items}
+        existing = {(repository, f"payload-{profile}-{row['run'].rsplit('/', 1)[-1]}-models65")
+                    for repository, profile in required for row in status['profiles']
+                    if row['profile'] == profile and row.get('delivery') == 'signed'
+                    and row.get('run', '').startswith(f'https://github.com/{repository}/actions/runs/')}
+        if existing != expected:
+            raise ValueError('65-model variants must refresh the currently adopted image runs')
+        root_models = json.loads((installer / 'catalog.json').read_bytes())['models']
+        root_profiles = {model.get('installationProfile') for model in root_models}
+        if len(root_profiles) != 1 or not root_profiles <= {profile for _, profile in required}:
+            raise ValueError('the current Testing root must identify one adopted profile')
+        testing_root_profile, = root_profiles
         current = root / 'keys/supported-models.json'
         target = root / 'keys/supported-models-65.json'
         before, after = json.loads(current.read_text()), json.loads(target.read_text())
@@ -61,6 +73,14 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run):
         for item in items:
             run(['python3', str(root / 'scripts/adopt-delivery.py'), '--repository', item['repository'],
                  '--tag', item['tag']], check=True)
+        if testing_root_profile is not None:
+            source = installer / 'Profiles' / testing_root_profile
+            for name in ('catalog.json', 'catalog.json.sig', 'trust-root.ed25519.pub'):
+                shutil.copyfile(source / name, installer / name)
+            for channel in ('testing', 'edge'):
+                target = installer / 'channels' / channel
+                target.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source / 'channels/testing/catalog.signed.json', target / 'catalog.signed.json')
         run(['bash', str(root / 'scripts/verify-catalogs')], check=True)
     except Exception:
         if restore_manifest is not None:

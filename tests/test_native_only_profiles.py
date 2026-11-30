@@ -131,11 +131,16 @@ class NativeOnlyProfileTests(unittest.TestCase):
         self.assertEqual((output.parent/'catalog.json').read_bytes(),
                          (output/'fedora-gnome/catalog.json').read_bytes())
 
-    def test_expanded_cohort_requires_its_omarchy_profile(self):
+    def test_expanded_core_cohort_keeps_the_current_testing_root(self):
         (self.source/'Profiles/omarchy-hyprland').rename(self.root/'omarchy-hyprland')
-        with self.assertRaisesRegex(ValueError, 'complete published model cohort'):
-            self.prepare()
-        self.assertFalse((self.root/'output').exists())
+        for name in ('catalog.json', 'catalog.json.sig'):
+            (self.source/name).write_bytes((self.source/'Profiles/fedora-kde'/name).read_bytes())
+        self.prepare()
+        output = self.root/'output'
+        self.assertEqual({profile.name for profile in (output/'Profiles').iterdir()}, set(module.CORE_PROFILES))
+        self.assertEqual((output/'catalog.json').read_bytes(), (output/'Profiles/fedora-kde/catalog.json').read_bytes())
+        self.assertEqual((output/'channels/testing/catalog.signed.json').read_bytes(),
+                         (output/'channels/edge/catalog.signed.json').read_bytes())
 
     def add_debian_profiles(self, profiles=module.DEBIAN_PROFILES, *, channel='testing'):
         public = (self.root/'keys/catalog.ed25519.pub').read_bytes()
