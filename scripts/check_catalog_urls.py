@@ -71,7 +71,20 @@ def collect_site_assets(site):
     return assets
 
 
-def head_asset(url, timeout=30, opener=urllib.request.urlopen):
+class HeadRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Preserve HTTP HEAD across redirects (Python 3.12's default drops HEAD to GET)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected is not None and req.get_method() == 'HEAD':
+            redirected.method = 'HEAD'
+        return redirected
+
+
+HEAD_OPENER = urllib.request.build_opener(HeadRedirectHandler())
+
+
+def head_asset(url, timeout=30, opener=HEAD_OPENER.open):
     """Return (status, content_length_or_none) for an HTTP HEAD request."""
     request = urllib.request.Request(
         url, method='HEAD', headers={'User-Agent': USER_AGENT}
@@ -89,15 +102,17 @@ def check_one(url, expected_size, head=head_asset, retries=1):
             status, content_length = head(url)
             if status != 200:
                 return f'{url}: HTTP {status}'
-            if (
-                expected_size is not None
-                and content_length is not None
-                and content_length != expected_size
-            ):
-                return (
-                    f'{url}: Content-Length {content_length} != '
-                    f'declared sizeBytes {expected_size}'
-                )
+            if expected_size is not None:
+                if content_length is None:
+                    return (
+                        f'{url}: missing Content-Length header '
+                        f'(declared sizeBytes {expected_size})'
+                    )
+                if content_length != expected_size:
+                    return (
+                        f'{url}: Content-Length {content_length} != '
+                        f'declared sizeBytes {expected_size}'
+                    )
             return None
         except urllib.error.HTTPError as error:
             last_error = f'{url}: HTTP {error.code}'

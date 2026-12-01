@@ -1,8 +1,10 @@
 import base64
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import sys
 import tempfile
+import threading
 import unittest
 import urllib.error
 
@@ -187,6 +189,69 @@ class CatalogUrlCheckTests(unittest.TestCase):
             assets, head=lambda url: (200, assets[url]), workers=2
         )
         self.assertEqual(count, 2)
+
+    def test_missing_content_length_fails_when_size_declared(self):
+        assets = {
+            'https://example.invalid/no-length.bin': 128,
+        }
+        with self.assertRaises(ValueError) as ctx:
+            checker.verify_asset_urls(
+                assets, head=lambda url: (200, None), workers=1
+            )
+        self.assertIn(
+            'no-length.bin: missing Content-Length header (declared sizeBytes 128)',
+            str(ctx.exception),
+        )
+        # An asset without a declared size still passes when Content-Length is absent.
+        self.assertEqual(
+            checker.verify_asset_urls(
+                {'https://example.invalid/undeclared.bin': None},
+                head=lambda url: (200, None),
+                workers=1,
+            ),
+            1,
+        )
+
+    def test_head_asset_preserves_head_across_302_redirect(self):
+        methods = []
+
+        class RedirectHandler(BaseHTTPRequestHandler):
+            def do_HEAD(self):
+                methods.append(('HEAD', self.path))
+                if self.path == '/asset':
+                    self.send_response(302)
+                    self.send_header('Location', '/final')
+                    self.end_headers()
+                    return
+                if self.path == '/final':
+                    self.send_response(200)
+                    self.send_header('Content-Length', '4096')
+                    self.end_headers()
+                    return
+                self.send_response(404)
+                self.end_headers()
+
+            def do_GET(self):
+                methods.append(('GET', self.path))
+                self.send_response(405)
+                self.end_headers()
+
+            def log_message(self, format, *args):
+                pass
+
+        server = ThreadingHTTPServer(('127.0.0.1', 0), RedirectHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = f'http://127.0.0.1:{server.server_port}/asset'
+            status, length = checker.head_asset(url, timeout=5)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+
+        self.assertEqual((status, length), (200, 4096))
+        self.assertEqual(methods, [('HEAD', '/asset'), ('HEAD', '/final')])
 
 
 if __name__ == '__main__':
