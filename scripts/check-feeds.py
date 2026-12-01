@@ -20,6 +20,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 from channel_policy import validate_catalog, legacy_development_catalog
+from check_catalog_urls import catalog_asset_urls, verify_asset_urls
 SITE = 'https://aurorasilicon.org'
 ORG_SITE = 'aurora-silicon/aurora-silicon.github.io'
 DOMAIN = 'aurorasilicon.org'
@@ -47,6 +48,35 @@ def installer_channel_status(base, channel, public_key, work):
     catalog = json.loads(payload)
     validate_catalog(catalog, channel, legacy_development=legacy_development_catalog(catalog))
     return f'Ed25519 signature valid; {len(catalog["models"])} models'
+
+
+def check_live_catalog_assets(base, channels_to_check, public_key, work):
+    """HEAD-check every downloadable asset URL referenced by live signed channel catalogs."""
+    assets = {}
+    for channel in channels_to_check:
+        path = 'edge-alpha' if channel == 'edge' else channel
+        try:
+            raw = fetch(f'{base}/channels/{path}/catalog.signed.json')
+        except urllib.error.HTTPError as error:
+            if error.code == 404 and channel == 'edge':
+                continue
+            if error.code == 404 and channel == 'testing':
+                raw = fetch(f'{base}/channels/edge/catalog.signed.json')
+            else:
+                raise
+        envelope = json.loads(raw)
+        if set(envelope) != {'schema_version', 'catalog', 'signature'} or envelope['schema_version'] != 1:
+            raise ValueError('invalid channel envelope')
+        payload = base64.b64decode(envelope['catalog'], validate=True)
+        signature = base64.b64decode(envelope['signature'], validate=True)
+        ed25519_verify(public_key, payload, signature, work)
+        catalog = json.loads(payload)
+        for url, size in catalog_asset_urls(catalog).items():
+            if url in assets and assets[url] != size:
+                raise ValueError(f'conflicting declared sizes for {url}: {assets[url]} vs {size}')
+            assets[url] = size
+    count = verify_asset_urls(assets)
+    return f'{count} downloadable asset URLs verified'
 
 
 class Check:
@@ -228,6 +258,8 @@ def main():
         for channel in ('testing', 'edge', 'rc', 'stable'):
             check.run(f'Installer {channel} channel',
                       lambda channel=channel: installer_channel_status(installer, channel, catalog_key, work))
+        check.run('Installer catalog asset URLs',
+                  lambda: check_live_catalog_assets(installer, ('testing', 'edge', 'rc', 'stable'), catalog_key, work))
     report = ('## Aurora feed health: ' + ('healthy' if check.healthy else 'FAILING') + '\n\n' + check.markdown())
     args.report.write_text(report)
     print(report)
