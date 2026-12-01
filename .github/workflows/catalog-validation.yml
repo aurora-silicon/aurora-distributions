@@ -28,3 +28,5 @@ jobs:
         run: python3 -m unittest discover -s tests
       - name: Verify committed catalog signatures and execution contracts
         run: bash scripts/verify-catalogs
+      - name: Verify committed catalog downloadable asset URLs
+        run: python3 scripts/check_catalog_urls.py

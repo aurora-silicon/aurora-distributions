@@ -11,6 +11,7 @@ on:
     paths:
       - .github/workflows/feeds-health.yml
       - scripts/check-feeds.py
+      - scripts/check_catalog_urls.py
 permissions: {}
 concurrency:
   group: feeds-health
