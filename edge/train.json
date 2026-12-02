@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "release": "alpha.3",
+  "riders": [],
+  "held": [
+    "t8122",
+    "t8122-desktop"
+  ],
+  "withdrawn": [],
+  "pair": {
+    "linux": {
+      "repository": "aurora-silicon/linux",
+      "branch": "main",
+      "revision": "6c83a2a6453968b794a7925f0d6b59bc4d4592b3",
+      "tree": "103d9d0680b094dbebb95ac5770f4fa7315ed160"
+    },
+    "mesa": {
+      "repository": "aurora-silicon/mesa",
+      "branch": "aurora-wip",
+      "revision": "d1c183b2c39e8be2a5ffd3b99c350c241b793725",
+      "tree": "d7929e02189a23595e2990ae7ff77bd7d0707db6"
+    }
+  },
+  "reference": {
+    "kernelImageSHA256": "sha256:0371d33f49c23f2c1271b677b662e4c0a1ec29fdafe7422d7d98615685ba0c29",
+    "mesaDsoSHA256": "sha256:39ccba704b4c645daa7a219494308b023b1c62ac029b8d5ce0955fbaf578164d",
+    "mesaSigningRunID": 46889338398
+  },
+  "distributions": {
+    "fedora": {
+      "repository": "aurora-silicon/fedora-aurora",
+      "release": 44,
+      "snapshot": "edge-20261202.1"
+    },
+    "arch": {
+      "repository": "aurora-silicon/alarm-aurora",
+      "snapshot": "edge-20261202.2"
+    },
+    "nixos": {
+      "repository": "aurora-silicon/nixos-aurora",
+      "snapshot": "1ae4637bd50f0282975a9f7bc2b11003be19d866"
+    },
+    "debian": {
+      "repository": "aurora-silicon/debian-aurora",
+      "snapshot": "edge-20261202.35"
+    }
+  },
+  "profiles": {
+    "fedora-kde": {
+      "image_run": 46916234799
+    },
+    "fedora-gnome": {
+      "image_run": 46916241145
+    },
+    "fedora-minimal": {
+      "image_run": 46916227907
+    },
+    "arch-kde": {
+      "image_run": 46893220418
+    },
+    "arch-gnome": {
+      "image_run": 46893226044
+    },
+    "arch-minimal": {
+      "image_run": 46893216158
+    },
+    "nixos-kde": {
+      "image_run": 46904987794
+    },
+    "nixos-gnome": {
+      "image_run": 46905008248
+    },
+    "nixos-minimal": {
+      "image_run": 46904969773
+    },
+    "debian-kde": {
+      "image_run": 46868122734
+    },
+    "debian-gnome": {
+      "image_run": 46868128123
+    },
+    "debian-minimal": {
+      "image_run": 46868115330
+    }
+  }
+}
