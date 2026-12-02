@@ -121,6 +121,10 @@ def verify_delivery(item, cohort, train, site, evidence):
 
 def adopt_train(items, cohort, train, site, evidence, manifests):
     ordered = edge_train.verify_set(items, cohort, train)
+    current_record = site / RECORD
+    if (train['schema_version'] in (1, 2) and current_record.is_file()
+            and edge_train.load(current_record).get('schema_version') == 3):
+        raise ValueError('rolling back a four-distribution Edge train requires a new v3 train')
     edge_train.verify_evidence(evidence, cohort, train)
     edge_train.verify_manifests(evidence, manifests)
     served = {item['profile']: _envelope(
@@ -149,7 +153,7 @@ def adopt_train(items, cohort, train, site, evidence, manifests):
     record = {
         'schema_version': train['schema_version'], 'release': train['release'],
         'trainDigest': edge_train.train_digest(train),
-        'cohortDigest': edge_train.digest(edge_train.canonical(cohort)), 'pair': train['pair'],
+        'cohortDigest': edge_train.cohort_digest(cohort, train), 'pair': train['pair'],
         'distributions': train['distributions'], 'profiles': {},
     }
     with tempfile.TemporaryDirectory(prefix='aurora-edge-train-site-') as temporary:

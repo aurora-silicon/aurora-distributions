@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "profiles": ["fedora-kde", "fedora-gnome", "fedora-minimal", "arch-kde", "arch-gnome", "arch-minimal", "nixos-kde", "nixos-gnome", "nixos-minimal", "omarchy-hyprland"],
+  "profiles": ["fedora-kde", "fedora-gnome", "fedora-minimal", "arch-kde", "arch-gnome", "arch-minimal", "nixos-kde", "nixos-gnome", "nixos-minimal", "omarchy-hyprland", "debian-kde", "debian-gnome", "debian-minimal"],
   "gates": {"family": ["vulkanCTS", "glCTS", "suspend", "restoration"], "distribution": ["boot", "gpuSmoke", "suspend", "restoration"]},
   "families": {
     "t8103": {"chip": "M1 (MacBook Air, MacBook Pro 13\")", "socs": ["t8103"], "models": ["apple,j293", "apple,j313"]},

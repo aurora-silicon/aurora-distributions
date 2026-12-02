@@ -24,6 +24,7 @@ jobs:
       contents: read
     outputs:
       profiles: ${{ steps.matrix.outputs.profiles }}
+      schema-version: ${{ steps.matrix.outputs.schema-version }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -41,6 +42,7 @@ jobs:
           edge_train.verify_train(train, cohort)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('profiles=%s\n' % json.dumps(sorted(train['profiles'])))
+              output.write('schema-version=%d\n' % train['schema_version'])
           PY
   stage:
     needs: plan
@@ -60,7 +62,8 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: aurora-silicon/aurora-installer
-          ref: 99f180f93e1196a494b2c9a8f6b5989ba8ae1c8b
+          # v3 uses the same Debian-capable producer as plain 65-model deliveries.
+          ref: ${{ needs.plan.outputs.schema-version == '3' && 'e3e085f23821efa71fb55bd1e3e6bbae83255c2e' || '99f180f93e1196a494b2c9a8f6b5989ba8ae1c8b' }}
           path: producer
           persist-credentials: false
       - id: select
