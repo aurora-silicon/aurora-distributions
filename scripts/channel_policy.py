@@ -12,6 +12,7 @@ DIGEST = re.compile(r'^sha256:[0-9a-f]{64}$')
 EDGE_SOURCE_BRANCHES = {
     1: {'linux': 'aurora-edge', 'mesa': 'aurora-edge'},
     2: {'linux': 'main', 'mesa': 'aurora-wip'},
+    3: {'linux': 'main', 'mesa': 'aurora-wip'},
 }
 
 

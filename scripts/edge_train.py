@@ -1,6 +1,6 @@
 """One Edge release train: every active profile, each admitted Mac, one source pair.
 
-`edge/cohort.json` is the reviewed policy: the ten profiles, the chip families
+`edge/cohort.json` is the reviewed policy: the profiles, the chip families
 with their Macs and hardware gates, optional riders and exclusions.
 `edge/train.json` pins one release: the Linux and Mesa source pair, the
 reference signed build the hardware rows ran, each distribution's Edge package
@@ -30,13 +30,27 @@ DISTRIBUTIONS = {
     'nixos': {'repository': 'aurora-silicon/nixos-aurora',
               'feed': 'github:aurora-silicon/nixos-aurora/channel-edge',
               'snapshot': r'[0-9a-f]{40}'},
+    'debian': {'repository': 'aurora-silicon/debian-aurora',
+               'feed': 'https://aurorasilicon.org/debian-aurora/edge',
+               'snapshot': r'edge-[0-9]{8}\.[1-9][0-9]*'},
     # Omarchy takes the kernel and Mesa from the ALARM Edge feed; its own
     # snapshot is the Omarchy overlay package set.
     'omarchy': {'repository': 'aurora-silicon/omarchy-aurora',
                 'feed': 'https://aurorasilicon.org/alarm-aurora/edge/aarch64',
                 'snapshot': r'testing-[0-9]{8}\.[1-9][0-9]*'},
 }
-PROFILE = re.compile(r'(?:fedora|arch|nixos)-(?:kde|gnome|minimal)|omarchy-hyprland')
+CORE_DISTRIBUTIONS = ('fedora', 'arch', 'nixos')
+TRAIN_DISTRIBUTIONS = {
+    1: (*CORE_DISTRIBUTIONS, 'omarchy'),
+    2: CORE_DISTRIBUTIONS,
+    3: (*CORE_DISTRIBUTIONS, 'debian'),
+}
+STANDARD_EDITIONS = ('kde', 'gnome', 'minimal')
+LEGACY_COHORT_PROFILES = {
+    f'{name}-{edition}' for name in CORE_DISTRIBUTIONS for edition in STANDARD_EDITIONS
+} | {'omarchy-hyprland'}
+DEBIAN_PROFILES = {f'debian-{edition}' for edition in STANDARD_EDITIONS}
+COHORT_PROFILES = LEGACY_COHORT_PROFILES | DEBIAN_PROFILES
 RELEASE = re.compile(r'alpha\.[1-9][0-9]*')
 REVISION = re.compile(r'[0-9a-f]{40}')
 SHA256 = re.compile(r'sha256:[0-9a-f]{64}')
@@ -48,7 +62,6 @@ PAIR_KEYS = ('kernelImageSHA256', 'mesaDsoSHA256')
 # there and its freeze and restore on a one-shot aura Stage 2.
 BOOT_CHAINS = ('aura', 'm1n1-uboot')
 SHIPPED_CHAIN_GATES = ('suspend', 'deepSleep')
-ACTIVE_DISTRIBUTIONS = ('fedora', 'arch', 'nixos')
 FEDORA_45_SNAPSHOT = r'edge-f45-[0-9]{8}\.[1-9][0-9]*'
 
 
@@ -73,7 +86,7 @@ def load(path):
 
 
 def distribution(profile):
-    if not _match(PROFILE, profile):
+    if not isinstance(profile, str) or profile not in COHORT_PROFILES:
         raise ValueError('unknown Edge profile: ' + str(profile))
     return profile.split('-')[0]
 
@@ -83,18 +96,22 @@ def owner(profile):
 
 
 def train_distributions(version):
-    if type(version) is not int or version not in EDGE_SOURCE_BRANCHES:
+    if type(version) is not int or version not in TRAIN_DISTRIBUTIONS:
         raise ValueError('unsupported Edge train schema')
-    return DISTRIBUTIONS if version == 1 else ACTIVE_DISTRIBUTIONS
+    return TRAIN_DISTRIBUTIONS[version]
 
 
 def train_profiles(cohort, train):
     names = train_distributions(train['schema_version'])
-    return [profile for profile in cohort['profiles'] if distribution(profile) in names]
+    profiles = [profile for profile in cohort['profiles'] if distribution(profile) in names]
+    expected = {profile for profile in COHORT_PROFILES if distribution(profile) in names}
+    if set(profiles) != expected:
+        raise ValueError('the cohort must define every profile for this Edge train schema')
+    return profiles
 
 
 def image_feed(train, name):
-    if name == 'fedora' and train['schema_version'] == 2:
+    if name == 'fedora' and train['schema_version'] in (2, 3):
         release = train['distributions']['fedora']['release']
         return f'https://aurorasilicon.org/fedora-aurora/{release}/edge/aarch64'
     return DISTRIBUTIONS[name]['feed']
@@ -109,10 +126,11 @@ def verify_cohort(cohort):
             or set(cohort) != {'schema_version', 'profiles', 'gates', 'families', 'riders', 'excluded'}):
         raise ValueError('invalid Edge cohort')
     profiles = cohort['profiles']
-    if (not isinstance(profiles, list) or len(profiles) != 10 or len(set(profiles)) != 10
-            or not all(_match(PROFILE, profile) for profile in profiles)
-            or {distribution(profile) for profile in profiles} != set(DISTRIBUTIONS)):
-        raise ValueError('the Edge cohort must name all ten profiles')
+    if (not isinstance(profiles, list)
+            or not all(isinstance(profile, str) and profile in COHORT_PROFILES for profile in profiles)
+            or len(set(profiles)) != len(profiles)
+            or set(profiles) not in (LEGACY_COHORT_PROFILES, COHORT_PROFILES)):
+        raise ValueError('the Edge cohort must name the complete historical or current profile set')
     gates = cohort['gates']
     if (not isinstance(gates, dict) or set(gates) != {'family', 'distribution'}
             or not all(isinstance(names, list) and names and len(set(names)) == len(names)
@@ -206,7 +224,7 @@ def verify_distributions(distributions, version):
         snapshot = policy['snapshot']
         if name == 'omarchy':
             expected.add('alarm_snapshot')
-        if name == 'fedora' and version == 2:
+        if name == 'fedora' and version in (2, 3):
             expected.add('release')
             if not isinstance(entry, dict) or type(entry.get('release')) is not int or entry['release'] not in (44, 45):
                 raise ValueError('an Edge train must select Fedora 44 or Fedora 45')
@@ -293,6 +311,14 @@ def train_identity(train):
 
 def train_digest(train):
     return digest(canonical(train_identity(train)))
+
+
+def cohort_digest(cohort, train):
+    # v1 and v2 signed the original cohort, including Omarchy even in v2.
+    if train['schema_version'] in (1, 2):
+        cohort = {**cohort, 'profiles': [profile for profile in cohort['profiles']
+                                         if profile in LEGACY_COHORT_PROFILES]}
+    return digest(canonical(cohort))
 
 
 def release_tag(train, profile):
@@ -513,7 +539,7 @@ def bind(catalog, receipt, run, raw_proof, evidence, cohort, train, profile):
         **copy.deepcopy(train['pair']),
         'imageProofDigest': digest(raw_proof),
         'edgeTrain': {'release': train['release'], 'trainDigest': train_digest(train),
-                      'cohortDigest': digest(canonical(cohort)), 'evidenceDigest': evidence_digest(evidence)},
+                      'cohortDigest': cohort_digest(cohort, train), 'evidenceDigest': evidence_digest(evidence)},
         'familyEvidence': families, 'distributionEvidence': smoke,
         'devices': {model: {'evidenceDigest': digest(raw)}
                     for model, raw in _device_records(families, cohort, train, profile).items()},
@@ -535,7 +561,7 @@ def verify_binding(catalog, receipt, run, raw_proof, cohort, train, profile, evi
     if ({name: report.get(name) for name in ('linux', 'mesa')} != train['pair']
             or report.get('imageProofDigest') != digest(raw_proof)
             or report.get('edgeTrain') != {'release': train['release'], 'trainDigest': train_digest(train),
-                                           'cohortDigest': digest(canonical(cohort)),
+                                           'cohortDigest': cohort_digest(cohort, train),
                                            'evidenceDigest': evidence_digest(evidence)}):
         raise ValueError('the Edge qualification belongs to another train, image, pair or evidence record')
     families_expected, smoke_expected = profile_evidence(evidence, cohort, train, profile, proof)

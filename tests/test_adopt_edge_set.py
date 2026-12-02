@@ -45,10 +45,10 @@ class TrainAdoptionTests(unittest.TestCase):
         self.train = fx.staged(fx.train())
         self.evidence = fx.evidence(self.train)
         self.deliveries = {}
-        for profile in self.cohort['profiles']:
+        for profile in self.train['profiles']:
             self.deliveries[edge_train.release_tag(self.train, profile)] = self.delivery(profile)
         # The currently served state: signed empty Edge catalogs, and the Neo on Fedora KDE.
-        for profile in self.cohort['profiles']:
+        for profile in self.train['profiles']:
             self.serve(profile, {'schemaVersion': 5, 'sequence': 1795085678, 'channel': 'edge', 'models': []})
         neo = copy.deepcopy(json.loads(self.deliveries[edge_train.release_tag(self.train, 'fedora-kde')]['catalog.json']))
         neo['sequence'] = 1795031723
@@ -73,9 +73,11 @@ class TrainAdoptionTests(unittest.TestCase):
             'schema_version': 1, 'catalog': base64.b64encode(raw).decode(),
             'signature': base64.b64encode(signature).decode()}))
 
-    def delivery(self, profile, train=None):
+    def delivery(self, profile, train=None, sequence=None):
         train = train or self.train
         catalog, receipt, raw_metadata = fx.template(train, profile)
+        if sequence is not None:
+            catalog['sequence'] = sequence
         proof = json.dumps(fx.image_proof(train, profile)).encode()
         run = fx.image_run(train, profile)
         report = edge_train.bind(catalog, receipt, run, proof, self.evidence, self.cohort, train, profile)
@@ -123,8 +125,8 @@ class TrainAdoptionTests(unittest.TestCase):
         self.assertEqual(record['release'], 'alpha.4')
         self.assertEqual(record['trainDigest'], edge_train.train_digest(self.train))
         self.assertEqual(record['distributions'], self.train['distributions'])
-        self.assertEqual(set(record['profiles']), set(self.cohort['profiles']))
-        for profile in self.cohort['profiles']:
+        self.assertEqual(set(record['profiles']), set(self.train['profiles']))
+        for profile in self.train['profiles']:
             channel = self.site / 'installer/Profiles' / profile / 'channels/edge-alpha'
             catalog = json.loads((channel / 'catalog.json').read_text())
             self.assertEqual(len(catalog['models']), 35, profile)
@@ -153,6 +155,37 @@ class TrainAdoptionTests(unittest.TestCase):
             if 'omarchy-hyprland' in path.parts:
                 self.assertEqual((self.site / path).read_bytes(), data)
         self.assertEqual(verifier.verify_channels(self.site, self.root / 'keys/catalog.ed25519.pub'), 11)
+
+    def test_v3_replaces_v2_only_with_all_twelve_deliveries(self):
+        v2 = fx.staged(fx.train_v2(45))
+        self.evidence = fx.evidence(v2)
+        self.deliveries = {edge_train.release_tag(v2, profile): self.delivery(profile, v2)
+                           for profile in v2['profiles']}
+        self.adopt(self.items(v2), v2)
+        before = self.snapshot()
+
+        v3 = fx.staged(fx.train_v3())
+        v3['release'] = 'alpha.5'
+        self.evidence = fx.evidence(v3)
+        self.deliveries = {edge_train.release_tag(v3, profile): self.delivery(profile, v3, 1795200001)
+                           for profile in v3['profiles']}
+        partial = [item for item in self.items(v3) if not item['tag'].startswith('payload-debian-kde-')]
+        with self.assertRaisesRegex(ValueError, 'all 12 train profiles'):
+            self.adopt(partial, v3)
+        self.assertEqual(self.snapshot(), before)
+        self.adopt(self.items(v3), v3)
+
+        record = json.loads((self.site / 'installer/edge-train.json').read_text())
+        self.assertEqual(record['schema_version'], 3)
+        self.assertEqual(set(record['profiles']), set(v3['profiles']))
+        self.assertEqual(record['profiles']['debian-kde']['repository'], 'aurora-silicon/debian-aurora')
+        self.assertEqual(verifier.verify_channels(self.site, self.root / 'keys/catalog.ed25519.pub'), 14)
+        before = self.snapshot()
+        for old in (self.train, v2):
+            with self.subTest(schema=old['schema_version']):
+                with self.assertRaisesRegex(ValueError, 'requires a new v3 train'):
+                    self.adopt(self.items(old), old)
+                self.assertEqual(self.snapshot(), before)
 
     def test_a_partial_set_is_refused_and_nothing_changes(self):
         before = self.snapshot()
@@ -223,7 +256,7 @@ class TrainAdoptionTests(unittest.TestCase):
         withdrawn = fx.staged(fx.train())
         withdrawn['withdrawn'] = ['apple,j714s']
         self.deliveries = {edge_train.release_tag(withdrawn, profile): self.delivery(profile, withdrawn)
-                           for profile in self.cohort['profiles']}
+                           for profile in withdrawn['profiles']}
         self.adopt(self.items(withdrawn), withdrawn)
         served = json.loads((self.site / 'installer/Profiles/fedora-kde/channels/edge-alpha/catalog.json').read_text())
         self.assertNotIn('apple,j714s', [row['deviceIdentifier'] for row in served['models']])
@@ -237,7 +270,7 @@ class TrainAdoptionTests(unittest.TestCase):
         self.serve('nixos-gnome', {'schemaVersion': 5, 'sequence': 1795085678, 'channel': 'edge', 'models': []})
         self.adopt()
         sequences = {json.loads((self.site / 'installer/Profiles' / profile / 'channels/edge-alpha/catalog.json')
-                                .read_text())['sequence'] for profile in self.cohort['profiles']}
+                                .read_text())['sequence'] for profile in self.train['profiles']}
         self.assertEqual(sequences, {1795200000})
 
     def test_a_relabelled_testing_payload_is_refused(self):

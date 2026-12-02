@@ -1,12 +1,12 @@
 # Edge for every profile: the Edge train
 
-Status 2026-11-20: implementation and plan. Nothing here is signed, adopted or published.
-
 Dj's direction: every M1, M2 and M3 Mac and the MacBook Neo installs from Edge, on every distribution, and every distribution's Edge moves at the same time. Testing ("nightly") stays the channel for Macs that Edge does not admit.
 
 An **Edge train** is one Linux and Mesa source pair built by every participating distribution, staged, qualified, signed and adopted for every profile in the train. A partial set is refused.
 
-New trains use `schema_version: 2`. Their source branches are Linux `main` and Mesa `aurora-wip`. Both entries record the merged commit and its tree. A v2 train covers nine Fedora, Arch and NixOS profiles. Set `distributions.fedora.release` to `44` with an `edge-YYYYMMDD.N` snapshot or `45` with an `edge-f45-YYYYMMDD.N` snapshot. The Fedora image must follow the matching Edge feed. The reader also accepts v1 records with their original Fedora 44 feed, profile set and source branches. The legacy Mesa `aurora-edge` branch is deprecated for new publication.
+New trains use `schema_version: 3` and cover twelve profiles: KDE, GNOME and minimal for Fedora, Arch Linux ARM (ALARM), NixOS and Debian. The source branches are Linux `main` and Mesa `aurora-wip`. Both entries record the merged commit and its tree. Set `distributions.fedora.release` to `44` with an `edge-YYYYMMDD.N` snapshot or `45` with an `edge-f45-YYYYMMDD.N` snapshot. The Fedora image must follow the matching Edge feed.
+
+Historical v2 records cover the nine Fedora, ALARM and NixOS profiles. V1 records also cover Omarchy and use the original Fedora 44 feed and `aurora-edge` source branches. Both retain their original cohort digest. Once a v3 train is served, roll back with a new v3 train that advances each sequence.
 
 **Family qualification is the policy.** Edge is offered to the Macs whose chip family the adopted train's rows qualify, one named machine per family; every other Mac stays on Nightly. The list per train is the cohort below minus its `held` families, and each proven Mac's per-device record names the machine that qualified its family.
 
@@ -42,22 +42,22 @@ New trains use `schema_version: 2`. Their source branches are Linux `main` and M
 
 Before this change, only Fedora had an Edge build: the Neo branch workflow `edge/neo-f44-image-*`, for `fedora-kde`, built from a frozen local repository. It wrote `enabled=0` into `aurora.repo`, so **Edge installs received no Aurora updates**. ALARM and NixOS had only `edge-staging/*` package builds of the alpha.1 pair. They had no image and no feed.
 
-Each distribution now has an Edge package feed that moves only with the adopted train (`site/installer/edge-train.json` on aurora-distributions main):
+The Edge package feeds advance with the adopted train (`site/installer/edge-train.json` on aurora-distributions main).
 
-| | Fedora (fedora-aurora PR) | ALARM (alarm-aurora PR) | NixOS (nixos-aurora draft) | Omarchy (omarchy-aurora draft) |
+| | Fedora | ALARM | NixOS | Debian |
 |---|---|---|---|---|
-| Edge build | `edge-staging/<pair>` rpms.yml run, then `edge-f44-sign-rpms.yml` (main) | `edge-staging/<pair>` packages.yml run | `channel-edge` commit (see below) | ALARM's build-image with the ALARM Edge overlay |
-| Edge snapshot | `publish-edge.yml`: a Testing snapshot with the exact signed Edge kernel and Mesa RPMs (`edge-YYYYMMDD.N`, `edge-sources.json`) | `publish-edge.yml`: the `[aurora-edge]` overlay, kernel and Mesa only (`edge-YYYYMMDD.N`) | cache release of that commit | the ALARM overlay |
-| Feed | `aurorasilicon.org/fedora-aurora/44/edge/aarch64` | `[aurora-edge]` `aurorasilicon.org/alarm-aurora/edge/aarch64`, ahead of `[aurora]` Testing | Git ref `channel-edge` | ALARM's `[aurora-edge]` |
-| Images | `images.yml channel=edge edge-snapshot=…`: built from the snapshot's signed metadata, follows the Edge feed | `images.yml channel=edge edge-snapshot=…` | `images.yml channel=edge` | `images.yml alarm-edge-snapshot=…` |
-| Deploy | `deploy-snapshot.yml channel=edge` | `deploy-snapshot.yml channel=edge` | `deploy-cache.yml` advance edge | ALARM's deploy |
+| Edge build | `edge-staging/<pair>` RPM build and signing run | `edge-staging/<pair>` packages.yml run | `channel-edge` commit | Debian packages built from the train pair |
+| Edge snapshot | `publish-edge.yml` with the exact signed Edge kernel and Mesa RPMs | `publish-edge.yml` for the `[aurora-edge]` kernel and Mesa overlay | Cache release of that commit | Signed APT snapshot `edge-YYYYMMDD.N` |
+| Feed | `https://aurorasilicon.org/fedora-aurora/<release>/edge/aarch64` | `[aurora-edge]` at `https://aurorasilicon.org/alarm-aurora/edge/aarch64`, ahead of Testing | Git ref `channel-edge` | `https://aurorasilicon.org/debian-aurora/edge`, suite `aurora-edge`, component `main` |
+| Images | `images.yml channel=edge edge-snapshot=…` | `images.yml channel=edge edge-snapshot=…` | `images.yml channel=edge` | `images.yml channel=edge release-tag=…` |
+| Deploy | `deploy-snapshot.yml channel=edge` | `deploy-snapshot.yml channel=edge` | `deploy-cache.yml` advance edge | Deploy the adopted snapshot to the Edge APT feed |
 
 **Why the models differ.**
 - **Fedora 44** is a fixed release, so Edge is a complete frozen snapshot, like Stable. A later **refresh** snapshot may carry newer Testing userspace with the very same signed kernel and Mesa RPMs (`channel-site.py edge_gate`). That keeps Firefox security fixes inside the 7-day Edge deadline. A new pair is always a new train.
 - **ALARM** is rolling: `[core]`, `[extra]` and `[alarm]` move every day. A frozen Aurora userspace on a moving Arch base is a partial upgrade. A third full copy (about 430 MB per snapshot) would also overflow the 900 MB Pages budget once Stable is promoted. So ALARM Edge is an overlay: `[aurora-edge]` holds only the qualified kernel and Mesa, ahead of `[aurora]` (Testing). Pacman takes a package from the first repository that has it.
 - **NixOS** pins the whole system in `flake.lock`. Edge is the ref `channel-edge`, a commit whose kernel and Mesa pins are the train pair. Signing (testing-signing) and cache releases are main-only, so the Edge kernel and Mesa must become attributes on main. See the nixos-aurora draft for the remaining package half.
 
-**The same time.** Every Edge deploy reads `edge-train.json` from aurora-distributions main. It refuses any snapshot that the adopted train does not name, or (Fedora refresh) that does not carry the named snapshot's exact kernel and Mesa RPMs. Right after adoption, dispatch the four deploys together (step 10 below). No distribution's Edge kernel or Mesa can move alone.
+Every Edge deploy reads `edge-train.json` from aurora-distributions main and checks the adopted snapshot and source pair. Fedora 44 also permits a refresh carrying the named snapshot's exact kernel and Mesa RPMs. Use feed deploy workflows that accept v3 before adopting the first v3 train. After adoption, dispatch the four deploys together.
 
 **Existing Neo Edge installs** (alpha.1 and alpha.2) have `enabled=0` and stay frozen until moved to the feed once:
 
@@ -67,18 +67,18 @@ sudo sed -i -e 's|^baseurl=.*|baseurl=https://aurorasilicon.org/fedora-aurora/$r
 
 ## The pipeline
 
-`scripts/edge_train.py` generalizes `neo_edge.py` to N models × ten profiles. `neo_edge.py`, `prepare-neo-edge-payload.py` and `stage-neo-edge-payload.yml` are unchanged: they keep serving the Neo alpha.2 and #63's M5 alpha.3.
+`scripts/edge_train.py` validates the train, builds its qualification records and checks the complete delivery set. The single-profile path in `neo_edge.py` serves the earlier Neo and M5 releases.
 
 1. **Commit A: `edge/train.json`.** It records:
    - `release` (`alpha.<n>`) and `riders`;
-   - `pair`: Linux and Mesa `aurora-edge` revisions and Git trees. The pair is a variable: use whatever pair the latest Neo qualification passed on;
+   - `pair`: Linux `main` and Mesa `aurora-wip` revisions and Git trees, matching the builds named by the evidence;
    - `reference`: the build the hardware rows ran, `{kernelImageSHA256, mesaDsoSHA256, mesaSigningRunID}` from the Fedora signer;
-   - `distributions`: each distribution's Edge snapshot (Omarchy also names `alarm_snapshot`);
+   - `distributions`: each distribution's repository and Edge snapshot, including `distributions.debian = {"repository": "aurora-silicon/debian-aurora", "snapshot": "edge-YYYYMMDD.N"}`;
    - `profiles`: each profile's `images.yml` run on its distribution's main.
 
-   Push A to `edge/stage-train-<name>`. `stage-edge-train.yml` validates the train and stages the profiles it names. Staging uses no secrets and creates no release. For each profile it authenticates the image run and its `edge-image-proof.json` (schema 2 records the snapshot, the Edge feed, the packaged pair, and the kernel and Mesa digests). It then restricts the install policy and the catalog rows to the cohort and records `STAGING.sha256`.
+   Push A to `edge/stage-train-<name>`. `stage-edge-train.yml` validates the train and stages the profiles it names. Staging uses no secrets and creates no release. For each profile it authenticates the main-branch `images.yml` run and the attestations for the filesystem archive and `out/<profile>-installer/edge-image-proof.json`. The two copies of the proof, beside the image and at the archive root, must match byte for byte. Proof schema 2 records the snapshot, the Edge feed, the packaged pair and the installed kernel and Mesa digests. Staging then restricts install policy and catalog rows to the cohort and records `STAGING.sha256`.
 2. **Commit B**, on top of A in the same branch, adds `profiles.<p>.stage = {run, sha256}`, the train's evidence record `edge/evidence.json` and the sha256sum manifests its digests name (`edge/manifests/<sha256>.sha256`). It merges to main by PR, so A and B are both reviewed and in main's history. Merge that PR with a merge commit, never squash or rebase: the signer's staging check needs the staged commit A itself to be an ancestor of B on main. `train_digest` excludes the staging records, so A and B are the same train.
-3. **Publish**, one call per profile: each distribution's `publish-edge-payload.yml` calls `build-payload.yml` with `edge-train-revision` (B on main). `bind-edge-train.py`:
+3. **Publish**, one call per profile. Each distribution's Edge payload workflow calls `build-payload.yml` with `edge-train-revision` (B on main). `bind-edge-train.py`:
    - checks that B is on main;
    - checks that the staging run is in B's history and ran B's staging code (`verify-stage`: `stage-edge-train.yml`, `prepare-edge-payload.py`, `edge_train.py`, `channel_policy.py`, `edge/cohort.json`), and that its provenance attestation covers every staged asset;
    - checks the staging digest and the exact file list;
@@ -112,7 +112,7 @@ Every profile uses a new immutable `-edge-alpha.<n>` release, a detached report 
 ```json
 {"families": {"<family>": {"machine": "apple,<board>", "pair": <train.reference>,
                            "checks": {"<gate>": {"status": "passed", "sha256": "sha256:<manifest digest>"}}}},
- "distributions": {"fedora|arch|nixos|omarchy": {"machine": "apple,<board>",
+ "distributions": {"fedora|arch|nixos|debian": {"machine": "apple,<board>",
                     "pair": {"kernelImageSHA256": "...", "mesaDsoSHA256": "..."},
                     "checks": {"boot": {...}, "gpuSmoke": {...}, "suspend": {...}, "restoration": {...}}}}}
 ```
@@ -200,8 +200,8 @@ Use the reference Mesa:
   - Pass bar: 3 of 3.
 - **`restoration`.** Reboot to the default, then remove the one-shot entry and the tmpfs prefix. The before/after baselines must match: the kernel, the failed-unit list, the bootloader entries, and the ESP Stage 2 sha256.
 
-**Distribution smoke rows** (fedora, arch, nixos, omarchy; any cohort machine, Fedora may reuse a family row):
-- Install, or one-shot boot, that distribution's Edge image from the staged payload. Its kernel and DSO digests are that distribution's `edge-image-proof.json` `files`.
+**Distribution smoke rows** (Fedora, ALARM, NixOS and Debian for v3, on any cohort machine). Fedora may reuse a family row.
+- Install, or one-shot boot, the distribution's Edge image from the staged payload. The smoke row's kernel and DSO digests must match `files` in all three of that distribution's `edge-image-proof.json` records.
 - `boot`: the desktop or console comes up.
 - `gpuSmoke`: `vulkaninfo` plus `dEQP-VK.api.smoke.*` plus `eglinfo`.
 - `suspend`: one 30 s cycle.
@@ -216,10 +216,10 @@ Use the reference Mesa:
 
 > **Aurora Edge Alpha N: every M1 and M2 Mac and the MacBook Neo, on every distribution**
 >
-> Edge is now the default channel for every MacBook, iMac, Mac mini, Mac Studio and Mac Pro with an M1 or M2 chip, and for the MacBook Neo. (M3 Macs follow once their rows pass.) Fedora (KDE, GNOME, minimal), Arch Linux ARM (KDE, GNOME, minimal), NixOS (KDE, GNOME, minimal) and Omarchy all ship the same kernel and Mesa, built from the `aurora-edge` branches and tested on each chip family. Every chip family passed the full Vulkan and OpenGL conformance tests, suspend and restoration.
+> Fedora, Arch Linux ARM, NixOS and Debian each offer KDE, GNOME and minimal Edge installs built from the same Linux and Mesa source pair. The installer offers Edge by default to Macs with device qualification in the train.
 >
-> - Kernel: aurora-edge <linux revision>. Mesa: aurora-edge <mesa revision> (Borealis Vulkan driver).
-> - Edge installs now receive updates. Fedora follows the Edge repository. Arch Linux ARM takes the Edge kernel and Mesa from `[aurora-edge]` and everything else from Testing. NixOS follows `channel-edge`. All distributions move to a new Edge kernel and Mesa together.
+> - Linux `main` <linux revision> and Mesa `aurora-wip` <mesa revision> (Borealis Vulkan driver).
+> - Fedora and Debian follow their Edge package feeds. Arch Linux ARM takes the Edge kernel and Mesa from `[aurora-edge]` and everything else from Testing. NixOS follows `channel-edge`.
 > - Existing Fedora Neo Edge installs: run the one-line command in the release page to start receiving Edge updates.
 >
 > Known issues:
@@ -230,17 +230,17 @@ Use the reference Mesa:
 
 | # | Step | Who |
 |---|---|---|
-| 1 | Merge the pair into linux and mesa `aurora-edge` (the Neo lane's pair). | PR review |
+| 1 | Select the merged pair from Linux `main` and Mesa `aurora-wip`. | PR review |
 | 2 | Fedora: `edge-staging/<pair>` rpms.yml, then the `edge-f44-sign-rpms.yml` pins PR and dispatch with `sign=true`, as for the Neo. A Mesa-only respin uses `edge-f44-sign-mesa-replacement.yml` (alpha.2: kernel signer 44694386531, Mesa signer 44832807927); pass it to `publish-edge.yml` as `mesa-signing-run`. | fedora-aurora, testing-signing |
 | 3 | ALARM: push `edge-staging/<pair>` (tracker pins only) and dispatch packages.yml on it. | alarm-aurora |
-| 4 | Edge snapshots: `publish-edge.yml` in fedora-aurora (`signing-run`, `base-release`) and alarm-aurora (`build-run`). NixOS: the `channel-edge` commit and cache release. | testing-signing (package keys) |
-| 5 | Images: `images.yml channel=edge` for the nine core profiles; Omarchy with `alarm-edge-snapshot`. | distribution repos |
+| 4 | Publish signed Fedora, ALARM and Debian Edge snapshots and the NixOS `channel-edge` commit's cache release. | testing-signing (package keys) |
+| 5 | Run `images.yml channel=edge` for the twelve profiles, with each distribution's Edge snapshot. | distribution repos |
 | 6 | Commit A, `edge/train.json`, pushed to `edge/stage-train-<name>`. Stage late: the catalog sequence is the staging time. | aurora-distributions |
 | 7 | Hardware rows (the spec above): each row returns its `{machine, pair, checks}` record and the sha256sum manifests its digests name. | row owners |
 | 8 | Commit B: staging records, `edge/evidence.json` and `edge/manifests/`, as a PR to main. | review |
-| 9 | Publish ten payloads: `publish-edge-payload.yml` per profile, with `edge-train-revision` (B on main). | **catalog-signing (Dj's catalog key)** |
-| 10 | Adopt: `adopt-edge-set.yml`, then Pages. Then, together: `deploy-snapshot.yml channel=edge` in fedora-aurora and alarm-aurora, and the NixOS edge advance. | **catalog owner (Dj)** |
-| 11 | Verify all ten `edge-alpha` URLs (models, `edgeTrain.trainDigest`, payload digests) and one install per distribution from the live channel. Post-build row (Ryan, #460): the first `images.yml channel=edge` Fedora KDE image boots on the Neo, `/etc/yum.repos.d/aurora.repo` follows `44/edge/aarch64` with `enabled=1`, and `dnf check-update` reads the signed Edge feed. | |
+| 9 | Publish twelve payloads using each profile's Edge publisher and `edge-train-revision` (B on main). | **catalog-signing (Dj's catalog key)** |
+| 10 | Run `adopt-edge-set.yml` and publish Pages. Advance the four named feeds together. | **catalog owner (Dj)** |
+| 11 | Verify all twelve `edge-alpha` URLs (models, `edgeTrain.trainDigest`, payload digests) and one install per distribution from the live channel. Verify the installed system reads its signed Edge updates. | |
 
 **Steps that need Dj:**
 - Step 9 signs with the installer catalog key in `catalog-signing`.

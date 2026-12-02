@@ -39,9 +39,9 @@ class CohortTests(unittest.TestCase):
                 self.assertIn(soc, family['socs'], model)
 
     def test_every_profile_carries_every_cohort_mac(self):
-        cohort, train = fx.cohort(), fx.train()
-        self.assertEqual(len(cohort['profiles']), 10)
-        for profile in cohort['profiles']:
+        cohort, train = fx.cohort(), fx.train_v3()
+        self.assertEqual(len(cohort['profiles']), 13)
+        for profile in edge_train.train_profiles(cohort, train):
             models = edge_train.profile_models(cohort, train, profile)
             self.assertEqual(len(models), 35, profile)
             self.assertIn('apple,j700', models)
@@ -130,6 +130,41 @@ class TrainTests(unittest.TestCase):
         train['pair'] = fx.train()['pair']
         with self.assertRaisesRegex(ValueError, 'source pair'):
             edge_train.verify_train(train, fx.cohort())
+
+    def test_train_versions_keep_their_profile_sets_and_historical_digests(self):
+        cohort = fx.cohort()
+        legacy = {**cohort, 'profiles': [profile for profile in cohort['profiles']
+                                         if not profile.startswith('debian-')]}
+        for train, size in ((fx.train(), 10), (fx.train_v2(44), 9), (fx.train_v3(), 12)):
+            with self.subTest(schema=train['schema_version']):
+                edge_train.verify_train(train, cohort)
+                self.assertEqual(len(train['profiles']), size)
+                if size in (9, 10):
+                    edge_train.verify_train(train, legacy)
+                    self.assertEqual(edge_train.cohort_digest(cohort, train),
+                                     edge_train.digest(edge_train.canonical(legacy)))
+                else:
+                    with self.assertRaisesRegex(ValueError, 'cohort must define every profile'):
+                        edge_train.verify_train(train, legacy)
+                    self.assertEqual(edge_train.cohort_digest(cohort, train),
+                                     edge_train.digest(edge_train.canonical(cohort)))
+
+    def test_v3_requires_every_debian_profile_and_an_edge_snapshot(self):
+        cohort = fx.cohort()
+        for name in ('debian-kde', 'debian-gnome', 'debian-minimal'):
+            with self.subTest(profile=name):
+                train = fx.train_v3()
+                del train['profiles'][name]
+                with self.assertRaisesRegex(ValueError, 'every Edge profile'):
+                    edge_train.verify_train(train, cohort)
+        train = fx.train_v3()
+        train['distributions']['debian']['snapshot'] = 'testing-20261121.1'
+        with self.assertRaisesRegex(ValueError, 'snapshot for debian'):
+            edge_train.verify_train(train, cohort)
+        train = fx.train_v3()
+        del train['distributions']['debian']
+        with self.assertRaisesRegex(ValueError, 'every distribution'):
+            edge_train.verify_train(train, cohort)
 
     def test_staged_train_needs_every_staging_record(self):
         train = fx.staged(fx.train())
@@ -358,7 +393,7 @@ class BindTests(unittest.TestCase):
 
     def test_bound_catalog_passes_the_channel_policy_and_metadata(self):
         from channel_policy import validate_catalog, verify_edge_delivery
-        for profile in self.cohort['profiles']:
+        for profile in edge_train.train_profiles(self.cohort, self.train):
             with self.subTest(profile=profile):
                 catalog, receipt, raw, raw_metadata, run, proof = self.bind(profile)
                 validate_catalog(catalog, 'edge')
@@ -473,6 +508,26 @@ class BindTests(unittest.TestCase):
         proof['files']['kernelImageSHA256'] = 'sha256:' + '0' * 64
         with self.assertRaisesRegex(ValueError, 'reference'):
             self.bind('fedora-gnome', proof=proof)
+
+    def test_debian_binding_checks_feed_source_pair_and_qualified_files(self):
+        self.train = fx.staged(fx.train_v3())
+        self.evidence = fx.evidence(self.train)
+        profile = 'debian-kde'
+        catalog, _, _, _, _, proof = self.bind(profile)
+        self.assertEqual(proof['feed'], 'https://aurorasilicon.org/debian-aurora/edge')
+        self.assertEqual(catalog['edgeQualification']['distributionEvidence']['pair'], proof['files'])
+        self.assertEqual(edge_train.owner(profile), 'aurora-silicon/debian-aurora')
+        for key, value, message in (
+                ('feed', 'https://aurorasilicon.org/debian-aurora/testing', 'Edge feed'),
+                ('packaged_sources', fx.train()['pair'], 'different Linux/Mesa pair'),
+                ('files', fx.DISTRIBUTION_FILES['arch'], 'smoke did not run')):
+            with self.subTest(field=key):
+                altered = {**proof, key: value}
+                with self.assertRaisesRegex(ValueError, message):
+                    self.bind(profile, proof=altered)
+        del self.evidence['distributions']['debian']
+        with self.assertRaisesRegex(ValueError, 'distribution'):
+            self.bind(profile)
 
     def test_image_run_must_be_the_trains_main_images_run(self):
         for key, value in (('head_branch', 'edge/neo-f44-image-e0ee46a1'), ('id', 1),

@@ -19,9 +19,10 @@ DISTRIBUTION_FILES = {
     'fedora': {'kernelImageSHA256': REFERENCE['kernelImageSHA256'], 'mesaDsoSHA256': REFERENCE['mesaDsoSHA256']},
     'arch': {'kernelImageSHA256': 'sha256:' + '7' * 64, 'mesaDsoSHA256': 'sha256:' + '8' * 64},
     'nixos': {'kernelImageSHA256': 'sha256:' + '9' * 64, 'mesaDsoSHA256': 'sha256:' + 'a' * 64},
+    'debian': {'kernelImageSHA256': 'sha256:' + 'b' * 64, 'mesaDsoSHA256': 'sha256:' + 'c' * 64},
 }
 DISTRIBUTION_FILES['omarchy'] = dict(DISTRIBUTION_FILES['arch'])
-SNAPSHOTS = {'fedora': 'edge-20261121.1', 'arch': 'edge-20261121.1', 'nixos': 'b' * 40,
+SNAPSHOTS = {'fedora': 'edge-20261121.1', 'arch': 'edge-20261121.1', 'nixos': 'b' * 40, 'debian': 'edge-20261121.1',
              'omarchy': 'testing-20261121.2'}
 
 
@@ -35,9 +36,9 @@ def train(riders=()):
         'pair': {'linux': dict(LINUX), 'mesa': dict(MESA)}, 'reference': dict(REFERENCE),
         'distributions': {
             name: {'repository': edge_train.DISTRIBUTIONS[name]['repository'], 'snapshot': SNAPSHOTS[name]}
-            for name in edge_train.DISTRIBUTIONS},
+            for name in edge_train.train_distributions(1)},
         'profiles': {profile: {'image_run': 45000000000 + index}
-                     for index, profile in enumerate(cohort()['profiles'])},
+                     for index, profile in enumerate(edge_train.train_profiles(cohort(), {'schema_version': 1}))},
     }
     record['distributions']['omarchy']['alarm_snapshot'] = SNAPSHOTS['arch']
     return record
@@ -53,6 +54,16 @@ def train_v2(fedora):
         record['distributions']['fedora']['snapshot'] = 'edge-f45-20261121.1'
     del record['distributions']['omarchy']
     del record['profiles']['omarchy-hyprland']
+    return record
+
+
+def train_v3(fedora=45):
+    record = train_v2(fedora)
+    record['schema_version'] = 3
+    record['distributions']['debian'] = {'repository': 'aurora-silicon/debian-aurora',
+                                         'snapshot': SNAPSHOTS['debian']}
+    for index, profile in enumerate(('debian-kde', 'debian-gnome', 'debian-minimal'), start=10):
+        record['profiles'][profile] = {'image_run': 45000000000 + index}
     return record
 
 

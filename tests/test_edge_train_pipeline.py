@@ -99,7 +99,14 @@ class BinderTests(unittest.TestCase):
                                 str(unstaged['profiles']['nixos-kde']['image_run']))
 
     def test_bind_writes_a_verified_signed_input(self):
-        profile = 'arch-minimal'
+        profile = 'debian-minimal'
+        self.train = fx.staged(fx.train_v3())
+        self.evidence = fx.evidence(self.train)
+        image_run = str(self.train['profiles'][profile]['image_run'])
+        self.assertEqual(binder.stage_record(self.cohort, self.train, profile, 'aurora-silicon/debian-aurora',
+                                             image_run), self.train['profiles'][profile]['stage'])
+        with self.assertRaisesRegex(ValueError, 'owner'):
+            binder.stage_record(self.cohort, self.train, profile, 'aurora-silicon/alarm-aurora', image_run)
         with tempfile.TemporaryDirectory() as temporary:
             assets = Path(temporary)
             catalog, receipt, raw_metadata = fx.template(self.train, profile)
@@ -187,9 +194,9 @@ class WorkflowContractTests(unittest.TestCase):
         source = plan.split("          python3 - <<'PY'\n", 1)[1].split('\n          PY', 1)[0]
         self.assertIn("needs: plan", stage)
         self.assertIn("profile: ${{ fromJSON(needs.plan.outputs.profiles) }}", stage)
-        for fedora in (44, 45):
-            train = fx.train_v2(fedora)
-            with self.subTest(fedora=fedora), tempfile.TemporaryDirectory() as directory:
+        for train, count in ((fx.train(), 10), (fx.train_v2(44), 9), (fx.train_v2(45), 9),
+                             (fx.train_v3(44), 12), (fx.train_v3(45), 12)):
+            with self.subTest(schema=train['schema_version']), tempfile.TemporaryDirectory() as directory:
                 train_path = Path(directory) / 'train.json'
                 output = Path(directory) / 'output'
                 train_path.write_text(json.dumps(train))
@@ -197,10 +204,10 @@ class WorkflowContractTests(unittest.TestCase):
                       patch.object(sys, 'path', list(sys.path)),
                       patch.dict(os.environ, {'GITHUB_OUTPUT': str(output)})):
                     exec(dedent(source), {})
-                name, _, profiles = output.read_text().partition('=')
-                self.assertEqual(name, 'profiles')
-                self.assertEqual(len(train['profiles']), 9)
-                self.assertEqual(json.loads(profiles), sorted(train['profiles']))
+                values = dict(line.split('=', 1) for line in output.read_text().splitlines())
+                self.assertEqual(int(values['schema-version']), train['schema_version'])
+                self.assertEqual(len(train['profiles']), count)
+                self.assertEqual(json.loads(values['profiles']), sorted(train['profiles']))
         self.assertNotIn('secrets.', text)
         self.assertNotIn('release create', text)
         self.assertNotIn('contents: write', text)
