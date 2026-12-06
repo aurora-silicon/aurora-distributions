@@ -127,9 +127,20 @@ Every signing key exists only as a secret of its environment; repository-level c
   NixOS cache artifacts, filesystem images.
 - Publication verifies those attestations (`gh attestation verify --signer-workflow … --source-digest
   <commit>`) before signing, for every build whose workflow attests.
-- Snapshot, cache and payload releases carry a `SHA256SUMS` and an attestation covering every asset.
-  Deployment, promotion and catalog adoption (`adopt-delivery.py`) verify it; releases published before
-  this change are accepted and reported as unattested.
+- Snapshot, cache and payload releases carry a `SHA256SUMS` and an attestation covering every asset it
+  lists (`subject-checksums: SHA256SUMS`; the `SHA256SUMS` file itself is not a subject, so it has no
+  attestation of its own). Deployment, promotion and catalog adoption (`adopt-delivery.py`) verify it;
+  releases published before this change are accepted and reported as unattested.
+- Payload releases (`payload-<profile>-<run>` in each distribution repository) are attested by the
+  reusable `build-payload.yml` of this repository, not by a workflow of the repository that holds the
+  release. `gh attestation verify <asset> --repo aurora-silicon/<repo>` alone therefore fails with
+  `Error: verifying with issuer "sigstore.dev"`; name the signer as `adopt-delivery.py` does:
+
+  ```sh
+  gh attestation verify catalog.json --repo aurora-silicon/debian-aurora \
+    --signer-workflow aurora-silicon/aurora-distributions/.github/workflows/build-payload.yml \
+    --deny-self-hosted-runners
+  ```
 - Source archives: every pin carries a SHA-256 (and, for NixOS, the same hash in SRI form). The tracker
   additionally recomputes the archive's Git tree hash and compares it with the commit's tree, so the hash
   pinned is the hash of exactly that commit. Fedora and NixOS builds verify every archive against
@@ -159,7 +170,9 @@ Before turning on automation, and after any change to these workflows:
 3. A `dry-run` of each publish workflow succeeds: it resolves builds without a run list, verifies
    attestations, signs with a throwaway key, and (NixOS) has Nix verify every signature.
 4. The newest snapshot release has `SHA256SUMS`, and `gh attestation verify <asset> --repo
-   aurora-silicon/<repo>` passes for a package and for the database or metadata archive.
+   aurora-silicon/<repo>` passes for a package and for the database or metadata archive. For a payload
+   release, add `--signer-workflow aurora-silicon/aurora-distributions/.github/workflows/build-payload.yml`
+   (see Provenance).
 5. On an installed system: `pacman -Syu` reports `aurora.db` signature OK; `dnf makecache` succeeds with
    `repo_gpgcheck=1`; `nix store verify --store https://aurorasilicon.org/nixos-aurora/cache
    --trusted-public-keys "$(cat keys/cache.pub)" <a kernel path>` passes.
