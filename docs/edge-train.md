@@ -181,7 +181,7 @@ Dj's M2 Pro (J414s) is light use only and runs no rows. A held family can still 
 Use the reference Mesa:
 - `mesa-aurora-vulkan-drivers` and `mesa-aurora-dri-drivers`, with signatures checked (`rpmkeys --checksig`), extracted to a tmpfs prefix;
 - `VK_ICD_FILENAMES` and `LIBGL_DRIVERS_PATH` point at that prefix;
-- check `libvulkan_asahi.so` against `reference.mesaDsoSHA256`.
+- check `libvulkan_aurora.so` (or `libvulkan_asahi.so` on pre-rename Mesa) against `reference.mesaDsoSHA256`.
 
 **Gates and pass bars.**
 - **`vulkanCTS`.** The Khronos CTS that matches Mesa's `conformance_version`, full `vk-default` must-pass list, with `deqp-vk --deqp-caselist-file=… --deqp-log-images=disable`. Run it resumably, in chunks of at most 75 minutes.
@@ -196,7 +196,7 @@ Use the reference Mesa:
     - one compute dispatch and `dEQP-VK.api.smoke.*` pass;
     - the panel comes back;
     - Wi-Fi reassociates;
-    - `journalctl -k -b` has no GPU fault, firmware crash or `asahi` timeout line.
+    - `journalctl -k -b` has no GPU fault, firmware crash or `aurora` (`asahi` on older kernels) timeout line.
   - Pass bar: 3 of 3.
 - **`restoration`.** Reboot to the default, then remove the one-shot entry and the tmpfs prefix. The before/after baselines must match: the kernel, the failed-unit list, the bootloader entries, and the ESP Stage 2 sha256.
 
