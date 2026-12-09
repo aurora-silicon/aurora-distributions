@@ -4,6 +4,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# One run per pull request: a new push cancels the superseded PR run.
+# Every other event (push, dispatch, schedule) gets its own group and is never cancelled.
+concurrency:
+  group: catalog-validation-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   catalogs:
     runs-on: ubuntu-24.04
