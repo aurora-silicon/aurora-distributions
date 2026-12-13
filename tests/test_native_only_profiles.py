@@ -2,7 +2,9 @@ import base64
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -71,9 +73,9 @@ class NativeOnlyProfileTests(unittest.TestCase):
                         '-in', str(directory/'catalog.json'),
                         '-out', str(directory/'catalog.json.sig')], check=True)
 
-    def prepare(self, **options):
+    def prepare(self, release_tag='v0.1.0-alpha.6', **options):
         with patch.object(module, 'ROOT', self.root), patch.object(module.time, 'time', return_value=100):
-            module.prepare(self.source, self.root/'output', self.key, 'v0.1.0-alpha.6', 'a'*40,
+            module.prepare(self.source, self.root/'output', self.key, release_tag, 'a'*40,
                            fetch=lambda _: self.metadata, **options)
 
     def test_reuses_authenticated_images_and_signs_engine_free_catalogs(self):
@@ -416,10 +418,10 @@ class NativeOnlyProfileTests(unittest.TestCase):
             self.prepare()
         self.assertFalse((self.root/'output').exists())
 
-    def published_stable_baseline(self):
+    def published_stable_baseline(self, tag='v0.1.0-alpha.5'):
         profile = 'fedora-gnome'
-        tag = 'v0.1.0-alpha.5'
         source = self.root/'published'
+        shutil.rmtree(source, ignore_errors=True)
         directory = source/'Profiles'/profile
         directory.mkdir(parents=True)
         catalog = json.loads((self.source/'Profiles'/profile/'catalog.json').read_bytes())
@@ -467,6 +469,42 @@ class NativeOnlyProfileTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'requires a source directory, revision and immutable installer tag'):
             self.prepare(stable_source=source, stable_release_tag=tag)
         self.assertFalse((self.root/'output').exists())
+
+    def test_accepts_final_rc_and_alpha_installer_release_tags(self):
+        for release_tag, stable_tag in (
+            ('v0.1.0', 'v0.1.0'),
+            ('v0.1.0-rc.1', 'v0.1.0-rc.1'),
+            ('v0.1.0', 'v0.1.0-alpha.28'),
+        ):
+            with self.subTest(release_tag=release_tag, stable_tag=stable_tag):
+                shutil.rmtree(self.root/'output', ignore_errors=True)
+                source, _, _, _ = self.published_stable_baseline(tag=stable_tag)
+                self.prepare(release_tag=release_tag, stable_source=source,
+                             stable_release_tag=stable_tag, stable_source_revision='b'*40)
+                output = self.root/'output'
+                testing = json.loads((output/'Profiles/fedora-gnome/catalog.json').read_text())
+                self.assertEqual(testing['installer']['minimumVersion'], '0.1.0')
+                self.assertEqual(testing['installer']['latestVersion'], '0.1.0')
+                self.assertEqual(testing['installer']['downloadURL'], module.INSTALLER_RELEASE + release_tag)
+                stable = json.loads((output/'Profiles/fedora-gnome/channels/stable/catalog.json').read_text())
+                self.assertEqual(stable['installer']['downloadURL'], module.INSTALLER_RELEASE + stable_tag)
+                receipt = json.loads((output/'native-only-catalogs.json').read_text())
+                self.assertEqual(receipt['release_tag'], release_tag)
+                self.assertEqual(receipt['stable_baseline']['release_tag'], stable_tag)
+
+    def test_rejects_invalid_release_and_stable_tags(self):
+        invalid = ('v0.1.0-alpha.0', 'v0.1.0-rc.0', 'v0.1.0-beta.1', '0.1.0', 'v0.1.0-', 'v0.1')
+        for tag in invalid:
+            with self.subTest(kind='release_tag', tag=tag):
+                with self.assertRaisesRegex(ValueError, 'immutable installer tag'):
+                    self.prepare(release_tag=tag)
+                self.assertFalse((self.root/'output').exists())
+        source, _, _, _ = self.published_stable_baseline()
+        for tag in invalid:
+            with self.subTest(kind='stable_release_tag', tag=tag):
+                with self.assertRaisesRegex(ValueError, 'requires a source directory, revision and immutable installer tag'):
+                    self.prepare(stable_source=source, stable_release_tag=tag, stable_source_revision='b'*40)
+                self.assertFalse((self.root/'output').exists())
 
     def test_tampered_source_is_rejected_before_output(self):
         path = self.source/'Profiles/nixos-minimal/catalog.json'
@@ -600,6 +638,126 @@ class NativeOnlyProfileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.prepare()
         self.assertFalse((self.root/'output').exists())
+
+
+def extract_workflow_step_run(workflow_path, step_name):
+    lines = workflow_path.read_text().splitlines()
+    marker = f'- name: {step_name}'
+    for index, line in enumerate(lines):
+        if line.strip() == marker:
+            step_indent = len(line) - len(line.lstrip())
+            for run_index in range(index + 1, len(lines)):
+                current = lines[run_index]
+                if current.strip() and (len(current) - len(current.lstrip())) <= step_indent:
+                    break
+                if current.strip() == 'run: |':
+                    body_indent = None
+                    script = []
+                    for body_line in lines[run_index + 1:]:
+                        if body_line.strip():
+                            indent = len(body_line) - len(body_line.lstrip())
+                            if body_indent is None:
+                                body_indent = indent
+                            if indent < body_indent:
+                                break
+                            script.append(body_line[body_indent:])
+                        elif body_indent is not None:
+                            script.append('')
+                    return '\n'.join(script) + '\n'
+    raise AssertionError(f'missing workflow step run block: {step_name}')
+
+
+class NativeOnlyCatalogsWorkflowTagTests(unittest.TestCase):
+    WORKFLOW = Path(__file__).resolve().parents[1]/'.github/workflows/native-only-catalogs.yml'
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.bin = self.root/'bin'
+        self.bin.mkdir()
+        git_shim = self.bin/'git'
+        git_shim.write_text(
+            '#!/usr/bin/env python3\n'
+            'import io, sys, tarfile\n'
+            'if sys.argv[1:3] == ["merge-base", "--is-ancestor"]:\n'
+            '    sys.exit(0)\n'
+            'if sys.argv[1] == "archive":\n'
+            '    buf = io.BytesIO()\n'
+            '    with tarfile.open(fileobj=buf, mode="w") as tf:\n'
+            '        info = tarfile.TarInfo("site/installer/marker")\n'
+            '        info.size = 0\n'
+            '        tf.addfile(info, io.BytesIO(b""))\n'
+            '    sys.stdout.buffer.write(buf.getvalue())\n'
+            '    sys.exit(0)\n'
+            'sys.exit(1)\n'
+        )
+        git_shim.chmod(0o755)
+        gh_shim = self.bin/'gh'
+        gh_shim.write_text(
+            '#!/usr/bin/env python3\n'
+            'import json, sys\n'
+            'tag = sys.argv[3]\n'
+            'print(json.dumps({"tagName": tag, "isDraft": False, "assets": [{"name": "AuroraInstaller.dmg"}]}))\n'
+        )
+        gh_shim.chmod(0o755)
+
+    def run_select_step(self, release_tag, stable_tag='', stable_revision=''):
+        script = extract_workflow_step_run(self.WORKFLOW, 'Select the schema-4 source')
+        runner_temp = self.root/f'tmp-{abs(hash((release_tag, stable_tag, stable_revision)))}'
+        shutil.rmtree(runner_temp, ignore_errors=True)
+        runner_temp.mkdir()
+        github_env = runner_temp/'github_env'
+        github_env.write_text('')
+        env = os.environ.copy()
+        env['PATH'] = f"{self.bin}:{env.get('PATH', '')}"
+        env.update({
+            'RELEASE_TAG': release_tag,
+            'REQUESTED_REVISION': '',
+            'STABLE_REVISION': stable_revision,
+            'STABLE_TAG': stable_tag,
+            'GH_TOKEN': 'stub',
+            'GITHUB_SHA': 'a'*40,
+            'RUNNER_TEMP': str(runner_temp),
+            'GITHUB_ENV': str(github_env),
+        })
+        return subprocess.run(['bash', '-c', script], cwd=self.root, env=env, capture_output=True, text=True)
+
+    def test_workflow_accepts_final_rc_and_alpha_tags(self):
+        for release_tag, stable_tag in (
+            ('v0.1.0', ''),
+            ('v0.1.0-rc.1', ''),
+            ('v0.1.0-alpha.28', ''),
+            ('v0.1.0', 'v0.1.0'),
+            ('v0.1.0', 'v0.1.0-rc.1'),
+            ('v0.1.0-rc.1', 'v0.1.0-alpha.28'),
+        ):
+            with self.subTest(release_tag=release_tag, stable_tag=stable_tag):
+                result = self.run_select_step(
+                    release_tag=release_tag,
+                    stable_tag=stable_tag,
+                    stable_revision='b'*40 if stable_tag else '',
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_workflow_rejects_invalid_tags(self):
+        for release_tag, stable_tag in (
+            ('v0.1.0-alpha.0', ''),
+            ('v0.1.0-rc.0', ''),
+            ('v0.1.0-beta.1', ''),
+            ('0.1.0', ''),
+            ('v0.1.0', 'v0.1.0-alpha.0'),
+            ('v0.1.0', 'v0.1.0-rc.0'),
+            ('v0.1.0', 'v0.1.0-beta.1'),
+            ('v0.1.0', '0.1.0'),
+        ):
+            with self.subTest(release_tag=release_tag, stable_tag=stable_tag):
+                result = self.run_select_step(
+                    release_tag=release_tag,
+                    stable_tag=stable_tag,
+                    stable_revision='b'*40 if stable_tag else '',
+                )
+                self.assertNotEqual(result.returncode, 0)
 
 
 if __name__ == '__main__':

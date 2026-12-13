@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       release-tag:
-        description: Immutable Aurora Installer alpha tag
+        description: Immutable Aurora Installer release tag (vX.Y.Z, vX.Y.Z-rc.N, or vX.Y.Z-alpha.N)
         required: true
       source-revision:
         description: Earlier main commit whose schema-4 site/installer to convert (default this commit)
@@ -14,7 +14,7 @@ on:
         required: false
         default: ''
       stable-release-tag:
-        description: Published native installer alpha tag for the selected Stable baseline
+        description: Published native installer release tag for the selected Stable baseline
         required: false
         default: ''
 permissions:
@@ -33,12 +33,15 @@ jobs:
           fetch-depth: 0
       - name: Select the schema-4 source
         env:
+          RELEASE_TAG: ${{ inputs.release-tag }}
           REQUESTED_REVISION: ${{ inputs.source-revision }}
           STABLE_REVISION: ${{ inputs.stable-source-revision }}
           STABLE_TAG: ${{ inputs.stable-release-tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          [[ $RELEASE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|rc)\.[1-9][0-9]*)?$ ]] \
+            || { echo 'release-tag must be an immutable installer tag (vX.Y.Z, vX.Y.Z-rc.N, or vX.Y.Z-alpha.N)' >&2; exit 1; }
           # A later release over the same deliveries converts the adoption commit
           # that last held them in schema 4; the catalogs still re-sign with a
           # new sequence. Only commits already on main are accepted.
@@ -51,7 +54,7 @@ jobs:
           echo "SOURCE_DIRECTORY=$RUNNER_TEMP/source/site/installer" >> "$GITHUB_ENV"
           echo "SOURCE_REVISION=$revision" >> "$GITHUB_ENV"
           if [[ -n "$STABLE_REVISION" || -n "$STABLE_TAG" ]]; then
-            [[ $STABLE_REVISION =~ ^[0-9a-f]{40}$ && $STABLE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+-alpha\.[1-9][0-9]*$ ]] \
+            [[ $STABLE_REVISION =~ ^[0-9a-f]{40}$ && $STABLE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|rc)\.[1-9][0-9]*)?$ ]] \
               || { echo 'Stable requires a full main revision and immutable installer tag' >&2; exit 1; }
             git merge-base --is-ancestor "$STABLE_REVISION" "$GITHUB_SHA" \
               || { echo 'Stable source revision must be on main' >&2; exit 1; }
