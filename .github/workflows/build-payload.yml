@@ -145,7 +145,11 @@ jobs:
           zstd -dc "downloaded/out/$PROFILE-filesystems.tar.zst" | python3 -c 'import sys,tarfile; tarfile.open(fileobj=sys.stdin.buffer,mode="r|").extractall("filesystems",filter="data")'
           python3 - <<'PY'
           import json,os
-          assert json.load(open('filesystems/image.json'))['installation_profile']==os.environ['PROFILE']
+          if json.load(open('filesystems/image.json'))['installation_profile'] != os.environ['PROFILE']:
+              raise SystemExit('Image profile does not match the selected delivery')
+          # Edge builders include this proof in the attested filesystem archive.
+          if os.path.lexists('filesystems/edge-image-proof.json'):
+              raise SystemExit('Edge image requires the dedicated Edge delivery workflow')
           PY
       - name: Verify the signed native Recovery template
         if: inputs.neo-edge-evidence == '' && inputs.edge-train-revision == '' && inputs.delivery-revision != 'models58' && inputs.delivery-revision != 'models65'
