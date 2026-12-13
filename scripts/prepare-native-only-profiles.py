@@ -38,6 +38,7 @@ EXECUTION_FIELDS = ('engineVersion', 'engineDigest', 'engineArtifact',
                     'repairManifestDigest', 'repairManifestArtifact')
 EMPTY_CHANNELS = ('stable', 'rc')
 INSTALLER_RELEASE = 'https://github.com/aurora-silicon/aurora-installer/releases/tag/'
+INSTALLER_RELEASE_TAG = re.compile(r'v([0-9]+\.[0-9]+\.[0-9]+)(?:-(?:alpha|rc)\.[1-9][0-9]*)?')
 # Boards that boot only their own board Stage 2, never the combined one: the
 # Neo and the M4 and later Macs (the installer's assemble-distribution-payload.py).
 BOARD_STAGE2_REQUIRED = ('j700ap', 'j604ap', 'j623ap', 'j624ap', 'j713ap', 'j715ap', 'j773gap',
@@ -120,12 +121,12 @@ def prepare_stable_baseline(source, profile, release_tag, public, sequence, issu
 
 def prepare(source, output, signing_key, release_tag, source_revision, fetch=fetch_metadata, *,
             stable_source=None, stable_release_tag=None, stable_source_revision=None):
-    match = re.fullmatch(r'v([0-9]+\.[0-9]+\.[0-9]+)-alpha\.([1-9][0-9]*)', release_tag)
+    match = INSTALLER_RELEASE_TAG.fullmatch(release_tag)
     if match is None or output.exists() or not re.fullmatch(r'[0-9a-f]{40}', source_revision):
         raise ValueError('expected a source revision, new output and immutable installer tag')
     if any(value is not None for value in (stable_source, stable_release_tag, stable_source_revision)):
         if (stable_source is None
-                or not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+-alpha\.[1-9][0-9]*', stable_release_tag or '')
+                or INSTALLER_RELEASE_TAG.fullmatch(stable_release_tag or '') is None
                 or not re.fullmatch(r'[0-9a-f]{40}', stable_source_revision or '')):
             raise ValueError('Stable baseline requires a source directory, revision and immutable installer tag')
     version = match.group(1)
