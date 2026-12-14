@@ -33,7 +33,9 @@ jobs:
           printf '%s  %s\n' '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' \
             "$actionlint_dir/actionlint.tar.gz" | sha256sum -c -
           tar -xzf "$actionlint_dir/actionlint.tar.gz" -C "$actionlint_dir" actionlint
-          "$actionlint_dir/actionlint" -shellcheck= -pyflakes= .github/workflows/qualify-models65.yml
+          "$actionlint_dir/actionlint" -shellcheck= -pyflakes= \
+            .github/workflows/qualify-models65.yml \
+            .github/workflows/publish-stage1-metadata.yml
       - name: Test distribution metadata tools
         run: python3 -m unittest discover -s tests
       - name: Verify committed catalog signatures and execution contracts
