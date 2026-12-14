@@ -29,7 +29,66 @@ def fixture(version='1.0.0b21', secure=None, mismatch=False):
     return stream.getvalue()
 
 
+def maintenance_releases():
+    archive = {'name': 'aura-1.0.0b21-stage1.zip', 'size': check.B21_SIZE, 'state': 'uploaded',
+               'digest': check.B21_DIGEST}
+    return [dict(tag_name=tag, draft=False, assets=[archive.copy(), {'name': 'aura-stage2.zip'}])
+            for tag in ('v1.0.0b21', 'v1.0.0b21.1')]
+
+
 class Stage1Tests(unittest.TestCase):
+    @patch.object(check, 'B21_DIGEST', digest(b'original'))
+    @patch.object(check, 'B21_SIZE', len(b'original'))
+    def test_stage2_maintenance_keeps_the_enrolled_stage1_minimum(self):
+        releases = maintenance_releases()
+        self.assertEqual(check.current_release(releases), '1.0.0b21.1')
+        with patch('urllib.request.urlopen', side_effect=[io.BytesIO(b'original') for _ in releases]) as fetch:
+            floor = check.stage1_floor(releases[::-1])
+        self.assertEqual(floor, '1.0.0b21')
+        self.assertEqual([c.args[0] for c in fetch.call_args_list], [
+            'https://github.com/aurora-silicon/aura/releases/download/' + row['tag_name'] +
+            '/aura-1.0.0b21-stage1.zip' for row in releases])
+        check.check_zip(io.BytesIO(fixture('1.0.0b21-g4dbe902b', '1.0.0b21')), floor)
+        for payload in [fixture('1.0.0b20'), fixture(secure='1.0.0b20'), fixture(mismatch=True)]:
+            with self.assertRaises(ValueError):
+                check.check_zip(io.BytesIO(payload), floor)
+        for version in ('1.0.0b21.2', '1.0.0b22', '1.0.0rc1', '1.0.0'):
+            later = dict(releases[1], tag_name='v' + version)
+            self.assertEqual(check.stage1_floor(releases + [later]), version)
+
+    @patch.object(check, 'B21_DIGEST', digest(b'original'))
+    @patch.object(check, 'B21_SIZE', len(b'original'))
+    def test_rejects_tampered_maintenance_bytes_despite_matching_release_metadata(self):
+        for changed in (b'originaL', b'origina', b'original!'):
+            replies = [io.BytesIO(b'original'), io.BytesIO(changed)]
+            with patch('urllib.request.urlopen', side_effect=replies), self.assertRaisesRegex(
+                    ValueError, r'digest mismatch on v1[.]0[.]0b21[.]1'):
+                check.stage1_floor(maintenance_releases())
+
+    @patch.object(check, 'B21_DIGEST', digest(b'original'))
+    @patch.object(check, 'B21_SIZE', len(b'original'))
+    def test_reuse_needs_both_published_assets_and_the_original_digest(self):
+        def rejected(records):
+            with patch('urllib.request.urlopen', side_effect=lambda *a, **kw: io.BytesIO(b'original')):
+                with self.assertRaises(ValueError):
+                    check.stage1_floor(records)
+
+        releases = maintenance_releases()
+        rejected(releases[1:])
+        rejected([dict(releases[0], draft=True), releases[1]])
+        for index in range(2):
+            rejected(releases + [releases[index]])
+            asset = releases[index]['assets'][0]
+            for assets in ([], [asset, asset], [asset, {'name': 'other-stage1.zip'}],
+                           [dict(asset, name='aura-1.0.0b21.1-stage1.zip')],
+                           [dict(asset, size=0)], [dict(asset, state='starter')], [dict(asset, digest=None)]):
+                changed = maintenance_releases()
+                changed[index]['assets'] = assets
+                rejected(changed)
+        for row in releases:
+            row['assets'][0]['digest'] = digest(b'unrelated')
+        rejected(releases)
+
     def test_includes_published_betas_but_ignores_drafts_and_nightlies(self):
         records = [{'tag_name': name, 'draft': name == 'v1.0.0b22', 'prerelease': True}
                    for name in ['v1.0.0b9', 'v1.0.0b21', 'v1.0.0b22', 'aurora-nightly-20261214']]
@@ -46,6 +105,8 @@ class Stage1Tests(unittest.TestCase):
                 check.check_zip(io.BytesIO(data), '1.0.0b21')
         check.check_zip(io.BytesIO(fixture('1.0.0b21-g4dbe902b', '1.0.0b21')), '1.0.0b21')
 
+    @patch.object(check, 'B21_DIGEST', digest(b'original'))
+    @patch.object(check, 'B21_SIZE', len(b'original'))
     def test_multipart_checks_both_digests_and_only_fetches_once(self):
         data = fixture()
         parts = [data[:83], data[83:]]
@@ -59,10 +120,11 @@ class Stage1Tests(unittest.TestCase):
             path = Path(temp) / 'catalog.signed.json'
             payload = json.dumps({'models': [row, row]}).encode()
             path.write_text(json.dumps({'catalog': base64.b64encode(payload).decode()}))
-            responses = [io.BytesIO(b'[{"draft":false,"tag_name":"v1.0.0b21"}]'), *map(io.BytesIO, parts)]
+            responses = [io.BytesIO(json.dumps(maintenance_releases()).encode()),
+                         io.BytesIO(b'original'), io.BytesIO(b'original'), *map(io.BytesIO, parts)]
             with patch('urllib.request.urlopen', side_effect=responses) as fetch:
                 check.verify([path, path])
-                self.assertEqual(fetch.call_count, 3)
+                self.assertEqual(fetch.call_count, 5)
         with patch('urllib.request.urlopen', side_effect=list(map(io.BytesIO, parts))):
             with self.assertRaisesRegex(ValueError, 'payload length'):
                 check.check_payload(artifact, digest(b'wrong'), '1.0.0b21')
