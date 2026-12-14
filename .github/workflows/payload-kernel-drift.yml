@@ -1,0 +1,48 @@
+name: Payload kernel drift
+on:
+  schedule:
+    - cron: '23 18 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/payload-kernel-drift.yml
+      - scripts/payload_drift.py
+      - scripts/gpu_profiles.py
+      - scripts/check-feeds.py
+      - scripts/channel_policy.py
+      - tests/test_payload_drift.py
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Test checks offline
+        run: python3 -m unittest discover -s tests -p test_payload_drift.py
+      - name: Verify live catalogs and kernel revisions
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          python3 scripts/payload_drift.py --output payload-drift.json | tee payload-drift.txt
+      - name: Summarize live results
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          if test -f payload-drift.txt; then
+            sed 's/^/    /' payload-drift.txt >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if test "${{ job.status }}" != success; then
+            echo "::error::Payload kernel drift or unverifiable coverage. See the audit report."
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && github.event_name != 'pull_request'
+        with:
+          name: payload-kernel-drift
+          path: payload-drift.json
+          if-no-files-found: error
+          retention-days: 14
