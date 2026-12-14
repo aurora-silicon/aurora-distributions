@@ -74,3 +74,44 @@ The proof archive includes the captured logs and scripts, including the initial 
 ## Remaining qualification
 
 These checks cover Linux owner setup, encryption and configuration rebuilds in a QEMU virt fixture. Physical Mac installation, native Recovery, display/peripheral behavior, kernel upgrades and hardware reboot qualification remain pending. NixOS rebuilding at a new source revision remains pending. KDE and GNOME assembly checks do not establish their graphical behavior on a Mac. Neo remains available for the owner's Omarchy trial until that device is free for the requested Fedora KDE installation.
+
+## Daily payload kernel audit
+
+The **Payload kernel drift** workflow runs at 18:23 UTC every day and on
+manual dispatch. Pull requests run the offline tests. To check the live site
+locally, use Python 3, OpenSSL and an authenticated GitHub CLI.
+
+```sh
+python3 scripts/payload_drift.py --output payload-drift.json
+```
+
+The check verifies the live Ed25519 envelopes against the committed trust
+roots for each GNOME, KDE and minimal profile on NixOS, Fedora, Arch and
+Debian. Nightly uses Testing. The legacy `edge` path also serves Testing.
+Qualified Edge uses `edge-alpha`. The report keeps each path separate so a
+stale mirror is visible. An empty signed Edge catalog has no image to test.
+
+The rolling Linux release's digest-checked `source.commit` identifies fleet
+EDGE. The audit compares UTC commit times. A lag greater than 48 hours fails.
+For Edge, the signed qualification supplies the packaged Linux revision.
+For Testing, the signed catalog names an image run. The audit checks its
+recorded receipt or obtains the matching successful main-branch image run
+and reads the kernel package pin at that exact revision. This is source
+provenance. It cannot detect a binary substituted after the recipe was
+selected. Continue checking image contents before adoption.
+
+The audit checks the metadata digest before intersecting enabled boards with
+the installer metadata's 27.2 firmware list. Linux DTB targets map boards to
+chips. A merged 27.2 GPU initialization profile missing from the image source
+fails immediately, even below 48 hours. Firmware identity alone is insufficient.
+Boards without a recognized profile on Linux main appear separately. A
+missing board mapping or a loss of known mainline coverage fails verification.
+Check the source parser when the driver changes layout. This check cannot
+establish runtime acceleration or the installer's default firmware selection.
+
+A failed audit leaves the workflow red and uploads the `payload-kernel-drift`
+artifact. Its JSON contains `ok`, `failures` with image and reason, and
+per-path `images`. Successful baseline verification adds `fleet_edge_sha`.
+The release monitoring relay consumes the report. Check the failing run,
+rebuild affected packages and images, verify the signed catalogs and rerun
+the audit. The workflow has read-only access and cannot publish a release.
