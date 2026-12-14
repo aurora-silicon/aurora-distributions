@@ -22,7 +22,9 @@ defaults:
     shell: bash
 jobs:
   adopt:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Verify the complete selected delivery set
@@ -32,7 +34,10 @@ jobs:
           MODEL_COHORT: ${{ inputs.model-cohort || 'current' }}
         run: |
           python3 scripts/adopt-set.py --deliveries "$DELIVERIES" --model-cohort "$MODEL_COHORT"
-      - name: Record the authenticated resource tree
+      - id: record
+        name: Record the authenticated resource tree
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -41,8 +46,12 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m 'Adopt verified distribution delivery set'
             git push
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
           fi
       - name: Publish the verified profile tree
+        if: steps.record.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY"

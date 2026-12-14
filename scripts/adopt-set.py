@@ -6,19 +6,31 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+MAX_DELIVERY_SET = 13
+TAG_PROFILE_RE = re.compile(r'payload-(.+)-[0-9]+(?:-models(?:58|65)|-edge-alpha\.[1-9][0-9]*)?')
 
 
 def adopt_set(items, cohort, root=ROOT, run=subprocess.run):
     if (cohort not in ('current', 'models58', 'models65') or not isinstance(items, list)
-            or not 1 <= len(items) <= 10
+            or not 1 <= len(items) <= MAX_DELIVERY_SET
             or any(not isinstance(item, dict) or set(item) != {'repository', 'tag'}
                    or not isinstance(item['repository'], str) or not isinstance(item['tag'], str)
                    for item in items)):
         raise ValueError('invalid delivery set or model cohort')
     if len({(item['repository'], item['tag']) for item in items}) != len(items):
         raise ValueError('duplicate delivery in set')
+    if cohort != 'models65':
+        seen_profiles = set()
+        for item in items:
+            match = TAG_PROFILE_RE.fullmatch(item['tag'])
+            if match:
+                profile = match[1]
+                if profile in seen_profiles:
+                    raise ValueError('duplicate profile in set: ' + profile)
+                seen_profiles.add(profile)
     restore_manifest = None
     testing_root_profile = None
     if cohort == 'models65':
@@ -68,7 +80,15 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run):
                 or not set(before['supported']) <= set(after['supported'])
                 or not set(before.get('stage1_caution', {})) <= set(after.get('stage1_caution', {}))):
             raise ValueError('58-model cohort drops an existing model or caution')
+        restore_manifest = (current, current.read_bytes())
         shutil.copyfile(target, current)
+    site_dir = root / 'site'
+    site_backup_temp = None
+    site_backup = None
+    if site_dir.is_dir():
+        site_backup_temp = tempfile.TemporaryDirectory(prefix='aurora-adopt-set-backup-')
+        site_backup = Path(site_backup_temp.name) / 'site'
+        shutil.copytree(site_dir, site_backup, symlinks=True)
     try:
         for item in items:
             run(['python3', str(root / 'scripts/adopt-delivery.py'), '--repository', item['repository'],
@@ -83,10 +103,17 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run):
                 shutil.copyfile(source / 'channels/testing/catalog.signed.json', target / 'catalog.signed.json')
         run(['bash', str(root / 'scripts/verify-catalogs')], check=True)
     except Exception:
+        if site_backup is not None:
+            if site_dir.exists():
+                shutil.rmtree(site_dir)
+            shutil.copytree(site_backup, site_dir, symlinks=True)
         if restore_manifest is not None:
             path, previous = restore_manifest
             path.write_bytes(previous)
         raise
+    finally:
+        if site_backup_temp is not None:
+            site_backup_temp.cleanup()
 
 
 

@@ -13,12 +13,16 @@ on:
       - scripts/check-feeds.py
       - scripts/check_catalog_urls.py
 permissions: {}
+# Isolate pull-request validation from live scheduled health checks and alerts:
+# superseded PR runs cancel immediately, while live checks never get cancelled
+# by PR traffic or cut off an in-progress alert update.
 concurrency:
-  group: feeds-health
-  cancel-in-progress: true
+  group: feeds-health-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     outputs:
@@ -44,6 +48,7 @@ jobs:
     needs: check
     if: always() && github.event_name != 'pull_request' && needs.check.result == 'success'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       issues: write
     steps:

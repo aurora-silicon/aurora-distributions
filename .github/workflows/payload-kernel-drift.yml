@@ -13,6 +13,11 @@ on:
       - tests/test_payload_drift.py
 permissions:
   contents: read
+# One run per pull request: a new push cancels the superseded PR run.
+# Live scheduled and manual audits serialize without cancelling in-progress runs.
+concurrency:
+  group: payload-kernel-drift-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   audit:
     runs-on: ubuntu-24.04

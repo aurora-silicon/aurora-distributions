@@ -19,6 +19,9 @@ on:
         default: ''
 permissions:
   contents: read
+concurrency:
+  group: native-only-catalogs-${{ inputs.release-tag }}
+  cancel-in-progress: false
 jobs:
   catalogs:
     if: github.ref == 'refs/heads/main'
