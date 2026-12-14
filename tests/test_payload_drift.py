@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import gpu_profiles as gpu
+import packaged_gpu as package
 import payload_drift as drift
 
 NOW = datetime(2026, 12, 14, tzinfo=timezone.utc)
@@ -223,3 +224,71 @@ class Drift(unittest.TestCase):
             report = drift.report()
             self.assertFalse(report['ok'])
             self.assertEqual(report['failures'][0]['image'], 'baseline')
+
+
+class PackageTests(unittest.TestCase):
+    release = '7.3.0-' + SHA[:12] + '-123.1-aurora-edge'
+
+    def test_root_compatible_and_every_variant_must_match(self):
+        mapping = {'j1': 't1', 'j2': 't1', 'j3': 't1', 'j4': 't1', 'j5': 't2'}
+        trees = {'other.dtb': b'a', 'j3.dtb': b'b', 'unrelated.dtb': b'c',
+                 'base.dtb': b'd', 'variant.dtb': b'e'}
+        valid = dict(compatible=['apple,agx-t1', 'apple,agx-g1'], status=['disabled'])
+        wrong = dict(compatible=['apple,agx-g10'], status=[])
+        with patch.object(package, 'device_tree', side_effect=[
+                (['apple,j1'], [valid]), (['apple,j2'], []), (['apple,j4'], [wrong]),
+                (['apple,j4'], [valid]), (['apple,j5'], [valid])]):
+            rows = package.compare(mapping, mapping, {'t1'}, trees, {'apple,agx-g1'})
+        self.assertTrue(rows['j1']['all_matched'])
+        self.assertEqual(rows['j1']['variants']['other.dtb']['gpu'][0]['status'], ['disabled'])
+        self.assertFalse(rows['j2']['all_matched'])
+        self.assertFalse(rows['j3']['variants'])
+        self.assertFalse(rows['j3']['all_matched'])
+        self.assertFalse(rows['j4']['all_matched'])
+        self.assertTrue(rows['j5']['all_matched'])
+        self.assertFalse(rows['j5']['profile'])
+
+    def test_kit_checksums_and_source_revision(self):
+        with tempfile.TemporaryDirectory() as d:
+            kit = Path(d)
+            files = {'source.commit': SHA, 'kernel.release': self.release,
+                     f'dtbs-{self.release}.tar.zst': 'trees', f'modules-{self.release}.tar.zst': 'modules'}
+            for name, text in files.items():
+                (kit / name).write_text(text)
+            (kit / 'SHA256SUMS').write_text(''.join(
+                f'{hashlib.sha256(text.encode()).hexdigest()}  {name}\n' for name, text in files.items()))
+            self.assertEqual(package.archives(kit)[:2], (SHA, self.release))
+            (kit / f'dtbs-{self.release}.tar.zst').write_bytes(b'other')
+            with self.assertRaises(ValueError):
+                package.archives(kit)
+        with self.assertRaises(ValueError):
+            package.validate_release('b' * 40, self.release)
+
+    def test_only_exact_of_module_aliases_for_same_release(self):
+        name = f'lib/modules/{self.release}/kernel/drivers/gpu/drm/asahi/aurora.ko'
+        aliases = 'of:N*T*Capple,agx-t123C*\nof:N*T*Capple,agx-t123\npci:apple,agx-t12\n'
+        with patch.object(package, 'members', return_value={name: b'ko'}), \
+                patch.object(subprocess, 'check_output', side_effect=[self.release + ' SMP', aliases, 'other SMP']):
+            self.assertEqual(package.module_aliases(None, self.release)[0], {'apple,agx-t123'})
+            with self.assertRaises(ValueError):
+                package.module_aliases(None, self.release)
+
+    def test_separate_package_does_not_override_the_image_pin(self):
+        image = dict(channel='testing', qualified=['j1'], kernel='b' * 40)
+        result = dict(edge=SHA, images=[image], ok=True, failures=[])
+        with patch.object(drift, 'fleet_package', return_value=dict(revision=SHA, unmatched=['j1'])) as run:
+            drift.package_report(result, None)
+            run.assert_called_once_with(SHA, {'j1'})
+        self.assertFalse(result['ok'])
+        self.assertEqual(result['images'][0]['kernel'], 'b' * 40)
+        self.assertEqual(result['package']['revision'], SHA)
+
+    def test_rolling_release_change_and_private_errors(self):
+        data = dict(edge=SHA, images=[dict(channel='testing', qualified=['j1'])], ok=True, failures=[])
+        with patch.object(drift, 'edge_asset', return_value=b'b' * 40):
+            drift.package_report(data, None)
+        self.assertFalse(data['ok'])
+        with patch.object(package, 'inspect', side_effect=OSError('private')):
+            drift.package_report(data, Path('.'))
+        self.assertNotIn('private', json.dumps(data))
+        self.assertEqual(len(data['failures']), 2)

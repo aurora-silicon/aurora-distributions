@@ -115,3 +115,32 @@ per-path `images`. Successful baseline verification adds `fleet_edge_sha`.
 The release monitoring relay consumes the report. Check the failing run,
 rebuild affected packages and images, verify the signed catalogs and rerun
 the audit. The workflow has read-only access and cannot publish a release.
+
+### Packaged GPU matches
+
+The scheduled audit adds `--fleet-package`. To reproduce this check locally,
+use Python 3.11 or later with libfdt, kmod and zstd alongside the catalog
+audit tools. The fleet check downloads the rolling EDGE device trees and
+modules. It checks each asset digest from GitHub and the release checksums.
+To check a different build, supply its previously authenticated distribution
+directory with `source.commit`, `kernel.release`, `SHA256SUMS` and both
+release-named archives.
+
+```sh
+python3 scripts/payload_drift.py --fleet-package
+python3 scripts/payload_drift.py --kernel-dist /path/to/dist
+```
+
+The separate `package` result uses the package's own source revision and
+stock driver. For each board offered 27.2 in a verified Testing profile,
+the audit finds every Apple DTB whose root names that board. Each variant
+needs at least one GPU compatible string that exactly matches an OF alias
+from the packaged `aurora.ko`. The module must also name the same kernel
+release in its version metadata. An unreadable package or a recognized
+source profile without a match in every variant fails the check.
+
+Inspect `package.boards` for the source profile, DTB hashes, GPU compatible
+strings, node status and matching aliases. The count includes disabled
+nodes because firmware can change their status. This static comparison
+cannot establish which nodes start at boot or which binaries a distribution
+installed. The report keeps each image's own kernel pin in `images`.
