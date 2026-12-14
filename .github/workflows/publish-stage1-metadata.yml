@@ -1,0 +1,157 @@
+name: Publish authenticated Stage 1 release metadata
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Target Stage 1 release channel
+        type: choice
+        options:
+          - stable
+          - beta
+          - nightly
+          - edge
+        required: true
+      aura_tag:
+        description: Aura release tag (e.g. v1.0.0b21 or v1.0.0)
+        type: string
+        required: true
+      set_default:
+        description: Make this tag the channel default_tag
+        type: boolean
+        default: true
+      request_sha256:
+        description: Optional expected 64-hex SHA-256 of stage1-release-request-<ver>.json
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: stage1-metadata-${{ inputs.channel }}
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Fetch and verify Aura Stage 1 release request and archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          AURA_TAG: ${{ inputs.aura_tag }}
+          EXPECTED_REQUEST_SHA256: ${{ inputs.request_sha256 }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$AURA_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?(\.[0-9]+)?$ ]]; then
+            echo "invalid aura_tag: $AURA_TAG" >&2
+            exit 1
+          fi
+          version="${AURA_TAG#v}"
+          req_name="stage1-release-request-${version}.json"
+          zip_name="aura-${version}-stage1.zip"
+          work="$RUNNER_TEMP/stage1-prepare"
+          mkdir -p "$work"
+          gh release download "$AURA_TAG" \
+            --repo aurora-silicon/aura \
+            --pattern "$req_name" \
+            --pattern "$zip_name" \
+            --dir "$work"
+          actual_req_sha=$(sha256sum "$work/$req_name" | awk '{print $1}')
+          if [[ -n "$EXPECTED_REQUEST_SHA256" && "$actual_req_sha" != "$EXPECTED_REQUEST_SHA256" ]]; then
+            echo "request SHA-256 mismatch: expected $EXPECTED_REQUEST_SHA256 got $actual_req_sha" >&2
+            exit 1
+          fi
+          python3 scripts/verify-stage1-metadata.py verify-request \
+            --request "$work/$req_name" \
+            --zip "$work/$zip_name"
+          cp "$work/$req_name" "$work/stage1-release-request.json"
+          python3 - "$work/stage1-release-request.json" "$CHANNEL" "$actual_req_sha" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          from pathlib import Path
+          req = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          rel = req["release"]
+          ch = sys.argv[2]
+          req_sha = sys.argv[3]
+          print(f"## Stage 1 Release Metadata Signing Summary (`{ch}`)")
+          print(f"- **Tag:** `{rel['tag']}` (commit `{rel['commit']}`)")
+          print(f"- **Min firmware:** `{rel['min_firmware']}` · **Format:** `{rel['format']}`")
+          print(f"- **Request JSON SHA-256:** `{req_sha}`")
+          print(f"- **Archive:** `{rel['archive']['name']}` (`{rel['archive']['size']}` B, `{rel['archive']['sha256']}`)")
+          print(f"- **`aura.bin`:** `{rel['members']['aura.bin']['size']}` B, `{rel['members']['aura.bin']['sha256']}`")
+          print(f"- **`aura-boot.macho`:** `{rel['members']['aura-boot.macho']['size']}` B, `{rel['members']['aura-boot.macho']['sha256']}`")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: stage1-release-request
+          path: ${{ runner.temp }}/stage1-prepare/stage1-release-request.json
+          retention-days: 1
+          if-no-files-found: error
+
+  sign:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: stage1-metadata-${{ inputs.channel }}
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: stage1-release-request
+          path: ${{ runner.temp }}/stage1-sign
+      - name: Sign and verify Stage 1 channel metadata
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          SET_DEFAULT: ${{ inputs.set_default }}
+          STAGE1_METADATA_SIGNING_KEY: ${{ secrets.STAGE1_METADATA_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$STAGE1_METADATA_SIGNING_KEY" ]]; then
+            echo "missing STAGE1_METADATA_SIGNING_KEY in environment stage1-metadata-$CHANNEL" >&2
+            exit 1
+          fi
+          umask 077
+          key_file=$(mktemp "$RUNNER_TEMP/stage1-key.XXXXXX")
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$STAGE1_METADATA_SIGNING_KEY" > "$key_file"
+          extra=()
+          if [[ "$SET_DEFAULT" != "true" ]]; then
+            extra+=(--no-set-default)
+          fi
+          python3 scripts/verify-stage1-metadata.py sign \
+            --site site \
+            --keys-dir keys/stage1-metadata \
+            --channel "$CHANNEL" \
+            --request "$RUNNER_TEMP/stage1-sign/stage1-release-request.json" \
+            --private-key "$key_file" \
+            "${extra[@]}"
+          python3 scripts/verify-stage1-metadata.py verify \
+            --site site \
+            --keys-dir keys/stage1-metadata \
+            --check-expiry
+      - name: Commit signed Stage 1 channel metadata
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          AURA_TAG: ${{ inputs.aura_tag }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "site/stage1/channels/$CHANNEL"
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Stage 1 $CHANNEL metadata for $AURA_TAG"
+            git push
+          fi
+      - name: Trigger Pages publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY"

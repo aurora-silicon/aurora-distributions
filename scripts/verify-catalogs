@@ -23,3 +23,4 @@ if d['schemaVersion']==5:
 PY
 done < <(find "$root/site" -name catalog.json -print0)
 python3 "$root/scripts/verify-channel-catalogs.py" --site "$root/site" --public-key "$root/keys/catalog.ed25519.pub"
+python3 "$root/scripts/verify-stage1-metadata.py" --site "$root/site" --keys-dir "$root/keys/stage1-metadata"
