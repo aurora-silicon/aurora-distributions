@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -96,7 +97,11 @@ def verify(paths):
             if row['status'] != 'enabled' or row['payloadDigest'] in seen:
                 continue
             if floor is None:
-                with urllib.request.urlopen(RELEASES, timeout=30) as response:
+                headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'aurora-stage1-check'}
+                token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+                if token:
+                    headers['Authorization'] = f'Bearer {token}'
+                with urllib.request.urlopen(urllib.request.Request(RELEASES, headers=headers), timeout=30) as response:
                     floor = current_release(json.load(response))
             print(f"Checking {row['installationProfile']} against Aura {floor}", flush=True)
             check_payload(row['payloadArtifact'], row['payloadDigest'], floor)

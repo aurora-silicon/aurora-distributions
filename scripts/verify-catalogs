@@ -10,6 +10,7 @@ key=Path(sys.argv[1]).read_bytes();assert len(key)==32
 Path(sys.argv[2]).write_bytes(bytes.fromhex('302a300506032b6570032100')+key)
 PY
 while IFS= read -r -d '' catalog; do
+  test ! -L "$catalog" && test -f "$catalog" && test ! -L "$catalog.sig" && test -f "$catalog.sig"
   openssl pkeyutl -verify -pubin -keyform DER -inkey "$key" -rawin -in "$catalog" -sigfile "$catalog.sig"
   python3 - "$catalog" <<'PY'
 import json,sys

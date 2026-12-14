@@ -13,6 +13,9 @@ permissions:
   actions: read
   attestations: write
   id-token: write
+concurrency:
+  group: neo-edge-payload-staging-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   prepare:
     runs-on: ubuntu-24.04-arm

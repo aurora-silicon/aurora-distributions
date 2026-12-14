@@ -35,6 +35,7 @@ defaults:
 
 jobs:
   prepare:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -138,7 +139,8 @@ jobs:
             --site site \
             --keys-dir keys/stage1-metadata \
             --check-expiry
-      - name: Commit signed Stage 1 channel metadata
+      - id: commit
+        name: Commit signed Stage 1 channel metadata
         env:
           CHANNEL: ${{ inputs.channel }}
           AURA_TAG: ${{ inputs.aura_tag }}
@@ -150,8 +152,12 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "Publish Stage 1 $CHANNEL metadata for $AURA_TAG"
             git push
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
           fi
       - name: Trigger Pages publish
+        if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY"

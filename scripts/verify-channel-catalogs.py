@@ -81,9 +81,9 @@ def _served(path):
 def verify_train_record(site):
     """Once a train is adopted, every profile serves exactly that train's catalog."""
     record_path = site/'installer/edge-train.json'
-    if not record_path.exists():
+    if not record_path.exists() and not record_path.is_symlink():
         return
-    if record_path.is_symlink() or record_path.stat().st_size > 1048576:
+    if record_path.is_symlink() or not record_path.is_file() or record_path.stat().st_size > 1048576:
         raise ValueError('unsafe Edge train record')
     record = json.loads(record_path.read_text())
     version = record.get('schema_version')
@@ -106,8 +106,16 @@ def verify_train_record(site):
             raise ValueError('served Edge catalog differs from the adopted train record: '+profile)
     fallback = site/'installer/channels/edge-alpha/catalog.signed.json'
     default_edge = site/'installer/Profiles/fedora-gnome/channels/edge-alpha/catalog.signed.json'
-    if not fallback.is_file() or fallback.read_bytes() != default_edge.read_bytes():
+    if (fallback.is_symlink() or default_edge.is_symlink()
+            or not fallback.is_file() or not default_edge.is_file()
+            or fallback.read_bytes() != default_edge.read_bytes()):
         raise ValueError('the Edge root fallback differs from the adopted train record')
+    fallback_qual = site/'installer/channels/edge-alpha/edge-qualification.json'
+    default_qual = site/'installer/Profiles/fedora-gnome/channels/edge-alpha/edge-qualification.json'
+    if (fallback_qual.is_symlink() or default_qual.is_symlink()
+            or not fallback_qual.is_file() or not default_qual.is_file()
+            or fallback_qual.read_bytes() != default_qual.read_bytes()):
+        raise ValueError('the Edge root fallback qualification differs from the adopted train record')
 
 
 if __name__ == '__main__':

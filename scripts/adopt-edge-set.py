@@ -184,16 +184,49 @@ def adopt_train(items, cohort, train, site, evidence, manifests):
             (root_channel / name).write_bytes((default_edge / name).read_bytes())
         (staged / RECORD).write_text(json.dumps(record, indent=2) + '\n')
         _channels.verify_channels(staged, ROOT / 'keys/catalog.ed25519.pub')
-        # Everything verified: replace the served Edge state.
-        for profile in verified:
-            relative = Path('installer/Profiles') / profile / 'channels/edge-alpha'
-            if (site / relative).exists():
-                shutil.rmtree(site / relative)
-            shutil.copytree(staged / relative, site / relative)
-        if (site / 'installer/channels/edge-alpha').exists():
-            shutil.rmtree(site / 'installer/channels/edge-alpha')
-        shutil.copytree(root_channel, site / 'installer/channels/edge-alpha')
-        shutil.copyfile(staged / RECORD, site / RECORD)
+        # Everything verified: replace the served Edge state with rollback on failure.
+        relatives = [Path('installer/Profiles') / profile / 'channels/edge-alpha' for profile in verified]
+        relatives.append(Path('installer/channels/edge-alpha'))
+        backup = Path(temporary) / 'backup'
+        backed_up_dirs = []
+        for relative in relatives:
+            live = site / relative
+            if live.exists():
+                shutil.copytree(live, backup / relative, symlinks=True)
+                backed_up_dirs.append((relative, True))
+            else:
+                backed_up_dirs.append((relative, False))
+        record_live = site / RECORD
+        record_existed = record_live.is_file() and not record_live.is_symlink()
+        record_previous = record_live.read_bytes() if record_existed else None
+        try:
+            for relative in relatives:
+                live = site / relative
+                if live.exists():
+                    shutil.rmtree(live)
+                shutil.copytree(staged / relative, live)
+            record_live.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=record_live.parent, prefix='.edge-train.', delete=False) as tf:
+                tmp_record = Path(tf.name)
+                tf.write((staged / RECORD).read_bytes())
+            try:
+                tmp_record.chmod(0o644)
+                tmp_record.replace(record_live)
+            except Exception:
+                tmp_record.unlink(missing_ok=True)
+                raise
+        except Exception:
+            for relative, existed in backed_up_dirs:
+                live = site / relative
+                if live.exists():
+                    shutil.rmtree(live)
+                if existed:
+                    shutil.copytree(backup / relative, live, symlinks=True)
+            if record_existed:
+                record_live.write_bytes(record_previous)
+            else:
+                record_live.unlink(missing_ok=True)
+            raise
     print('Adopted the qualified Edge train', train['release'], 'for', len(verified), 'profiles')
     return record
 

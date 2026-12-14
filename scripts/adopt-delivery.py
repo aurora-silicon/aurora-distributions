@@ -172,6 +172,49 @@ def verify_models65(repository, tag, data, catalog, receipt, image, trusted):
         raise ValueError('65-model refresh changes metadata beyond board admission')
 
 
+def _served_sequence(path):
+    if path.is_symlink() or not path.is_file():
+        return None
+    doc = json.loads(path.read_text())
+    if path.name == 'catalog.signed.json':
+        doc = json.loads(base64.b64decode(doc['catalog'], validate=True))
+    return doc.get('sequence')
+
+
+def _write_atomic_batch(writes):
+    backups = []
+    try:
+        for path, content in writes:
+            existed = path.is_file() and not path.is_symlink()
+            previous = path.read_bytes() if existed else None
+            backups.append((path, existed, previous))
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f'.{path.name}.', delete=False) as tf:
+                tmp = Path(tf.name)
+                tf.write(content)
+            try:
+                tmp.chmod(0o644)
+                tmp.replace(path)
+            except Exception:
+                tmp.unlink(missing_ok=True)
+                raise
+    except Exception:
+        for path, existed, previous in reversed(backups):
+            if existed:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f'.{path.name}.', delete=False) as tf:
+                    tmp = Path(tf.name)
+                    tf.write(previous)
+                try:
+                    tmp.chmod(0o644)
+                    tmp.replace(path)
+                except Exception:
+                    tmp.unlink(missing_ok=True)
+            else:
+                path.unlink(missing_ok=True)
+        raise
+
+
 def adopt(repository, tag, site, channel='testing'):
     match = re.fullmatch(r'payload-(.+)-([0-9]+)(-models(?:58|65)|-edge-alpha\.[1-9][0-9]*)?', tag)
     edge = channel == 'edge'
@@ -271,46 +314,55 @@ def adopt(repository, tag, site, channel='testing'):
         if receipt['release_id'] != 'build-' + str(run['id']) + match[3]:
             raise ValueError('Edge Alpha receipt identity differs')
     target = profile_root/'channels/edge-alpha' if edge else profile_root
-    target.mkdir(parents=True, exist_ok=True)
-    if (target/'catalog.json').exists():
-        previous = json.loads((target/'catalog.json').read_text())
-        if catalog['sequence'] <= previous['sequence'] and data['catalog.json'] != (target/'catalog.json').read_bytes():
-            raise ValueError('catalog sequence does not advance the current profile')
-    for name in names:
-        (target/name).write_bytes(channel_descriptor(data[name]) if name == 'release.json' else data[name])
     channel_directory = target if edge else target/'channels/testing'
-    channel_directory.mkdir(parents=True, exist_ok=True)
-    (channel_directory/'catalog.signed.json').write_text(json.dumps({'schema_version':1,
-        'catalog':base64.b64encode(data['catalog.json']).decode(),
-        'signature':base64.b64encode(data['catalog.json.sig']).decode()},separators=(',',':'))+'\n')
+    mirrors_root = profile == ('fedora-kde' if edge else 'fedora-gnome')
+    served_paths = [target/'catalog.json', channel_directory/'catalog.signed.json']
+    if mirrors_root:
+        root = site/'installer'
+        if edge:
+            served_paths.append(root/'channels/edge-alpha/catalog.signed.json')
+        else:
+            served_paths.extend([root/'catalog.json', root/'channels/testing/catalog.signed.json',
+                                 root/'channels/edge/catalog.signed.json'])
+    floors = [seq for seq in (_served_sequence(path) for path in served_paths) if seq is not None]
+    existing_raw = (target/'catalog.json').read_bytes() if (target/'catalog.json').is_file() else None
+    if floors:
+        floor = max(floors)
+        if catalog['sequence'] < floor or (catalog['sequence'] == floor and data['catalog.json'] != existing_raw):
+            raise ValueError('catalog sequence does not advance the current profile')
+    envelope_bytes = (json.dumps({'schema_version': 1,
+        'catalog': base64.b64encode(data['catalog.json']).decode(),
+        'signature': base64.b64encode(data['catalog.json.sig']).decode()}, separators=(',', ':')) + '\n').encode()
+    writes = [
+        (target/name, channel_descriptor(data[name]) if name == 'release.json' else data[name])
+        for name in names
+    ]
+    writes.append((channel_directory/'catalog.signed.json', envelope_bytes))
     if not edge:
-        legacy = profile_root/'channels/edge'
-        legacy.mkdir(parents=True, exist_ok=True)
-        (legacy/'catalog.signed.json').write_bytes((channel_directory/'catalog.signed.json').read_bytes())
-    if profile == ('fedora-kde' if edge else 'fedora-gnome'):
+        writes.append((profile_root/'channels/edge/catalog.signed.json', envelope_bytes))
+    if mirrors_root:
         root = site/'installer'
         if not edge:
             for name in ('catalog.json', 'catalog.json.sig', 'trust-root.ed25519.pub'):
-                (root/name).write_bytes(data[name])
-        root_channel = root/('channels/edge-alpha' if edge else 'channels/testing')
-        root_channel.mkdir(parents=True, exist_ok=True)
-        (root_channel/'catalog.signed.json').write_bytes((channel_directory/'catalog.signed.json').read_bytes())
-        if edge:
-            (root_channel/'edge-qualification.json').write_bytes(data['edge-qualification.json'])
+                writes.append((root/name, data[name]))
+            writes.append((root/'channels/testing/catalog.signed.json', envelope_bytes))
+            writes.append((root/'channels/edge/catalog.signed.json', envelope_bytes))
+        else:
+            writes.append((root/'channels/edge-alpha/catalog.signed.json', envelope_bytes))
+            writes.append((root/'channels/edge-alpha/edge-qualification.json', data['edge-qualification.json']))
+    if not edge:
+        status_path = site/'installer/profile-builds.json'
+        status = json.loads(status_path.read_text())
+        for record in status['profiles']:
+            if record['profile'] == profile:
+                record.update(assembly='passed', delivery='signed',
+                              run=f'https://github.com/{repository}/actions/runs/{run["id"]}',
+                              source=run['head_sha'], release=base, physical_installation='pending')
+        writes.append((status_path, (json.dumps(status, indent=2) + '\n').encode()))
+    _write_atomic_batch(writes)
     if edge:
         print('Adopted qualified Edge profile:', profile)
         return
-    legacy = site/'installer/channels/edge'
-    if profile == 'fedora-gnome':
-        legacy.mkdir(parents=True, exist_ok=True)
-        (legacy/'catalog.signed.json').write_bytes((channel_directory/'catalog.signed.json').read_bytes())
-    status_path = site/'installer/profile-builds.json'; status = json.loads(status_path.read_text())
-    for record in status['profiles']:
-        if record['profile'] == profile:
-            record.update(assembly='passed', delivery='signed',
-                          run=f'https://github.com/{repository}/actions/runs/{run["id"]}',
-                          source=run['head_sha'], release=base, physical_installation='pending')
-    status_path.write_text(json.dumps(status,indent=2)+'\n')
     print('Adopted signed public profile:', profile, '(attestation:', provenance + ')')
 
 
