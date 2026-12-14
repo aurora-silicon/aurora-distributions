@@ -60,6 +60,28 @@ mod t6031 {
 """}
         self.assertEqual(gpu.layouts(lambda name: source.get(name, '')), {'t8132', 't6030'})
 
+    def test_direct_initdata_references_in_local_and_shared_layouts(self):
+        source = {'asahi/driver.rs': '"apple,agx-t6031" "apple,agx-t8132" "apple,agx-t8122"',
+                  'asahi/g16/hw.rs': """
+const FW_26B123: FwLayout = FwLayout {
+    initdata: &super::fw::initdata::V26B123,
+};
+mod t8132 {
+    layouts: &[&FW_25G83, &FW_26B123],
+}
+mod t6031 {
+    initdata: &initdata::G15C_26B123,
+}
+mod t8122 {
+    layouts: &[&FW_25G83],
+    initdata: &initdata::G15G_26B123_OTHER,
+}
+mod t6030 {
+    initdata: &initdata::G15S_26B123,
+}
+"""}
+        self.assertEqual(gpu.layouts(lambda name: source.get(name, '')), {'t6031', 't8132'})
+
     def test_inheritance_and_explicit_none(self):
         source = {'asahi/driver.rs': '"apple,agx-t6000" "apple,agx-t6001" "apple,agx-t6002"',
                   'asahi/hw/t600x.rs': """

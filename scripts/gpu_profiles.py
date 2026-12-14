@@ -51,12 +51,15 @@ def layouts(read):
                     break
 
         g16 = source('g16/hw')
+        # G16 moved from optional InitData to direct references in both
+        # per-chip layouts and the shared FW_26B123 layout.
+        initdata = re.compile(r'\binitdata:\s*(?:Some\([^)]*26B123|&(?:\w+::)*initdata::\w*26B123\b\s*,)')
         common = re.search(r'const FW_26B123: [^\n]+\{(.*?)\n\};', g16, re.S)
         for soc, body in re.findall(r'\bmod (t\d+)\s*\{(.*?)\n\}', g16, re.S):
             # Only use the shared layout if the part actually refers to it.
-            if re.search(r'\binitdata:\s*Some\([^)]*26B123', body) or (
+            if initdata.search(body) or (
                 common and re.search(r'layouts:\s*&\[[^\]]*&FW_26B123\b', body)
-                and re.search(r'initdata:\s*Some\([^)]*26B123', common[1])
+                and initdata.search(common[1])
             ):
                 profiles.add(soc)
         for soc in ('t6040', 't6041', 't8140', 't8142'):
