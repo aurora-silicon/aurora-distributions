@@ -12,6 +12,8 @@ The payload's catalog enables the Macs its installer producer lists, and adoptio
 
 Dispatch `adopt-set.yml` here with the selected repository/tag pairs. It verifies signatures, public model coverage, profile bindings, image provenance and increasing catalog sequences before committing the complete set. It then explicitly dispatches the Pages workflow. Testing carries development images. Edge stays signed-empty until an independently qualified Edge release is published; Stable and RC remain authenticated empty catalogs until qualified releases are deliberately promoted. `native-only-catalogs.yml` re-signs those empty catalogs as schema 5 with each release.
 
+Before committing a single profile, a set or an Edge train, the adoption workflow runs `python3 scripts/check_stage1.py` on the staged signed catalogs. It downloads each distinct new payload once, verifies the part and ZIP digests and compares the enrolled Stage 1 object to the raw image. The common image and any secure variant must meet the latest published Aura release, including betas. Drafts and nightly tags do not set the minimum. Allow temporary space for the largest ZIP. If the check fails, rebuild the affected images with the current Aura source and publish new signed deliveries before retrying adoption.
+
 ## Installer app
 
 The installer app is built in aurora-installer by `native-installer-dmg.yml`, after `native-only-catalogs.yml` here has signed the release's catalogs and they are committed. [Release procedure](updates.md#release-procedure) step 6 has the order. The app bundles the nine profile catalogs, runs only its built-in native engine and accepts only schema-5 catalogs.

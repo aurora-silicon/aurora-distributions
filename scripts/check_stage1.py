@@ -1,0 +1,110 @@
+"""Check the Stage 1 versions in newly adopted, authenticated installer payloads."""
+import base64
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import urllib.request
+import zipfile
+
+RELEASES = 'https://api.github.com/repos/aurora-silicon/aura/releases?per_page=100'
+VERSION = re.compile(r'(\d+)\.(\d+)\.(\d+)(?:(a|b|rc)(\d+)(?:\.(\d+))?)?')
+MARKER = b'##aura_ver##'
+ASSET = re.compile(r'https://github\.com/aurora-silicon/[a-z0-9-]+/releases/download/'
+                   r'payload-[A-Za-z0-9._-]+/[A-Za-z0-9._+-]+')
+
+
+def version(value):
+    match = VERSION.fullmatch(value)
+    if not match:
+        raise ValueError('invalid Aura release version')
+    major, minor, patch, phase, build, revision = match.groups()
+    return (int(major), int(minor), int(patch), ('a', 'b', 'rc', None).index(phase), int(build or 0), int(revision or 0))
+
+
+def current_release(releases):
+    # /releases/latest excludes the published beta releases.
+    tags = [row['tag_name'][1:] for row in releases if not row['draft']
+            and row['tag_name'].startswith('v') and VERSION.fullmatch(row['tag_name'][1:])]
+    return max(tags, key=version)
+
+
+def label(data):
+    if data.count(MARKER) != 1:
+        raise ValueError('missing or ambiguous Aura version')
+    tag, end, _ = data.split(MARKER)[1].partition(b'\0')
+    if not end:
+        raise ValueError('unterminated Aura version')
+    return re.sub(r'(?:-\d+)?-g[0-9a-f]{7,40}$', '', tag.decode('ascii'))
+
+
+def check_zip(stream, floor):
+    with zipfile.ZipFile(stream) as archive:
+        names = archive.namelist()
+
+        def read(name):
+            if names.count(name) != 1 or archive.getinfo(name).file_size > 16 * 1024**2:
+                raise ValueError(f'missing, duplicate or oversized {name}')
+            return archive.read(name)
+
+        raw = read('esp/aurora/stage1.bin')
+        obj = read('esp/aurora/stage1.macho')
+        if obj[0x10000:0x10000 + len(raw)] != raw or label(obj) != label(raw):
+            raise ValueError('the enrolled boot object differs from the raw Stage 1')
+        images = {'common': raw}
+        if 'esp/aurora/stage1-secure.macho' in names:
+            images['secure'] = read('esp/aurora/stage1-secure.macho')
+        for kind, image in images.items():
+            actual = label(image)
+            if version(actual) < version(floor):
+                raise ValueError(f'{kind} Aura Stage 1 {actual} predates {floor}')
+
+
+def check_payload(artifact, digest, floor):
+    # Download once per payload, with at most one full ZIP on disk at a time.
+    whole = hashlib.sha256()
+    with tempfile.TemporaryFile() as stream:
+        for part in artifact.get('parts', [dict(artifact, sha256=digest)]):
+            url = part['sourceURL']
+            if not ASSET.fullmatch(url):
+                raise ValueError('expected an Aurora payload release asset')
+            before = stream.tell()
+            checksum = hashlib.sha256()
+            with urllib.request.urlopen(url, timeout=120) as response:
+                while block := response.read(1024**2):
+                    if stream.tell() - before + len(block) > part['sizeBytes']:
+                        raise ValueError('oversized payload part')
+                    checksum.update(block)
+                    whole.update(block)
+                    stream.write(block)
+            if stream.tell() - before != part['sizeBytes'] or 'sha256:' + checksum.hexdigest() != part['sha256']:
+                raise ValueError('payload part length or digest mismatch')
+        if stream.tell() != artifact['sizeBytes'] or 'sha256:' + whole.hexdigest() != digest:
+            raise ValueError('payload length or digest mismatch')
+        check_zip(stream, floor)
+
+
+def verify(paths):
+    seen = set()
+    floor = None
+    for path in paths:
+        envelope = json.loads(path.read_bytes())
+        catalog = json.loads(base64.b64decode(envelope['catalog'], validate=True))
+        for row in catalog['models']:
+            if row['status'] != 'enabled' or row['payloadDigest'] in seen:
+                continue
+            if floor is None:
+                with urllib.request.urlopen(RELEASES, timeout=30) as response:
+                    floor = current_release(json.load(response))
+            print(f"Checking {row['installationProfile']} against Aura {floor}", flush=True)
+            check_payload(row['payloadArtifact'], row['payloadDigest'], floor)
+            seen.add(row['payloadDigest'])
+
+
+if __name__ == '__main__':
+    # The three adoption jobs have verified signatures and staged the site.
+    changed = subprocess.check_output(['git', 'diff', '--cached', '--name-only', '-z',
+                                       '--diff-filter=ACMRT', '--no-renames', '--', 'site/installer'])
+    verify(Path(name) for name in changed.decode().split('\0') if name.endswith('/catalog.signed.json'))

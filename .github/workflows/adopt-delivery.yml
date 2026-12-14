@@ -43,6 +43,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add site
+          python3 scripts/check_stage1.py
           if ! git diff --cached --quiet; then
             git commit -m 'Adopt verified distribution profile delivery'
             git push
