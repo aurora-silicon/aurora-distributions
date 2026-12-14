@@ -16,6 +16,7 @@ import urllib.error
 
 from channel_policy import DIGEST, REVISION, validate_catalog
 from gpu_profiles import board_map, layouts
+import packaged_gpu
 
 HERE = Path(__file__).resolve().parent
 FEEDS = runpy.run_path(str(HERE / 'check-feeds.py'))
@@ -62,13 +63,17 @@ def checked(data, digest):
     return data
 
 
+def edge_asset(name, limit):
+    release = api('linux', 'releases/tags/aurora-edge')
+    asset, = [a for a in release['assets'] if a['name'] == name]
+    url = LINUX + '/releases/download/aurora-edge/' + name
+    require(asset['browser_download_url'] == url, 'unexpected EDGE asset')
+    return checked(FEEDS['fetch'](url, limit), asset['digest'])
+
+
 def fleet_edge():
     # The tag and the release creation timestamp can outlive many rolling builds.
-    release = api('linux', 'releases/tags/aurora-edge')
-    asset, = [a for a in release['assets'] if a['name'] == 'source.commit']
-    url = LINUX + '/releases/download/aurora-edge/source.commit'
-    require(asset['browser_download_url'] == url, 'unexpected EDGE asset')
-    raw = checked(FEEDS['fetch'](url, 128), asset['digest'])
+    raw = edge_asset('source.commit', 128)
     return revision(raw.decode('ascii').strip())
 
 
@@ -89,8 +94,10 @@ def raw(repo, sha, path):
 
 
 @cache
-def gpu(sha):
+def gpu(sha, stock_only=False):
     def read(name):
+        if stock_only and not name.startswith('asahi/'):
+            return ''
         try:
             return raw('linux', sha, 'drivers/gpu/drm/' + name).decode()
         except urllib.error.HTTPError as exc:
@@ -215,7 +222,7 @@ def inspect(profile, path, baseline):
     mapping, merged, edge_time = baseline
     result = assessment(qualified, mapping, merged, gpu(sha), edge_time, stamp)
     return dict(run=run, kernel=sha, provenance=origin, payload=model['payloadDigest'],
-                boards=len(boards), offered_272=len(qualified), **result)
+                boards=len(boards), offered_272=len(qualified), qualified=sorted(qualified), **result)
 
 
 def audit():
@@ -254,11 +261,55 @@ def report():
     return dict(ok=not failures, fleet_edge_sha=data['edge'], failures=failures, **data)
 
 
+def package_source(sha):
+    mapping = board_map(raw('linux', sha, 'arch/arm64/boot/dts/apple/Makefile').decode())
+    return mapping, gpu(sha, stock_only=True)
+
+
+def fleet_package(sha, boards):
+    with tempfile.TemporaryDirectory() as work:
+        directory = Path(work)
+        for name in ('source.commit', 'kernel.release', 'SHA256SUMS'):
+            (directory / name).write_bytes(edge_asset(name, 16384))
+        require((directory / 'source.commit').read_text().strip() == sha, 'EDGE changed during audit')
+        release = (directory / 'kernel.release').read_text().strip()
+        packaged_gpu.validate_release(sha, release)
+        for prefix, limit in [('dtbs', 32), ('modules', 256)]:
+            name = f'{prefix}-{release}.tar.zst'
+            (directory / name).write_bytes(edge_asset(name, limit * 1024**2))
+        return packaged_gpu.inspect(directory, boards, package_source)
+
+
+def package_report(result, directory):
+    # The fleet kit and the distribution images may have different revisions.
+    try:
+        boards = {b for row in result['images'] if row['channel'] == 'testing'
+                  for b in row.get('qualified', [])}
+        require(boards, 'no verified Testing boards')
+        if directory is None:
+            evidence = fleet_package(result['edge'], boards)
+        else:
+            evidence = packaged_gpu.inspect(directory, boards, package_source)
+        result['package'] = evidence
+        if not evidence['unmatched']:
+            return
+        reason = 'source profiles without matching packaged GPU aliases'
+    except ERRORS as exc:
+        reason = 'could not verify kernel package (' + type(exc).__name__ + ')'
+    result['ok'] = False
+    result['failures'].append(dict(image='kernel package', reason=reason))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path('payload-drift.json'))
+    package = parser.add_mutually_exclusive_group()
+    package.add_argument('--fleet-package', action='store_true', help='check rolling EDGE modules and DTBs')
+    package.add_argument('--kernel-dist', type=Path, help='check a previously authenticated kernel dist directory')
     args = parser.parse_args()
     result = report()
+    if (args.fleet_package or args.kernel_dist) and result['images']:
+        package_report(result, args.kernel_dist)
     args.output.write_text(json.dumps(result, indent=2) + '\n')
     if not result['images']:
         print('FAIL baseline', result['failures'][0]['reason'])
@@ -272,6 +323,12 @@ def main():
     absent = sorted({b for row in result['images'] for b in row.get('absent_on_main', [])})
     if absent:
         print('Offered 27.2 but no recognized profile on main:', ' '.join(absent))
+    if 'package' in result:
+        kit = result['package']
+        print('Kernel package', kit['revision'], 'profile and GPU alias coverage',
+              kit['covered'], 'of', len(kit['boards']), 'unmatched profiles', *kit['unmatched'])
+    elif args.fleet_package or args.kernel_dist:
+        print('FAIL kernel package verification')
     return int(not result['ok'])
 
 

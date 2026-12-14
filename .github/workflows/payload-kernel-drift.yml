@@ -8,6 +8,7 @@ on:
       - .github/workflows/payload-kernel-drift.yml
       - scripts/payload_drift.py
       - scripts/gpu_profiles.py
+      - scripts/packaged_gpu.py
       - scripts/check-feeds.py
       - scripts/channel_policy.py
       - tests/test_payload_drift.py
@@ -23,13 +24,18 @@ jobs:
           persist-credentials: false
       - name: Test checks offline
         run: python3 -m unittest discover -s tests -p test_payload_drift.py
+      - name: Install kernel package readers
+        if: github.event_name != 'pull_request'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends kmod python3-libfdt zstd
       - name: Verify live catalogs and kernel revisions
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
-          python3 scripts/payload_drift.py --output payload-drift.json | tee payload-drift.txt
+          /usr/bin/python3 scripts/payload_drift.py --fleet-package --output payload-drift.json | tee payload-drift.txt
       - name: Summarize live results
         if: always() && github.event_name != 'pull_request'
         run: |
