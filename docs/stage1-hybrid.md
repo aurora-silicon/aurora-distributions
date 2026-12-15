@@ -13,9 +13,11 @@ The caller supplies the Platform manifest module, the expected channel, one inde
 
 The budgets follow the Platform example. They leave 256 bytes in an 8 KiB allocation outside the two records. The base64 JSON document travels separately and exceeds 8 KiB. Platform signs all top-level fields except `signatures`. The release verifier checks the record sizes independently. No on-disk loader format is defined here.
 
+On minimal systems without the OpenSSL executable, the consumer uses Platform’s callback interface with Python cryptography and requires its Ed25519 and ML-DSA-87 key types. Selection happens before verification. A failed signature is final. If neither backend is available, verification stops.
+
 ## Reproduce the integration check
 
-Use a trusted checkout of Aurora Platform at `3d207ce2a614e3bddd08ccd951dfb8851d78f0b9` and an OpenSSL build with ML-DSA-87. From the distributions repository run
+Use a trusted checkout of Aurora Platform at `3d207ce2a614e3bddd08ccd951dfb8851d78f0b9`, an OpenSSL build with ML-DSA-87 and Python cryptography with ML-DSA-87. From the distributions repository run
 
 ```sh
 export PYTHONPATH=/path/to/aurora-platform/attestation

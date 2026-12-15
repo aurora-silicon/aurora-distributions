@@ -12,6 +12,7 @@ import hashlib
 import hmac
 import io
 import json
+import shutil
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -95,6 +96,27 @@ def issue(platform, archive: Path, release: dict, *, channel: str, days: int,
     return raw
 
 
+def _verify_with_library(alg: str, pem: bytes, message: bytes, signature: bytes) -> bool:
+    """Platform callback for minimal images with no OpenSSL executable."""
+    try:
+        from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA87PublicKey
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key
+    except ImportError:
+        return False
+
+    expected = {"ed25519": Ed25519PublicKey, "ml-dsa-87": MLDSA87PublicKey}
+    try:
+        key = load_pem_public_key(pem)
+        if alg not in expected or not isinstance(key, expected[alg]):
+            return False
+        key.verify(signature, message)
+    except (InvalidSignature, UnsupportedAlgorithm, ValueError):
+        return False
+    return True
+
+
 def verify_release(platform, raw: bytes, archive: Path, release: dict, *,
                    channel: str, pins: dict[str, dict[str, tuple[str, str]]],
                    now: dt.datetime | None = None) -> None:
@@ -108,8 +130,11 @@ def verify_release(platform, raw: bytes, archive: Path, release: dict, *,
     doc = metadata.strict_loads(raw)
     trusted = [platform.TrustedSigningKey(key_id, alg, pubkey_sha384=pin)
                for alg, (key_id, pin) in pins[channel].items()]
+    verifiers = None
+    if shutil.which("openssl") is None:
+        verifiers = {alg: _verify_with_library for alg, *_ in RECORDS}
     result = platform.verify_hybrid_manifest(
-        doc, trusted_keys=trusted, now=now, require_channel=channel)
+        doc, trusted_keys=trusted, now=now, require_channel=channel, verifiers=verifiers)
     if not result.valid or result.manifest is None:
         raise ValueError("Platform rejected the signed Stage 1 manifest")
     manifest = result.manifest

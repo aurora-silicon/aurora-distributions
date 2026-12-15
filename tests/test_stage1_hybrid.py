@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import zipfile
 
 from test_stage1_metadata import _make_stage1_zip
@@ -114,3 +114,17 @@ class Stage1HybridTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             hybrid.verify_release(platform, json.dumps(doc).encode(),
                                   self.archive, self.release, **opts)
+
+    def test_library_only_consumer(self):
+        raw = self.issue("edge")
+        opts = dict(channel="edge", pins=self.pins, now=self.now)
+        with patch.object(hybrid.shutil, "which", return_value=None):
+            hybrid.verify_release(platform, raw, self.archive, self.release, **opts)
+            for index in (0, 1):
+                obj = json.loads(raw)
+                entry = obj["signatures"][index]
+                entry["sig_b64"] = hybrid.base64.b64encode(
+                    bytes(hybrid.RECORDS[index][3])).decode("ascii")
+                with self.assertRaisesRegex(ValueError, "Platform rejected"):
+                    hybrid.verify_release(platform, json.dumps(obj).encode(),
+                                          self.archive, self.release, **opts)
