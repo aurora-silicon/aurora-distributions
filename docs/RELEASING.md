@@ -14,6 +14,14 @@ Dispatch `adopt-set.yml` here with the selected repository/tag pairs. It verifie
 
 Before committing a single profile, a set or an Edge train, the adoption workflow runs `python3 scripts/check_stage1.py` on the staged signed catalogs. It downloads each distinct new payload once, verifies the part and ZIP digests and compares the enrolled Stage 1 object to the raw image. The common image and any secure variant must meet the latest published Aura release, including betas. Drafts and nightly tags do not set the minimum. Allow temporary space for the largest ZIP. If the check fails, rebuild the affected images with the current Aura source and publish new signed deliveries before retrying adoption.
 
+For the Stage 2-only maintenance release v1.0.0b21.1, retain the original
+`aura-1.0.0b21-stage1.zip` from [v1.0.0b21](https://github.com/aurora-silicon/aura/releases/tag/v1.0.0b21).
+The Stage 1 minimum stays at b21 only when both published releases have that
+single Stage 1 archive with its original name, size and SHA-256. Adoption
+checks both downloads and stops on any mismatch. Check the assets after the final workflow run
+and before publishing the release. A later release sets its own minimum.
+Verify the Stage 2 build separately.
+
 ## Installer app
 
 The installer app is built in aurora-installer by `native-installer-dmg.yml`, after `native-only-catalogs.yml` here has signed the release's catalogs and they are committed. [Release procedure](updates.md#release-procedure) step 6 has the order. The app bundles the nine profile catalogs, runs only its built-in native engine and accepts only schema-5 catalogs.

@@ -13,6 +13,9 @@ import zipfile
 RELEASES = 'https://api.github.com/repos/aurora-silicon/aura/releases?per_page=100'
 VERSION = re.compile(r'(\d+)\.(\d+)\.(\d+)(?:(a|b|rc)(\d+)(?:\.(\d+))?)?')
 MARKER = b'##aura_ver##'
+B21_ARCHIVE = 'aura-1.0.0b21-stage1.zip'
+B21_SIZE = 877962
+B21_DIGEST = 'sha256:061176f2985d3253ee1c4bd580d99a23840e18553e18ed865667f37293b31930'
 ASSET = re.compile(r'https://github\.com/aurora-silicon/[a-z0-9-]+/releases/download/'
                    r'payload-[A-Za-z0-9._-]+/[A-Za-z0-9._+-]+')
 
@@ -30,6 +33,34 @@ def current_release(releases):
     tags = [row['tag_name'][1:] for row in releases if not row['draft']
             and row['tag_name'].startswith('v') and VERSION.fullmatch(row['tag_name'][1:])]
     return max(tags, key=version)
+
+
+def stage1_floor(releases):
+    """Keep b21 enrollment only when the maintenance release reuses its exact ZIP."""
+    latest = current_release(releases)
+    if latest != '1.0.0b21.1':
+        return latest
+
+    # The b21.1 fix ships in ESP Stage 2. Require the original, separately
+    # published b21 archive on both releases before accepting its version.
+    # A missing asset, a rebuilt ZIP or competing Stage 1 builds fail closed.
+    for tag in ('v1.0.0b21', 'v1.0.0b21.1'):
+        rows = [row for row in releases if not row['draft'] and row['tag_name'] == tag]
+        if len(rows) != 1:
+            raise ValueError(f'expected one published Aura release for {tag}')
+        assets = [a for a in rows[0].get('assets', []) if a['name'].endswith('-stage1.zip')]
+        if len(assets) != 1:
+            raise ValueError(f'expected one Stage 1 archive on {tag}')
+        asset = assets[0]
+        if (asset['name'] != B21_ARCHIVE or asset.get('state') != 'uploaded'
+                or asset.get('size') != B21_SIZE or asset.get('digest') != B21_DIGEST):
+            raise ValueError(f'{tag} must retain the original b21 Stage 1 archive')
+        url = f'https://github.com/aurora-silicon/aura/releases/download/{tag}/{B21_ARCHIVE}'
+        with urllib.request.urlopen(url, timeout=30) as response:
+            data = response.read(B21_SIZE + 1)
+        if len(data) != B21_SIZE or 'sha256:' + hashlib.sha256(data).hexdigest() != B21_DIGEST:
+            raise ValueError(f'Stage 1 archive length or digest mismatch on {tag}')
+    return '1.0.0b21'
 
 
 def label(data):
@@ -102,7 +133,7 @@ def verify(paths):
                 if token:
                     headers['Authorization'] = f'Bearer {token}'
                 with urllib.request.urlopen(urllib.request.Request(RELEASES, headers=headers), timeout=30) as response:
-                    floor = current_release(json.load(response))
+                    floor = stage1_floor(json.load(response))
             print(f"Checking {row['installationProfile']} against Aura {floor}", flush=True)
             check_payload(row['payloadArtifact'], row['payloadDigest'], floor)
             seen.add(row['payloadDigest'])
