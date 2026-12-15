@@ -18,12 +18,12 @@ def digest(data):
     return 'sha256:' + hashlib.sha256(data).hexdigest()
 
 
-def fixture(version='1.0.0b21', secure=None, mismatch=False):
+def fixture(version='1.0.0b21', secure=None, mismatch=False, raw_tail=b'', boot_tail=b''):
     stream = io.BytesIO()
-    raw = check.MARKER + version.encode() + b'\0'
+    raw = check.MARKER + version.encode() + b'\0' + raw_tail
     with zipfile.ZipFile(stream, 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr('esp/aurora/stage1.bin', raw)
-        archive.writestr('esp/aurora/stage1.macho', bytes(65536) + (b'x' if mismatch else b'') + raw)
+        archive.writestr('esp/aurora/stage1.macho', bytes(65536) + (b'x' if mismatch else b'') + raw + boot_tail)
         if secure:
             archive.writestr('esp/aurora/stage1-secure.macho', bytes(65536) + check.MARKER + secure.encode() + b'\0')
     return stream.getvalue()
@@ -37,6 +37,20 @@ def maintenance_releases():
 
 
 class Stage1Tests(unittest.TestCase):
+    def setUp(self):
+        # Use the small fixture as the release, with independent member pins.
+        raw = check.MARKER + b'1.0.0b21\0'
+        self.enterContext(patch.object(check, 'B21_RAW_SHA256', hashlib.sha256(raw).hexdigest()))
+        self.enterContext(patch.object(check, 'B21_BOOT_SHA256', hashlib.sha256(bytes(65536) + raw).hexdigest()))
+
+    def test_b21_needs_the_published_pair_even_when_labels_and_embedding_match(self):
+        for data, member in [(fixture(raw_tail=b'rebuilt'), 'stage1.bin'),
+                             (fixture('1.0.0b21-g4dbe902b'), 'stage1.bin'),
+                             (fixture(boot_tail=b'rebuilt'), 'stage1.macho')]:
+            with self.subTest(member=member), self.assertRaisesRegex(ValueError, member + ' differs'):
+                check.check_zip(io.BytesIO(data), '1.0.0b21')
+        check.check_zip(io.BytesIO(fixture('1.0.0b22')), '1.0.0b22')
+
     @patch.object(check, 'B21_DIGEST', digest(b'original'))
     @patch.object(check, 'B21_SIZE', len(b'original'))
     def test_stage2_maintenance_keeps_the_enrolled_stage1_minimum(self):
@@ -48,7 +62,7 @@ class Stage1Tests(unittest.TestCase):
         self.assertEqual([c.args[0] for c in fetch.call_args_list], [
             'https://github.com/aurora-silicon/aura/releases/download/' + row['tag_name'] +
             '/aura-1.0.0b21-stage1.zip' for row in releases])
-        check.check_zip(io.BytesIO(fixture('1.0.0b21-g4dbe902b', '1.0.0b21')), floor)
+        check.check_zip(io.BytesIO(fixture(secure='1.0.0b21')), floor)
         for payload in [fixture('1.0.0b20'), fixture(secure='1.0.0b20'), fixture(mismatch=True)]:
             with self.assertRaises(ValueError):
                 check.check_zip(io.BytesIO(payload), floor)
@@ -103,7 +117,7 @@ class Stage1Tests(unittest.TestCase):
                      fixture('1.0.0b21-dirty'), fixture('1.0.0b21\0##aura_ver##1.0.0b21')]:
             with self.assertRaises(ValueError):
                 check.check_zip(io.BytesIO(data), '1.0.0b21')
-        check.check_zip(io.BytesIO(fixture('1.0.0b21-g4dbe902b', '1.0.0b21')), '1.0.0b21')
+        check.check_zip(io.BytesIO(fixture(secure='1.0.0b21')), '1.0.0b21')
 
     @patch.object(check, 'B21_DIGEST', digest(b'original'))
     @patch.object(check, 'B21_SIZE', len(b'original'))
