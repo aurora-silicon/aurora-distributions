@@ -16,6 +16,9 @@ MARKER = b'##aura_ver##'
 B21_ARCHIVE = 'aura-1.0.0b21-stage1.zip'
 B21_SIZE = 877962
 B21_DIGEST = 'sha256:061176f2985d3253ee1c4bd580d99a23840e18553e18ed865667f37293b31930'
+# aura.bin and aura-boot.macho in B21_ARCHIVE, as copied to the installer ESP.
+B21_RAW_SHA256 = 'b10b4107eaca37b9c70f19d5a44bfd387c735b665aef5b9882fc8217b7dbef62'
+B21_BOOT_SHA256 = 'd30e176158fc5c0ff8a4a4bd38a7585f70ca67a63224d24388e57e8680a5a95d'
 ASSET = re.compile(r'https://github\.com/aurora-silicon/[a-z0-9-]+/releases/download/'
                    r'payload-[A-Za-z0-9._-]+/[A-Za-z0-9._+-]+')
 
@@ -85,6 +88,13 @@ def check_zip(stream, floor):
         obj = read('esp/aurora/stage1.macho')
         if obj[0x10000:0x10000 + len(raw)] != raw or label(obj) != label(raw):
             raise ValueError('the enrolled boot object differs from the raw Stage 1')
+        # The same sources built by another toolchain can carry the release
+        # label and form a valid pair while differing from the release bytes.
+        if floor == '1.0.0b21':
+            if hashlib.sha256(raw).hexdigest() != B21_RAW_SHA256:
+                raise ValueError('stage1.bin differs from the published b21 aura.bin')
+            if hashlib.sha256(obj).hexdigest() != B21_BOOT_SHA256:
+                raise ValueError('stage1.macho differs from the published b21 aura-boot.macho')
         images = {'common': raw}
         if 'esp/aurora/stage1-secure.macho' in names:
             images['secure'] = read('esp/aurora/stage1-secure.macho')
