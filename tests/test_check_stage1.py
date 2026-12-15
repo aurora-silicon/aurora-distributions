@@ -103,6 +103,38 @@ class Stage1Tests(unittest.TestCase):
             row['assets'][0]['digest'] = digest(b'unrelated')
         rejected(releases)
 
+    @patch.object(check, 'B21_DIGEST', digest(b'original'))
+    @patch.object(check, 'B21_SIZE', len(b'original'))
+    def test_stage2_only_release_uses_the_original_b21_archive(self):
+        releases = maintenance_releases()
+        # Public v1.0.0b21.1 release metadata, in arbitrary order.
+        assets = [
+            dict(name='SHA256SUMS', state='uploaded', size=208,
+                 digest='sha256:227c096eb864a163414e3183f0f658c1b8e99e9a5f84cd2d987a5912cdb485db'),
+            dict(name='aura-1.0.0b21-g500e5111-stage2.zip', state='uploaded', size=1365603,
+                 digest='sha256:55d8cd9c551925c3c563fd50ca4d1b687e1f6aef8dcc4366b82dc5d2341d4484'),
+            dict(name='aura-1.0.0b21-g500e5111-stage2-debug.zip', state='uploaded', size=4201477,
+                 digest='sha256:9f69f0a61f0fded330e453ce5ab0880d7c9b0a8b36e481df4c9d948092eebaa8'),
+        ]
+        releases[1]['assets'] = assets
+        with patch('urllib.request.urlopen', return_value=io.BytesIO(b'original')) as fetch:
+            self.assertEqual(check.stage1_floor(releases[::-1]), '1.0.0b21')
+        fetch.assert_called_once_with(
+            'https://github.com/aurora-silicon/aura/releases/download/v1.0.0b21/aura-1.0.0b21-stage1.zip',
+            timeout=30)
+        with patch('urllib.request.urlopen', return_value=io.BytesIO(b'originaL')):
+            with self.assertRaisesRegex(ValueError, 'digest mismatch on v1[.]0[.]0b21'):
+                check.stage1_floor(releases)
+
+        bad_assets = [assets[1:], assets + [assets[0]], assets + [{'name': 'rebuilt-stage1.zip'}],
+                      assets + [{'name': 'other-stage1-debug.zip'}]]
+        for change in [dict(state='starter'), dict(size=0), dict(digest=None), dict(name='other-stage2.zip')]:
+            bad_assets.append([assets[0], dict(assets[1], **change), assets[2]])
+        for changed in bad_assets:
+            with self.subTest(assets=changed), patch('urllib.request.urlopen', return_value=io.BytesIO(b'original')):
+                with self.assertRaises(ValueError):
+                    check.stage1_floor([releases[0], dict(releases[1], assets=changed)])
+
     def test_includes_published_betas_but_ignores_drafts_and_nightlies(self):
         records = [{'tag_name': name, 'draft': name == 'v1.0.0b22', 'prerelease': True}
                    for name in ['v1.0.0b9', 'v1.0.0b21', 'v1.0.0b22', 'aurora-nightly-20261214']]

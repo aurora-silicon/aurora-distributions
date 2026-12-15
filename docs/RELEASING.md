@@ -16,10 +16,13 @@ Before committing a single profile, a set or an Edge train, the adoption workflo
 
 For the Stage 2-only maintenance release v1.0.0b21.1, retain the original
 `aura-1.0.0b21-stage1.zip` from [v1.0.0b21](https://github.com/aurora-silicon/aura/releases/tag/v1.0.0b21).
-The Stage 1 minimum stays at b21 only when both published releases have that
-single Stage 1 archive with its original name, size and SHA-256. Adoption
-checks both downloads and stops on any mismatch. Check the assets after the final workflow run
-and before publishing the release. A later release sets its own minimum.
+Adoption downloads that archive and checks its name, size and SHA-256.
+The [b21.1 release](https://github.com/aurora-silicon/aura/releases/tag/v1.0.0b21.1)
+contains the Stage 2 ZIP, its debug ZIP and SHA256SUMS. The check recognizes
+that exact set by uploaded names, sizes and SHA-256 digests. If b21.1 carries
+a Stage 1 ZIP, adoption also downloads it and requires an exact copy of the
+b21 archive. The raw Stage 1 image and its boot object in each payload must
+still match the published b21 members. A later release sets its own minimum.
 Verify the Stage 2 build separately.
 
 ## Installer app
