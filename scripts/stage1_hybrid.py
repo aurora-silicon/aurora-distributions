@@ -21,8 +21,10 @@ from typing import Callable
 import stage1_metadata as metadata
 
 SCHEMA = "aurora-stage1-manifest-v1"
-# Platform's example DER SPKI record budgets, excluding the outer framing.
-RECORDS = (("ed25519", 256, 44, 64), ("ml-dsa-87", 7680, 2614, 4627))
+# ASIG v1 counts the header and both fields, excluding per-record zero padding.
+HEADER_BYTES = 20
+RECORDS = tuple((alg, HEADER_BYTES + key + sig, key, sig)
+                for alg, key, sig in (("ed25519", 44, 64), ("ml-dsa-87", 2614, 4627)))
 MACHO = "aura-boot.macho"
 
 
@@ -31,6 +33,14 @@ class Signer:
     key_id: str
     spki_der: bytes
     sign: Callable[[bytes], bytes]
+
+
+def _check_platform(platform) -> None:
+    if (platform.MANIFEST_SCHEMA_VERSION != SCHEMA
+            or platform.MAX_BOOT_SIGNATURE_RECORD_BYTES != 8192
+            or getattr(platform, "SIGNATURE_RECORD_VERSION", None) != 1
+            or getattr(platform, "SIGNATURE_RECORD_HEADER_SIZE", None) != HEADER_BYTES):
+        raise ValueError("unsupported Platform contract")
 
 
 def _macho_digest(archive: Path, release: dict) -> str:
@@ -47,8 +57,7 @@ def issue(platform, archive: Path, release: dict, *, channel: str, days: int,
           pins: dict[str, dict[str, tuple[str, str]]], signers: dict[str, Signer],
           now: dt.datetime | None = None) -> bytes:
     """Return a verified manifest using aurora-platform's sep_stage1.manifest API."""
-    if platform.MANIFEST_SCHEMA_VERSION != SCHEMA or platform.MAX_BOOT_SIGNATURE_RECORD_BYTES != 8192:
-        raise ValueError("unsupported Platform contract")
+    _check_platform(platform)
     if channel not in metadata.CHANNELS or channel not in pins:
         raise ValueError("unknown or unpinned channel")
     if type(days) is not int or not 1 <= days <= metadata.CHANNEL_MAX_EXPIRY_DAYS[channel]:
@@ -83,7 +92,7 @@ def issue(platform, archive: Path, release: dict, *, channel: str, days: int,
     for alg, extent, _, sig_bytes in RECORDS:
         signer = signers[alg]
         signature = signer.sign(message)
-        if len(signature) != sig_bytes or len(signature) + len(signer.spki_der) > extent:
+        if len(signature) != sig_bytes:
             raise ValueError(f"invalid {alg} signature length")
         entries.append(platform.SignatureEntry(
             alg=alg, key_id=signer.key_id, record_size=extent,
@@ -121,6 +130,7 @@ def verify_release(platform, raw: bytes, archive: Path, release: dict, *,
                    channel: str, pins: dict[str, dict[str, tuple[str, str]]],
                    now: dt.datetime | None = None) -> None:
     """Check a detached manifest against the independently selected release and pins."""
+    _check_platform(platform)
     if channel not in metadata.CHANNELS or channel not in pins:
         raise ValueError("unknown or unpinned channel")
     if set(pins[channel]) != {item[0] for item in RECORDS}:

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Offline integration with aurora-platform/attestation on PYTHONPATH."""
+import base64
 import dataclasses
 import datetime as dt
 import hashlib
@@ -69,7 +70,16 @@ class Stage1HybridTests(unittest.TestCase):
                 doc = json.loads(raw)
                 self.assertEqual(doc["stage1_sha384"], expected)
                 self.assertEqual(doc["release_id"], self.release["tag"])
-                self.assertEqual([x["record_size"] for x in doc["signatures"]], [256, 7680])
+                self.assertEqual([x["record_size"] for x in doc["signatures"]], [128, 7261])
+                for entry in doc["signatures"]:
+                    key = base64.b64decode(entry["public_key_b64"], validate=True)
+                    sig = base64.b64decode(entry["sig_b64"], validate=True)
+                    frame = platform.encode_signature_record(entry["alg"], key, sig)
+                    self.assertEqual(len(frame), 8192)
+                    decoded = platform.decode_signature_record(frame)
+                    self.assertEqual(decoded.record_size, entry["record_size"])
+                    self.assertEqual((decoded.alg, decoded.pubkey_der, decoded.signature),
+                                     (entry["alg"], key, sig))
                 trusted = [platform.TrustedSigningKey(kid, alg, pubkey_sha384=pin)
                            for alg, (kid, pin) in self.pins[channel].items()]
 
@@ -93,6 +103,9 @@ class Stage1HybridTests(unittest.TestCase):
             self.issue("edge", signers=keys, days=15)
         with self.assertRaises(ValueError):
             self.issue("edge", signers={"ed25519": keys["ed25519"]})
+        with patch.object(platform, "SIGNATURE_RECORD_HEADER_SIZE", 24):
+            with self.assertRaisesRegex(ValueError, "unsupported Platform contract"):
+                self.issue("edge", signers=keys)
         for signer in keys.values():
             signer.sign.assert_not_called()
 
@@ -109,11 +122,18 @@ class Stage1HybridTests(unittest.TestCase):
         opts = dict(channel="beta", pins=self.pins, now=self.now)
         with self.assertRaisesRegex(ValueError, "selected Stage 1"):
             hybrid.verify_release(platform, raw, archive, release, **opts)
-        doc = json.loads(raw)
-        doc["signatures"][1]["record_size"] = 8000
-        with self.assertRaises(ValueError):
-            hybrid.verify_release(platform, json.dumps(doc).encode(),
-                                  self.archive, self.release, **opts)
+        for index, old_extent in enumerate((256, 7680)):
+            for extent in (old_extent, 8192, None):
+                with self.subTest(index=index, extent=extent):
+                    doc = json.loads(raw)
+                    entry = doc["signatures"][index]
+                    if extent is None:
+                        del entry["record_size"]
+                    else:
+                        entry["record_size"] = extent
+                    with self.assertRaises(ValueError):
+                        hybrid.verify_release(platform, json.dumps(doc).encode(),
+                                              self.archive, self.release, **opts)
 
     def test_library_only_consumer(self):
         raw = self.issue("edge")
@@ -123,7 +143,7 @@ class Stage1HybridTests(unittest.TestCase):
             for index in (0, 1):
                 obj = json.loads(raw)
                 entry = obj["signatures"][index]
-                entry["sig_b64"] = hybrid.base64.b64encode(
+                entry["sig_b64"] = base64.b64encode(
                     bytes(hybrid.RECORDS[index][3])).decode("ascii")
                 with self.assertRaisesRegex(ValueError, "Platform rejected"):
                     hybrid.verify_release(platform, json.dumps(obj).encode(),

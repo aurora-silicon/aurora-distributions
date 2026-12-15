@@ -6,18 +6,20 @@ The caller supplies the Platform manifest module, the expected channel, one inde
 
 `issue` verifies the archive and both pins before calling the signers. It checks its output with `verify_release` before returning any bytes. Consumers call `verify_release` with their own selected channel, trusted pins, release entry and archive. They must still check the channel index, expiry, version and rollback policy independently. The helper does not publish, install, change channel selection or provision keys.
 
-| Signature | DER public key | Signature | Record budget |
-|---|---:|---:|---:|
-| Ed25519 | 44 B | 64 B | 256 B |
-| ML-DSA-87 | 2,614 B | 4,627 B | 7,680 B |
+Each Platform ASIG v1 record occupies its own 8,192-byte frame. The `record_size` field counts the 20-byte header, DER public key and signature. It excludes trailing zero padding.
 
-The budgets follow the Platform example. They leave 256 bytes in an 8 KiB allocation outside the two records. The base64 JSON document travels separately and exceeds 8 KiB. Platform signs all top-level fields except `signatures`. The release verifier checks the record sizes independently. No on-disk loader format is defined here.
+| Algorithm | DER public key | Signature | Used bytes | Padding |
+|---|---:|---:|---:|---:|
+| Ed25519 | 44 | 64 | 128 | 8,064 |
+| ML-DSA-87 | 2,614 | 4,627 | 7,261 | 931 |
+
+The two frames require 16,384 bytes. The detached JSON travels separately. Platform signs all top-level fields except `signatures`. The release verifier independently requires the exact used size for each algorithm. Earlier drafts used budgets of 256 and 7,680 bytes and must be regenerated. This helper does not append the frames to the boot payload.
 
 On minimal systems without the OpenSSL executable, the consumer uses Platform’s callback interface with Python cryptography and requires its Ed25519 and ML-DSA-87 key types. Selection happens before verification. A failed signature is final. If neither backend is available, verification stops.
 
 ## Reproduce the integration check
 
-Use a trusted checkout of Aurora Platform at `3d207ce2a614e3bddd08ccd951dfb8851d78f0b9`, an OpenSSL build with ML-DSA-87 and Python cryptography with ML-DSA-87. From the distributions repository run
+Use a trusted checkout of Aurora Platform at `9faec07b39d89a5cd5dd53a83ac9377a628f5012`, an OpenSSL build with ML-DSA-87 and Python cryptography with ML-DSA-87. From the distributions repository run
 
 ```sh
 export PYTHONPATH=/path/to/aurora-platform/attestation
