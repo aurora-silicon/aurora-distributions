@@ -38,20 +38,37 @@ def current_release(releases):
     return max(tags, key=version)
 
 
+# https://github.com/aurora-silicon/aura/releases/tag/v1.0.0b21.1
+# Only this published asset set identifies the Stage 2-only maintenance release.
+B211_STAGE2_ONLY = {
+    'aura-1.0.0b21-g500e5111-stage2.zip':
+        (1365603, 'sha256:55d8cd9c551925c3c563fd50ca4d1b687e1f6aef8dcc4366b82dc5d2341d4484'),
+    'aura-1.0.0b21-g500e5111-stage2-debug.zip':
+        (4201477, 'sha256:9f69f0a61f0fded330e453ce5ab0880d7c9b0a8b36e481df4c9d948092eebaa8'),
+    'SHA256SUMS':
+        (208, 'sha256:227c096eb864a163414e3183f0f658c1b8e99e9a5f84cd2d987a5912cdb485db'),
+}
+
+
 def stage1_floor(releases):
-    """Keep b21 enrollment only when the maintenance release reuses its exact ZIP."""
+    """Keep b21 enrollment for the published Stage 2 fix or an exact archive reuse."""
     latest = current_release(releases)
     if latest != '1.0.0b21.1':
         return latest
 
-    # The b21.1 fix ships in ESP Stage 2. Require the original, separately
-    # published b21 archive on both releases before accepting its version.
-    # A missing asset, a rebuilt ZIP or competing Stage 1 builds fail closed.
+    # Always verify the original download first. If b21.1 also carries a
+    # Stage 1 archive, it must pass the same metadata and byte checks.
     for tag in ('v1.0.0b21', 'v1.0.0b21.1'):
         rows = [row for row in releases if not row['draft'] and row['tag_name'] == tag]
         if len(rows) != 1:
             raise ValueError(f'expected one published Aura release for {tag}')
-        assets = [a for a in rows[0].get('assets', []) if a['name'].endswith('-stage1.zip')]
+        published = rows[0].get('assets', [])
+        if tag == 'v1.0.0b21.1' and len(published) == len(B211_STAGE2_ONLY):
+            uploaded = {a['name']: (a.get('size'), a.get('digest')) for a in published
+                        if a.get('state') == 'uploaded'}
+            if uploaded == B211_STAGE2_ONLY:
+                continue
+        assets = [a for a in published if a['name'].endswith('-stage1.zip')]
         if len(assets) != 1:
             raise ValueError(f'expected one Stage 1 archive on {tag}')
         asset = assets[0]
