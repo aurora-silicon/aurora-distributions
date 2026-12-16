@@ -358,6 +358,10 @@ def adopt(repository, tag, site, channel='testing'):
                 record.update(assembly='passed', delivery='signed',
                               run=f'https://github.com/{repository}/actions/runs/{run["id"]}',
                               source=run['head_sha'], release=base, physical_installation='pending')
+                if repository == 'aurora-silicon/omarchy-aurora':
+                    # Reaching this point means the attested vm-result.json passed every VM check.
+                    record.update(vm_qualification='passed',
+                                  vm_qualification_evidence=base + '/vm-result.json')
         writes.append((status_path, (json.dumps(status, indent=2) + '\n').encode()))
     _write_atomic_batch(writes)
     if edge:
