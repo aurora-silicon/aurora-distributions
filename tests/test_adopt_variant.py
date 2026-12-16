@@ -128,6 +128,41 @@ class OmarchyTests(unittest.TestCase):
         self.assertEqual(json.loads((directory / 'catalog.json').read_text()), self.catalog)
         self.assertEqual(json.loads((directory / 'vm-result.json').read_text()), self.json['vm-result.json'])
 
+    def test_first_adoption_records_the_passed_vm_qualification(self):
+        # The record as it stands on main before the first Omarchy delivery.
+        pending = {'profile': self.profile, 'assembly': 'pending', 'delivery': 'pending',
+                   'physical_installation': 'pending', 'vm_qualification': 'pending'}
+        (self.root / 'site/installer/profile-builds.json').write_text(json.dumps(
+            {'schema': 1, 'profiles': [{'profile': 'arch-minimal', 'assembly': 'passed'}, pending]}))
+        self.invoke()
+        release = ('https://github.com/aurora-silicon/omarchy-aurora/releases/download/'
+                   'payload-omarchy-hyprland-42508499173')
+        status = json.loads((self.root / 'site/installer/profile-builds.json').read_text())
+        self.assertEqual(status['profiles'][0], {'profile': 'arch-minimal', 'assembly': 'passed'})
+        self.assertEqual(status['profiles'][1], {
+            'profile': self.profile, 'assembly': 'passed', 'delivery': 'signed',
+            'physical_installation': 'pending', 'vm_qualification': 'passed',
+            'run': 'https://github.com/aurora-silicon/omarchy-aurora/actions/runs/42508499173',
+            'source': 'b' * 40, 'release': release,
+            'vm_qualification_evidence': release + '/vm-result.json'})
+        directory = self.root / 'site/installer/Profiles' / self.profile
+        self.assertEqual(sorted(str(path.relative_to(directory)) for path in directory.rglob('*')
+                                if path.is_file()),
+                         ['catalog.json', 'catalog.json.sig', 'channels/edge/catalog.signed.json',
+                          'channels/testing/catalog.signed.json', 'delivery.json', 'image-build.json',
+                          'release.json', 'trust-root.ed25519.pub', 'vm-result.json'])
+
+    def test_refused_vm_result_leaves_the_status_pending(self):
+        pending = {'profile': self.profile, 'assembly': 'pending', 'delivery': 'pending',
+                   'physical_installation': 'pending', 'vm_qualification': 'pending'}
+        path = self.root / 'site/installer/profile-builds.json'
+        path.write_text(json.dumps({'schema': 1, 'profiles': [pending]}))
+        self.json['vm-result.json']['network'] = False
+        with self.assertRaisesRegex(ValueError, 'complete passing VM'):
+            self.invoke()
+        self.assertEqual(json.loads(path.read_text())['profiles'], [pending])
+        self.assertFalse((self.root / 'site/installer/Profiles' / self.profile).exists())
+
     def test_each_missing_or_nonboolean_vm_check_is_refused(self):
         for name in adopter.VM_CHECKS:
             for value in (None, False, 'true', 1):
