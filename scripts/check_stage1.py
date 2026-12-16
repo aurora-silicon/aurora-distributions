@@ -1,6 +1,7 @@
 """Check the Stage 1 versions in newly adopted, authenticated installer payloads."""
 import base64
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -31,95 +32,97 @@ def version(value):
     return (int(major), int(minor), int(patch), ('a', 'b', 'rc', None).index(phase), int(build or 0), int(revision or 0))
 
 
-def current_release(releases):
+def published_versions(releases):
     # /releases/latest excludes the published beta releases.
-    tags = [row['tag_name'][1:] for row in releases if not row['draft']
-            and row['tag_name'].startswith('v') and VERSION.fullmatch(row['tag_name'][1:])]
-    return max(tags, key=version)
+    for row in releases:
+        tag = row['tag_name']
+        if not row['draft'] and tag.startswith('v') and VERSION.fullmatch(tag[1:]):
+            yield row
 
 
-# https://github.com/aurora-silicon/aura/releases/tag/v1.0.0b21.1
-# Only this published asset set identifies the Stage 2-only maintenance release.
-B211_STAGE2_ONLY = {
-    'aura-1.0.0b21-g500e5111-stage2.zip':
-        (1365603, 'sha256:55d8cd9c551925c3c563fd50ca4d1b687e1f6aef8dcc4366b82dc5d2341d4484'),
-    'aura-1.0.0b21-g500e5111-stage2-debug.zip':
-        (4201477, 'sha256:9f69f0a61f0fded330e453ce5ab0880d7c9b0a8b36e481df4c9d948092eebaa8'),
-    'SHA256SUMS':
-        (208, 'sha256:227c096eb864a163414e3183f0f658c1b8e99e9a5f84cd2d987a5912cdb485db'),
-}
+def current_release(releases):
+    return max((row['tag_name'][1:] for row in published_versions(releases)), key=version)
 
 
-# The published b21.2 and b22 releases contain no enrollment artifacts.
-# Pin all three assets, including the checksum file, as for b21.1.
-STAGE2_ONLY = {
-    'v1.0.0b21.2': {
-        'aura-1.0.0b21-gf05476d7-stage2-debug.zip':
-            (4205261, 'sha256:b616b78500f0ee71258fedfa0af487ea2681cd3d069cfbfdfae23471f6a8c84a'),
-        'aura-1.0.0b21-gf05476d7-stage2.zip':
-            (1366272, 'sha256:09e74c8e02729460bae7a9c936049ad870a841026bd3647b74dbce6985d0fb61'),
-        'SHA256SUMS':
-            (208, 'sha256:74c69e50ac22b1f2cef7ef0595f1e1a262aa458196f495451dd00ff036f8180d'),
-    },
-    'v1.0.0b22': {
-        'aura-1.0.0b22-stage2-debug.zip':
-            (4254146, 'sha256:68689948e89c8d43a9ddbad27105381cffcc5a89828b1b0433d1fe5ba80ee0b1'),
-        'aura-1.0.0b22-stage2.zip':
-            (1353919, 'sha256:f061c9d336415c62f13a4a20bf683f6ec0e0f653ceda3dceaeff87fd7c06c83f'),
-        'SHA256SUMS':
-            (188, 'sha256:5f7e514c3c1daf97cc19750d6f5252f9b4497b7f295a7bb1b165f13e1e972e14'),
-    },
-}
+def verified_asset(asset):
+    return (asset.get('state') == 'uploaded' and type(asset.get('size')) is int
+            and asset['size'] > 0 and re.fullmatch(r'sha256:[0-9a-f]{64}', asset.get('digest') or '') is not None)
+
+
+def check_stage2_only(tag, assets):
+    """Distinguish a complete Stage 2 release from an empty or partial upload."""
+    files = {a['name']: a for a in assets}
+    zips = sorted(name for name in files if re.fullmatch(r'aura-[A-Za-z0-9._+-]+-stage2(?:-debug)?[.]zip', name))
+    if (len(assets) != 3 or 'SHA256SUMS' not in files or len(zips) != 2
+            or zips[0] != zips[1].removesuffix('.zip') + '-debug.zip'
+            or not all(verified_asset(a) for a in assets)):
+        raise ValueError(f'incomplete Stage 2 release on {tag}')
+
+    # The release workflow has used both file orders. Reconstruct the two
+    # checksum lines from GitHub's uploaded asset digests and check the list.
+    sums = files['SHA256SUMS']
+    for names in (zips, zips[::-1]):
+        data = ''.join(f"{files[name]['digest'][7:]}  {name}\n" for name in names).encode()
+        if len(data) == sums['size'] and 'sha256:' + hashlib.sha256(data).hexdigest() == sums['digest']:
+            return
+    raise ValueError(f'inconsistent Stage 2 checksums on {tag}')
+
+
+def stage1_identity(tag, asset):
+    """Compare enrollment bytes even when the archive was renamed or repacked."""
+    name = asset['name']
+    if (not re.fullmatch(r'aura-[A-Za-z0-9._+-]+-stage1[.]zip', name)
+            or not verified_asset(asset) or asset['size'] > 16 * 1024**2):
+        raise ValueError(f'invalid Stage 1 asset on {tag}')
+    if tag == 'v1.0.0b21' or name == B21_ARCHIVE:
+        if name != B21_ARCHIVE or asset['size'] != B21_SIZE or asset['digest'] != B21_DIGEST:
+            raise ValueError(f'{tag} must retain the original b21 Stage 1 archive')
+    url = f'https://github.com/aurora-silicon/aura/releases/download/{tag}/{name}'
+    with urllib.request.urlopen(url, timeout=30) as response:
+        data = response.read(asset['size'] + 1)
+    if len(data) != asset['size'] or 'sha256:' + hashlib.sha256(data).hexdigest() != asset['digest']:
+        raise ValueError(f'Stage 1 archive length or digest mismatch on {tag}')
+    if asset['digest'] == B21_DIGEST:
+        return B21_RAW_SHA256, B21_BOOT_SHA256
+
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        raw = read_member(archive, 'aura.bin')
+        boot = read_member(archive, 'aura-boot.macho')
+        check_pair(raw, boot)
+        return hashlib.sha256(raw).hexdigest(), hashlib.sha256(boot).hexdigest()
 
 
 def stage1_floor(releases):
-    """Keep b21 enrollment for the published Stage 2 fix or an exact archive reuse."""
-    latest = current_release(releases)
-    # Walk back only past exact Stage 2 releases. A later maintenance
-    # release on b21 can sort below b22 and still raise the Stage 1 floor.
-    while 'v' + latest in STAGE2_ONLY:
-        tag = 'v' + latest
-        rows = [row for row in releases if not row['draft'] and row['tag_name'] == tag]
-        if len(rows) != 1:
-            raise ValueError(f'expected one published Aura release for {tag}')
-        assets = rows[0].get('assets', [])
-        expected = STAGE2_ONLY[tag]
-        uploaded = {a.get('name'): (a.get('size'), a.get('digest')) for a in assets
-                    if a.get('state') == 'uploaded'}
-        if len(assets) != len(expected) or uploaded != expected:
-            return latest
-        releases = [row for row in releases if row['tag_name'] != tag]
-        latest = current_release(releases)
-        if version(latest) < version('1.0.0b21.1'):
-            raise ValueError('missing b21.1 maintenance release')
-    if latest != '1.0.0b21.1':
-        return latest
+    """The newest version introducing a distinct Stage 1 since the pinned b21."""
+    published = {}
+    for row in published_versions(releases):
+        tag = row['tag_name']
+        number = version(tag[1:])
+        if number < version('1.0.0b21'):
+            continue
+        if number in published:
+            raise ValueError(f'duplicate Aura release for {tag}')
+        published[number] = row
+    if published.get(version('1.0.0b21'), {}).get('tag_name') != 'v1.0.0b21':
+        raise ValueError('missing published Aura v1.0.0b21')
 
-    # Always verify the original download first. If b21.1 also carries a
-    # Stage 1 archive, it must pass the same metadata and byte checks.
-    for tag in ('v1.0.0b21', 'v1.0.0b21.1'):
-        rows = [row for row in releases if not row['draft'] and row['tag_name'] == tag]
-        if len(rows) != 1:
-            raise ValueError(f'expected one published Aura release for {tag}')
-        published = rows[0].get('assets', [])
-        if tag == 'v1.0.0b21.1' and len(published) == len(B211_STAGE2_ONLY):
-            uploaded = {a['name']: (a.get('size'), a.get('digest')) for a in published
-                        if a.get('state') == 'uploaded'}
-            if uploaded == B211_STAGE2_ONLY:
-                continue
-        assets = [a for a in published if a['name'].endswith('-stage1.zip')]
-        if len(assets) != 1:
+    # Use version order, even for maintenance tags published after a newer
+    # beta. Reissuing any older pair must never undo a subsequent upgrade.
+    seen = set()
+    for _, row in sorted(published.items()):
+        tag = row['tag_name']
+        assets = row.get('assets', [])
+        common = [a for a in assets if a['name'].endswith('-stage1.zip')]
+        if not common and tag != 'v1.0.0b21':
+            check_stage2_only(tag, assets)
+            continue
+        if len(common) != 1:
             raise ValueError(f'expected one Stage 1 archive on {tag}')
-        asset = assets[0]
-        if (asset['name'] != B21_ARCHIVE or asset.get('state') != 'uploaded'
-                or asset.get('size') != B21_SIZE or asset.get('digest') != B21_DIGEST):
-            raise ValueError(f'{tag} must retain the original b21 Stage 1 archive')
-        url = f'https://github.com/aurora-silicon/aura/releases/download/{tag}/{B21_ARCHIVE}'
-        with urllib.request.urlopen(url, timeout=30) as response:
-            data = response.read(B21_SIZE + 1)
-        if len(data) != B21_SIZE or 'sha256:' + hashlib.sha256(data).hexdigest() != B21_DIGEST:
-            raise ValueError(f'Stage 1 archive length or digest mismatch on {tag}')
-    return '1.0.0b21'
+        identity = stage1_identity(tag, common[0])
+        if identity not in seen:
+            seen.add(identity)
+            floor = tag[1:]
+    return floor
 
 
 def label(data):
@@ -131,19 +134,22 @@ def label(data):
     return re.sub(r'(?:-\d+)?-g[0-9a-f]{7,40}$', '', tag.decode('ascii'))
 
 
+def read_member(archive, name):
+    if archive.namelist().count(name) != 1 or archive.getinfo(name).file_size > 16 * 1024**2:
+        raise ValueError(f'missing, duplicate or oversized {name}')
+    return archive.read(name)
+
+
+def check_pair(raw, obj):
+    if obj[0x10000:0x10000 + len(raw)] != raw or label(obj) != label(raw):
+        raise ValueError('the enrolled boot object differs from the raw Stage 1')
+
+
 def check_zip(stream, floor):
     with zipfile.ZipFile(stream) as archive:
-        names = archive.namelist()
-
-        def read(name):
-            if names.count(name) != 1 or archive.getinfo(name).file_size > 16 * 1024**2:
-                raise ValueError(f'missing, duplicate or oversized {name}')
-            return archive.read(name)
-
-        raw = read('esp/aurora/stage1.bin')
-        obj = read('esp/aurora/stage1.macho')
-        if obj[0x10000:0x10000 + len(raw)] != raw or label(obj) != label(raw):
-            raise ValueError('the enrolled boot object differs from the raw Stage 1')
+        raw = read_member(archive, 'esp/aurora/stage1.bin')
+        obj = read_member(archive, 'esp/aurora/stage1.macho')
+        check_pair(raw, obj)
         # The same sources built by another toolchain can carry the release
         # label and form a valid pair while differing from the release bytes.
         if floor == '1.0.0b21':
@@ -152,8 +158,8 @@ def check_zip(stream, floor):
             if hashlib.sha256(obj).hexdigest() != B21_BOOT_SHA256:
                 raise ValueError('stage1.macho differs from the published b21 aura-boot.macho')
         images = {'common': raw}
-        if 'esp/aurora/stage1-secure.macho' in names:
-            images['secure'] = read('esp/aurora/stage1-secure.macho')
+        if 'esp/aurora/stage1-secure.macho' in archive.namelist():
+            images['secure'] = read_member(archive, 'esp/aurora/stage1-secure.macho')
         for kind, image in images.items():
             actual = label(image)
             if version(actual) < version(floor):

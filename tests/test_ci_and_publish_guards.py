@@ -392,9 +392,15 @@ class AdoptSetAndEdgeRollbackTests(unittest.TestCase):
     def test_check_stage1_sends_bearer_header_when_gh_token_is_present(self):
         seen_requests = []
 
+        data = b'original'
+        digest = 'sha256:' + hashlib.sha256(data).hexdigest()
+        asset = dict(name=check_stage1.B21_ARCHIVE, state='uploaded', size=len(data), digest=digest)
+
         def fake_urlopen(req, timeout=30):
             seen_requests.append(req)
-            return io.BytesIO(b'[{"draft":false,"tag_name":"v1.0.0b21"}]')
+            if isinstance(req, str):
+                return io.BytesIO(data)
+            return io.BytesIO(json.dumps([dict(draft=False, tag_name='v1.0.0b21', assets=[asset])]).encode())
 
         with tempfile.TemporaryDirectory() as td:
             catalog_path = Path(td) / 'catalog.signed.json'
@@ -408,10 +414,14 @@ class AdoptSetAndEdgeRollbackTests(unittest.TestCase):
             }).encode()
             catalog_path.write_text(json.dumps({'catalog': base64.b64encode(payload).decode()}))
             with patch.dict(os.environ, {'GH_TOKEN': 'test-token-123'}), \
+                 patch.object(check_stage1, 'B21_DIGEST', digest), \
+                 patch.object(check_stage1, 'B21_SIZE', len(data)), \
                  patch('urllib.request.urlopen', side_effect=fake_urlopen), \
                  patch.object(check_stage1, 'check_payload', return_value=None):
                 check_stage1.verify([catalog_path])
-        self.assertEqual(len(seen_requests), 1)
+        self.assertEqual(len(seen_requests), 2)
+        self.assertEqual(seen_requests[1], 'https://github.com/aurora-silicon/aura/releases/download/'
+                         'v1.0.0b21/' + check_stage1.B21_ARCHIVE)
         self.assertEqual(seen_requests[0].get_header('Authorization'), 'Bearer test-token-123')
 
 
