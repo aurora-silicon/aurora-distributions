@@ -51,7 +51,22 @@ jobs:
           python3 scripts/check_stage1.py
           if ! git diff --cached --quiet; then
             git commit -m 'Adopt verified distribution profile delivery'
-            git push
+            pushed=false
+            for attempt in 1 2 3; do
+              if git push; then
+                pushed=true
+                break
+              fi
+              echo "Push attempt $attempt rejected; rebasing onto origin/main and re-verifying." >&2
+              git fetch origin main
+              git rebase origin/main
+              bash scripts/verify-catalogs
+              python3 scripts/check_stage1.py
+            done
+            if [[ "$pushed" != "true" ]]; then
+              echo 'Failed to push adopted distribution profile delivery after 3 attempts.' >&2
+              exit 1
+            fi
             echo 'changed=true' >> "$GITHUB_OUTPUT"
           else
             echo 'changed=false' >> "$GITHUB_OUTPUT"
