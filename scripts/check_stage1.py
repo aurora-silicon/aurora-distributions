@@ -50,9 +50,48 @@ B211_STAGE2_ONLY = {
 }
 
 
+# The published b21.2 and b22 releases contain no enrollment artifacts.
+# Pin all three assets, including the checksum file, as for b21.1.
+STAGE2_ONLY = {
+    'v1.0.0b21.2': {
+        'aura-1.0.0b21-gf05476d7-stage2-debug.zip':
+            (4205261, 'sha256:b616b78500f0ee71258fedfa0af487ea2681cd3d069cfbfdfae23471f6a8c84a'),
+        'aura-1.0.0b21-gf05476d7-stage2.zip':
+            (1366272, 'sha256:09e74c8e02729460bae7a9c936049ad870a841026bd3647b74dbce6985d0fb61'),
+        'SHA256SUMS':
+            (208, 'sha256:74c69e50ac22b1f2cef7ef0595f1e1a262aa458196f495451dd00ff036f8180d'),
+    },
+    'v1.0.0b22': {
+        'aura-1.0.0b22-stage2-debug.zip':
+            (4254146, 'sha256:68689948e89c8d43a9ddbad27105381cffcc5a89828b1b0433d1fe5ba80ee0b1'),
+        'aura-1.0.0b22-stage2.zip':
+            (1353919, 'sha256:f061c9d336415c62f13a4a20bf683f6ec0e0f653ceda3dceaeff87fd7c06c83f'),
+        'SHA256SUMS':
+            (188, 'sha256:5f7e514c3c1daf97cc19750d6f5252f9b4497b7f295a7bb1b165f13e1e972e14'),
+    },
+}
+
+
 def stage1_floor(releases):
     """Keep b21 enrollment for the published Stage 2 fix or an exact archive reuse."""
     latest = current_release(releases)
+    # Walk back only past exact Stage 2 releases. A later maintenance
+    # release on b21 can sort below b22 and still raise the Stage 1 floor.
+    while 'v' + latest in STAGE2_ONLY:
+        tag = 'v' + latest
+        rows = [row for row in releases if not row['draft'] and row['tag_name'] == tag]
+        if len(rows) != 1:
+            raise ValueError(f'expected one published Aura release for {tag}')
+        assets = rows[0].get('assets', [])
+        expected = STAGE2_ONLY[tag]
+        uploaded = {a.get('name'): (a.get('size'), a.get('digest')) for a in assets
+                    if a.get('state') == 'uploaded'}
+        if len(assets) != len(expected) or uploaded != expected:
+            return latest
+        releases = [row for row in releases if row['tag_name'] != tag]
+        latest = current_release(releases)
+        if version(latest) < version('1.0.0b21.1'):
+            raise ValueError('missing b21.1 maintenance release')
     if latest != '1.0.0b21.1':
         return latest
 
