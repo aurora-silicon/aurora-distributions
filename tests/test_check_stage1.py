@@ -36,6 +36,25 @@ def maintenance_releases():
             for tag in ('v1.0.0b21', 'v1.0.0b21.1')]
 
 
+def stage2_release(tag):
+    stem = 'aura-' + tag[1:]
+    assets = [dict(name=stem + tail, state='uploaded', size=10, digest=digest(tail.encode()))
+              for tail in ('-stage2-debug.zip', '-stage2.zip')]
+    sums = ''.join(f"{a['digest'][7:]}  {a['name']}\n" for a in assets).encode()
+    assets.append(dict(name='SHA256SUMS', state='uploaded', size=len(sums), digest=digest(sums)))
+    return dict(tag_name=tag, draft=False, assets=assets)
+
+
+def release_zip(version, comment=b''):
+    stream = io.BytesIO()
+    raw = check.MARKER + version.encode() + b'\0'
+    with zipfile.ZipFile(stream, 'w') as archive:
+        archive.comment = comment
+        archive.writestr('aura.bin', raw)
+        archive.writestr('aura-boot.macho', bytes(65536) + raw)
+    return stream.getvalue()
+
+
 class Stage1Tests(unittest.TestCase):
     def setUp(self):
         # Use the small fixture as the release, with independent member pins.
@@ -66,9 +85,6 @@ class Stage1Tests(unittest.TestCase):
         for payload in [fixture('1.0.0b20'), fixture(secure='1.0.0b20'), fixture(mismatch=True)]:
             with self.assertRaises(ValueError):
                 check.check_zip(io.BytesIO(payload), floor)
-        for version in ('1.0.0b21.2', '1.0.0b22', '1.0.0rc1', '1.0.0'):
-            later = dict(releases[1], tag_name='v' + version)
-            self.assertEqual(check.stage1_floor(releases + [later]), version)
 
     @patch.object(check, 'B21_DIGEST', digest(b'original'))
     @patch.object(check, 'B21_SIZE', len(b'original'))
@@ -94,7 +110,7 @@ class Stage1Tests(unittest.TestCase):
             rejected(releases + [releases[index]])
             asset = releases[index]['assets'][0]
             for assets in ([], [asset, asset], [asset, {'name': 'other-stage1.zip'}],
-                           [dict(asset, name='aura-1.0.0b21.1-stage1.zip')],
+                           [dict(asset, name='unrecognized-stage1.zip')],
                            [dict(asset, size=0)], [dict(asset, state='starter')], [dict(asset, digest=None)]):
                 changed = maintenance_releases()
                 changed[index]['assets'] = assets
@@ -137,37 +153,76 @@ class Stage1Tests(unittest.TestCase):
 
     @patch.object(check, 'B21_DIGEST', digest(b'original'))
     @patch.object(check, 'B21_SIZE', len(b'original'))
-    def test_published_stage2_only_releases_keep_the_verified_pair(self):
-        releases = maintenance_releases()
-        for tag in ('v1.0.0b21.2', 'v1.0.0b22'):
-            assets = [dict(name=name, state='uploaded', size=size, digest=sha)
-                      for name, (size, sha) in check.STAGE2_ONLY[tag].items()]
-            releases.insert(0, dict(tag_name=tag, draft=False, assets=assets[::-1]))
-            with patch('urllib.request.urlopen', side_effect=[io.BytesIO(b'original') for _ in range(2)]) as fetch:
+    def test_stage2_only_maintenance_and_beta_do_not_change_the_floor(self):
+        original = maintenance_releases()[0]
+        releases = [original]
+        for tag in ('v1.0.0b21.1', 'v1.0.0b21.2', 'v1.0.0b22', 'v1.0.0b21.3'):
+            releases.insert(0, stage2_release(tag))
+            with self.subTest(tag=tag), patch('urllib.request.urlopen', return_value=io.BytesIO(b'original')) as fetch:
                 floor = check.stage1_floor(releases)
-            self.assertEqual(floor, '1.0.0b21')
-            self.assertEqual(fetch.call_count, 2)
-            check.check_zip(io.BytesIO(fixture(secure=floor)), floor)
-            with self.assertRaisesRegex(ValueError, 'stage1.bin differs'):
-                check.check_zip(io.BytesIO(fixture(raw_tail=b'other')), floor)
-
-            # An unrelated or incomplete release must never inherit the exception.
-            for bad in (assets[:-1], assets + [assets[0]], assets + [{'name': 'new-stage1.zip'}],
-                        [assets[0], assets[0], assets[2]],
-                        [dict(assets[0], state='starter'), *assets[1:]],
-                        [dict(assets[0], size=0), *assets[1:]],
-                        [dict(assets[0], digest=None), *assets[1:]]):
-                with self.subTest(tag=tag, assets=bad):
-                    changed = [dict(releases[0], assets=bad), *releases[1:]]
-                    self.assertEqual(check.stage1_floor(changed), tag[1:])
-            with self.assertRaises(ValueError):
-                check.stage1_floor([releases[0], *releases])
+                self.assertEqual(floor, '1.0.0b21')
+                self.assertEqual(fetch.call_count, 1)
+                check.check_zip(io.BytesIO(fixture(secure=floor)), floor)
+                with self.assertRaisesRegex(ValueError, 'stage1.bin differs'):
+                    check.check_zip(io.BytesIO(fixture(raw_tail=b'other')), floor)
+        bad = stage2_release('v1.0.0b21.3')
+        bad['assets'][0]['digest'] = digest(b'wrong')
+        with patch('urllib.request.urlopen', return_value=io.BytesIO(b'original')):
+            with self.assertRaisesRegex(ValueError, 'checksums'):
+                check.stage1_floor([original, bad])
         with self.assertRaises(ValueError):
-            check.stage1_floor(releases[:2])
-        # A new Stage 1 on the maintenance line can sort below the Stage 2 beta.
-        for tag in ('v1.0.0b21.3', 'v1.0.0b23'):
-            newer = dict(releases[0], tag_name=tag)
-            self.assertEqual(check.stage1_floor([*releases, newer]), tag[1:])
+            check.stage1_floor(releases[:-1])
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            check.stage1_floor(releases + [releases[0]])
+
+    @patch.object(check, 'B21_DIGEST', digest(b'original'))
+    @patch.object(check, 'B21_SIZE', len(b'original'))
+    def test_incomplete_releases_cannot_be_skipped(self):
+        original = maintenance_releases()[0]
+        row = stage2_release('v1.0.0b21.3')
+        assets = row['assets']
+        wrong = dict(assets[0], digest=digest(b'other'))
+        for bad in ([], assets[:-1], assets + [assets[0]], assets + [{'name': 'other-stage1.zip'}],
+                    [assets[0], assets[0], assets[2]], [wrong, *assets[1:]],
+                    [dict(assets[0], state='starter'), *assets[1:]],
+                    [dict(assets[0], size=0), *assets[1:]],
+                    [dict(assets[0], digest=None), *assets[1:]]):
+            with self.subTest(assets=bad), patch('urllib.request.urlopen', return_value=io.BytesIO(b'original')):
+                with self.assertRaises(ValueError):
+                    check.stage1_floor([original, dict(row, assets=bad)])
+
+    @patch.object(check, 'B21_DIGEST', digest(b'original'))
+    @patch.object(check, 'B21_SIZE', len(b'original'))
+    def test_new_stage1_then_repacked_or_older_bytes(self):
+        releases = [maintenance_releases()[0], stage2_release('v1.0.0b22')]
+        downloads = {'v1.0.0b21': b'original'}
+
+        def add(tag, data):
+            downloads[tag] = data
+            asset = dict(name='aura-' + tag[1:] + '-stage1.zip', state='uploaded',
+                         size=len(data), digest=digest(data))
+            releases.insert(0, dict(tag_name=tag, draft=False, assets=[asset]))
+
+        def download(url, timeout):
+            return io.BytesIO(downloads[url.split('/')[-2]])
+
+        with patch('urllib.request.urlopen', side_effect=download):
+            add('v1.0.0b21.2', b'original')
+            self.assertEqual(check.stage1_floor(releases), '1.0.0b21')
+            add('v1.0.0b21.3', release_zip('1.0.0b21.3'))
+            self.assertEqual(check.stage1_floor(releases), '1.0.0b21.3')
+            add('v1.0.0b23', release_zip('1.0.0b21.3', comment=b'repacked'))
+            add('v1.0.0b24', b'original')
+            floor = check.stage1_floor(releases)
+            self.assertEqual(floor, '1.0.0b21.3')
+            with self.assertRaisesRegex(ValueError, 'predates'):
+                check.check_zip(io.BytesIO(fixture()), floor)
+            check.check_zip(io.BytesIO(fixture('1.0.0b21.3')), floor)
+            add('v1.0.0b25', release_zip('1.0.0b25'))
+            self.assertEqual(check.stage1_floor(releases), '1.0.0b25')
+            downloads['v1.0.0b25'] = b'corrupt'
+            with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+                check.stage1_floor(releases)
 
     def test_includes_published_betas_but_ignores_drafts_and_nightlies(self):
         records = [{'tag_name': name, 'draft': name == 'v1.0.0b22', 'prerelease': True}
