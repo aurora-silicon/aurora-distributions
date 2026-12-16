@@ -135,6 +135,40 @@ class Stage1Tests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check.stage1_floor([releases[0], dict(releases[1], assets=changed)])
 
+    @patch.object(check, 'B21_DIGEST', digest(b'original'))
+    @patch.object(check, 'B21_SIZE', len(b'original'))
+    def test_published_stage2_only_releases_keep_the_verified_pair(self):
+        releases = maintenance_releases()
+        for tag in ('v1.0.0b21.2', 'v1.0.0b22'):
+            assets = [dict(name=name, state='uploaded', size=size, digest=sha)
+                      for name, (size, sha) in check.STAGE2_ONLY[tag].items()]
+            releases.insert(0, dict(tag_name=tag, draft=False, assets=assets[::-1]))
+            with patch('urllib.request.urlopen', side_effect=[io.BytesIO(b'original') for _ in range(2)]) as fetch:
+                floor = check.stage1_floor(releases)
+            self.assertEqual(floor, '1.0.0b21')
+            self.assertEqual(fetch.call_count, 2)
+            check.check_zip(io.BytesIO(fixture(secure=floor)), floor)
+            with self.assertRaisesRegex(ValueError, 'stage1.bin differs'):
+                check.check_zip(io.BytesIO(fixture(raw_tail=b'other')), floor)
+
+            # An unrelated or incomplete release must never inherit the exception.
+            for bad in (assets[:-1], assets + [assets[0]], assets + [{'name': 'new-stage1.zip'}],
+                        [assets[0], assets[0], assets[2]],
+                        [dict(assets[0], state='starter'), *assets[1:]],
+                        [dict(assets[0], size=0), *assets[1:]],
+                        [dict(assets[0], digest=None), *assets[1:]]):
+                with self.subTest(tag=tag, assets=bad):
+                    changed = [dict(releases[0], assets=bad), *releases[1:]]
+                    self.assertEqual(check.stage1_floor(changed), tag[1:])
+            with self.assertRaises(ValueError):
+                check.stage1_floor([releases[0], *releases])
+        with self.assertRaises(ValueError):
+            check.stage1_floor(releases[:2])
+        # A new Stage 1 on the maintenance line can sort below the Stage 2 beta.
+        for tag in ('v1.0.0b21.3', 'v1.0.0b23'):
+            newer = dict(releases[0], tag_name=tag)
+            self.assertEqual(check.stage1_floor([*releases, newer]), tag[1:])
+
     def test_includes_published_betas_but_ignores_drafts_and_nightlies(self):
         records = [{'tag_name': name, 'draft': name == 'v1.0.0b22', 'prerelease': True}
                    for name in ['v1.0.0b9', 'v1.0.0b21', 'v1.0.0b22', 'aurora-nightly-20261214']]
