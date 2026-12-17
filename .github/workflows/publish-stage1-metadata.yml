@@ -42,6 +42,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+      - run: bash scripts/ci-stage1-openssl
+      - name: Check channel delegation before requesting approval
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: python3 scripts/verify-stage1-metadata.py verify-keys --channel "$CHANNEL"
       - name: Fetch and verify Aura Stage 1 release request and archive
         env:
           GH_TOKEN: ${{ github.token }}
@@ -71,7 +76,7 @@ jobs:
           fi
           python3 scripts/verify-stage1-metadata.py verify-request \
             --request "$work/$req_name" \
-            --zip "$work/$zip_name"
+            --tag "$AURA_TAG" --zip "$work/$zip_name"
           cp "$work/$req_name" "$work/stage1-release-request.json"
           python3 - "$work/stage1-release-request.json" "$CHANNEL" "$actual_req_sha" >> "$GITHUB_STEP_SUMMARY" <<'PY'
           import json, sys
@@ -109,21 +114,23 @@ jobs:
         with:
           name: stage1-release-request
           path: ${{ runner.temp }}/stage1-sign
+      - run: bash scripts/ci-stage1-openssl
       - name: Sign and verify Stage 1 channel metadata
         env:
           CHANNEL: ${{ inputs.channel }}
           SET_DEFAULT: ${{ inputs.set_default }}
+          STAGE1_METADATA_MLDSA_SIGNING_KEY: ${{ secrets.STAGE1_METADATA_MLDSA_SIGNING_KEY }}
           STAGE1_METADATA_SIGNING_KEY: ${{ secrets.STAGE1_METADATA_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          if [[ -z "$STAGE1_METADATA_SIGNING_KEY" ]]; then
-            echo "missing STAGE1_METADATA_SIGNING_KEY in environment stage1-metadata-$CHANNEL" >&2
-            exit 1
-          fi
+          : "${STAGE1_METADATA_SIGNING_KEY:?missing Ed25519 signing key}"
+          : "${STAGE1_METADATA_MLDSA_SIGNING_KEY:?missing ML-DSA-65 signing key}"
           umask 077
-          key_file=$(mktemp "$RUNNER_TEMP/stage1-key.XXXXXX")
-          trap 'rm -f "$key_file"' EXIT
-          printf '%s\n' "$STAGE1_METADATA_SIGNING_KEY" > "$key_file"
+          key_dir=$(mktemp -d "$RUNNER_TEMP/stage1-key.XXXXXXXX")
+          trap 'rm -rf "$key_dir"' EXIT
+          printf '%s\n' "$STAGE1_METADATA_SIGNING_KEY" > "$key_dir/ed.pem"
+          printf '%s\n' "$STAGE1_METADATA_MLDSA_SIGNING_KEY" > "$key_dir/ml.pem"
+          unset STAGE1_METADATA_SIGNING_KEY STAGE1_METADATA_MLDSA_SIGNING_KEY
           extra=()
           if [[ "$SET_DEFAULT" != "true" ]]; then
             extra+=(--no-set-default)
@@ -133,7 +140,8 @@ jobs:
             --keys-dir keys/stage1-metadata \
             --channel "$CHANNEL" \
             --request "$RUNNER_TEMP/stage1-sign/stage1-release-request.json" \
-            --private-key "$key_file" \
+            --private-key "$key_dir/ed.pem" \
+            --mldsa-private-key "$key_dir/ml.pem" \
             "${extra[@]}"
           python3 scripts/verify-stage1-metadata.py verify \
             --site site \

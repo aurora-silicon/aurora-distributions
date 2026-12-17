@@ -1,10 +1,7 @@
 """Authenticated Stage 1 release metadata encoder, signer, and fail-closed verifier.
 
-Implements the aurora-installer#488 v1 contract:
-- Pure Ed25519 over:
-    b"aurora-stage1-release-metadata-v1\\x00" + channel + b"\\x00" + raw_manifest_json_bytes
-- Separate pinned keys per channel (stable, beta, nightly, edge) with optional
-  pre-staged successor key during rotation.
+Envelope v2 requires Ed25519 and ML-DSA-65 over the same v1 payload.
+- Channel-specific delegation certified by Ed25519 and ML-DSA-87.
 - Channel-bounded expiry windows (stable <= 90d, beta <= 30d, nightly/edge <= 14d).
 - Monotonic sequence numbers and equal-sequence divergence rejection.
 """
@@ -20,6 +17,8 @@ import re
 import subprocess
 import tempfile
 import zipfile
+
+import stage1_trust as trust
 
 DOMAIN = "aurora-stage1-release-metadata-v1"
 CHANNELS = ("stable", "beta", "nightly", "edge")
@@ -117,53 +116,10 @@ def derive_pubkey_from_pem(priv_pem: Path) -> bytes:
     return der[-32:]
 
 
-def load_channel_keys(keys_dir: Path, channel: str) -> dict[str, bytes]:
-    """Load pinned 32-byte raw Ed25519 public key(s) for a channel.
-
-    Requires keys_dir/pins.json listing allowed SHA-256 fingerprints per channel,
-    plus regular (non-symlink) <channel>.pub (and optional <channel>.successor.pub).
-    """
-    if channel not in CHANNELS:
-        raise ValueError(f"unsupported channel: {channel!r}")
-    pins_path = keys_dir / "pins.json"
-    if pins_path.is_symlink() or not pins_path.is_file():
-        raise ValueError(f"missing pinned Stage 1 key manifest: {pins_path}")
-    pins_doc = strict_loads(pins_path.read_bytes())
-    if (
-        set(pins_doc) != {"schema_version", "channels"}
-        or type(pins_doc["schema_version"]) is not int
-        or pins_doc["schema_version"] != 1
-        or not isinstance(pins_doc["channels"], dict)
-    ):
-        raise ValueError(f"invalid pins.json schema: {pins_path}")
-
-    allowed = pins_doc["channels"].get(channel)
-    if not isinstance(allowed, list) or not allowed:
-        raise ValueError(f"no pinned public key fingerprints configured for channel {channel!r}")
-    pinned: set[str] = set()
-    for fp in allowed:
-        if not isinstance(fp, str) or not SHA256_RE.fullmatch(fp):
-            raise ValueError(f"invalid pinned fingerprint for {channel}: {fp!r}")
-        pinned.add(fp)
-
-    loaded: dict[str, bytes] = {}
-    primary = keys_dir / f"{channel}.pub"
-    if primary.is_symlink() or not primary.is_file():
-        raise ValueError(f"missing or unsafe primary public key: {primary}")
-    for candidate in (primary, keys_dir / f"{channel}.successor.pub"):
-        if not candidate.exists() and not candidate.is_symlink():
-            continue
-        if candidate.is_symlink() or not candidate.is_file():
-            raise ValueError(f"unsafe public key file: {candidate}")
-        raw = candidate.read_bytes()
-        fp = pubkey_fingerprint(raw)
-        if fp not in pinned:
-            raise ValueError(f"unpinned public key fingerprint {fp} at {candidate}")
-        loaded[fp] = raw
-
-    if not loaded:
-        raise ValueError(f"no usable pinned public keys for channel {channel!r}")
-    return loaded
+def load_channel_keys(keys_dir: Path, channel: str) -> dict[str, trust.Delegation]:
+    if channel not in CHANNELS or keys_dir.is_symlink():
+        raise ValueError("unsafe key directory or channel")
+    return trust.delegations(keys_dir, channel)
 
 
 def validate_release_entry(entry: dict) -> None:
@@ -262,49 +218,20 @@ def verify_stage1_zip(zip_path: Path, release_entry: dict) -> None:
                 raise ValueError(f"member {member} size or SHA-256 mismatch")
 
 
-def sign_manifest_openssl(
-    channel: str,
-    raw_manifest: bytes,
-    priv_pem: Path,
-    pub_raw: bytes,
-) -> tuple[dict, bytes]:
-    """Sign raw_manifest with an Ed25519 PEM private key and return (envelope, raw_sig)."""
-    payload = signed_bytes(channel, raw_manifest)
-    fp = pubkey_fingerprint(pub_raw)
-    with tempfile.TemporaryDirectory(prefix="stage1-sign-") as td:
-        tmp = Path(td)
-        msg_path = tmp / "msg"
-        sig_path = tmp / "sig"
-        msg_path.write_bytes(payload)
-        subprocess.run(
-            [
-                "openssl", "pkeyutl", "-sign", "-rawin",
-                "-inkey", str(priv_pem),
-                "-in", str(msg_path),
-                "-out", str(sig_path),
-            ],
-            check=True,
-            capture_output=True,
-        )
-        sig = sig_path.read_bytes()
-    if len(sig) != 64:
-        raise ValueError(f"unexpected signature length: {len(sig)}")
-    envelope = {
-        "schema_version": 1,
-        "domain": DOMAIN,
-        "channel": channel,
-        "key_fingerprint": fp,
-        "manifest": base64.b64encode(raw_manifest).decode("ascii"),
-        "signature": base64.b64encode(sig).decode("ascii"),
-    }
-    return envelope, sig
+def _decode(value: str) -> bytes:
+    if not isinstance(value, str):
+        raise ValueError("expected base64 text")
+    raw = base64.b64decode(value, validate=True)
+    if base64.b64encode(raw).decode("ascii") != value:
+        raise ValueError("noncanonical base64")
+    return raw
 
 
 def verify_envelope(
     envelope_bytes: bytes,
     *,
     expected_channel: str,
-    keys_by_fingerprint: dict[str, bytes],
+    keys_by_fingerprint: dict[str, trust.Delegation],
     now: datetime.datetime | None = None,
     check_expiry: bool = True,
     last_verified_sequence: int = 0,
@@ -317,9 +244,10 @@ def verify_envelope(
         raise ValueError("envelope size out of bounds")
 
     env = strict_loads(envelope_bytes)
-    if set(env) != {"schema_version", "domain", "channel", "key_fingerprint", "manifest", "signature"}:
+    if set(env) != {"schema_version", "domain", "channel", "key_fingerprint", "manifest", "signature",
+                     "key_fingerprint_mldsa65", "signature_mldsa65"}:
         raise ValueError("envelope keys invalid")
-    if env["schema_version"] != 1 or type(env["schema_version"]) is not int:
+    if env["schema_version"] != 2 or type(env["schema_version"]) is not int:
         raise ValueError("unsupported envelope schema_version")
     if env["domain"] != DOMAIN:
         raise ValueError("envelope domain mismatch")
@@ -329,35 +257,18 @@ def verify_envelope(
     fp = env["key_fingerprint"]
     if not isinstance(fp, str) or fp not in keys_by_fingerprint:
         raise ValueError(f"unpinned or mismatched envelope key_fingerprint: {fp!r}")
-    raw_pub = keys_by_fingerprint[fp]
-    if pubkey_fingerprint(raw_pub) != fp:
+    key = keys_by_fingerprint[fp]
+    key.check(expected_channel, now or datetime.datetime.now(datetime.timezone.utc))
+    if pubkey_fingerprint(key.ed) != fp or hashlib.sha256(key.ml).hexdigest() != env["key_fingerprint_mldsa65"]:
         raise ValueError("public key fingerprint mismatch")
 
-    raw_manifest = base64.b64decode(env["manifest"], validate=True)
+    raw_manifest = _decode(env["manifest"])
     raw_sha256 = hashlib.sha256(raw_manifest).hexdigest()
-    sig = base64.b64decode(env["signature"], validate=True)
-    if len(sig) != 64:
-        raise ValueError("invalid signature byte length")
-
+    sig = _decode(env["signature"])
+    ml_sig = _decode(env["signature_mldsa65"])
     payload = signed_bytes(expected_channel, raw_manifest)
-    with tempfile.TemporaryDirectory(prefix="stage1-verify-") as td:
-        tmp = Path(td)
-        key_der = tmp / "pub.der"
-        msg_path = tmp / "msg"
-        sig_path = tmp / "sig"
-        key_der.write_bytes(ED25519_SPKI_PREFIX + raw_pub)
-        msg_path.write_bytes(payload)
-        sig_path.write_bytes(sig)
-        res = subprocess.run(
-            [
-                "openssl", "pkeyutl", "-verify", "-pubin", "-keyform", "DER",
-                "-inkey", str(key_der), "-rawin",
-                "-in", str(msg_path), "-sigfile", str(sig_path),
-            ],
-            capture_output=True,
-        )
-        if res.returncode != 0:
-            raise ValueError("Ed25519 signature verification failed")
+    trust.verify(trust.ED_PREFIX + key.ed, payload, sig, "Ed25519")
+    trust.verify(key.ml, payload, ml_sig, "ML-DSA-65")
 
     manifest = strict_loads(raw_manifest)
     if set(manifest) != {
@@ -380,6 +291,7 @@ def verify_envelope(
 
     issued = _parse_utc(manifest["issued_at"])
     expires = _parse_utc(manifest["expires_at"])
+    key.check(expected_channel, issued)
     if expires <= issued:
         raise ValueError("expires_at must be after issued_at")
     max_window = datetime.timedelta(days=CHANNEL_MAX_EXPIRY_DAYS[expected_channel])
@@ -438,14 +350,17 @@ def verify_site(
             raise ValueError(f"envelope exceeds size limit: {envelope_path}")
 
         keys = load_channel_keys(keys_dir, channel)
+        envelope = envelope_path.read_bytes()
         _, raw_manifest, raw_sig, _ = verify_envelope(
-            envelope_path.read_bytes(),
+            envelope,
             expected_channel=channel,
             keys_by_fingerprint=keys,
             now=now,
             check_expiry=check_expiry,
         )
 
+        if trust.read_public(child / "manifest.json.mldsa65.sig") != _decode(strict_loads(envelope)["signature_mldsa65"]):
+            raise ValueError("detached ML-DSA-65 signature mismatch")
         plain_path = child / "manifest.json"
         sig_path = child / "manifest.json.sig"
         if plain_path.is_symlink() or not plain_path.is_file():
@@ -487,6 +402,7 @@ def build_and_sign_channel(
     channel: str,
     request_path: Path,
     priv_pem: Path,
+    mldsa_priv_pem: Path,
     set_default: bool = True,
     replace_releases: bool = False,
     expiry_days: int | None = None,
@@ -509,6 +425,15 @@ def build_and_sign_channel(
             f"signing private key public fingerprint {derived_fp} is not pinned for channel {channel}"
         )
 
+    key = keys[derived_fp]
+    key.check(channel, now or datetime.datetime.now(datetime.timezone.utc))
+    ml_der = subprocess.check_output(
+        ["openssl", "pkey", "-in", str(mldsa_priv_pem), "-pubout", "-outform", "DER"],
+        stdin=subprocess.DEVNULL, stderr=subprocess.PIPE,
+    )
+    if ml_der != key.ml:
+        raise ValueError("ML-DSA-65 signing key does not match delegation")
+
     channel_dir = site / "stage1" / "channels" / channel
     prev_seq = 0
     prev_sha: str | None = None
@@ -521,6 +446,7 @@ def build_and_sign_channel(
             existing.read_bytes(),
             expected_channel=channel,
             keys_by_fingerprint=keys,
+            now=now,
             check_expiry=False,
         )
         prev_seq = prev_manifest["sequence"]
@@ -545,7 +471,19 @@ def build_and_sign_channel(
         "releases": releases,
     }
     raw_manifest = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
-    envelope, raw_sig = sign_manifest_openssl(channel, raw_manifest, priv_pem, derived_pub)
+    payload = signed_bytes(channel, raw_manifest)
+    raw_sig = trust.sign(priv_pem, payload)
+    ml_sig = trust.sign(mldsa_priv_pem, payload)
+    envelope = {
+        "schema_version": 2,
+        "domain": DOMAIN,
+        "channel": channel,
+        "key_fingerprint": derived_fp,
+        "key_fingerprint_mldsa65": hashlib.sha256(key.ml).hexdigest(),
+        "manifest": base64.b64encode(raw_manifest).decode("ascii"),
+        "signature": base64.b64encode(raw_sig).decode("ascii"),
+        "signature_mldsa65": base64.b64encode(ml_sig).decode("ascii"),
+    }
     envelope_bytes = (json.dumps(envelope, indent=2) + "\n").encode("utf-8")
 
     # Verify before touching site/.
@@ -563,6 +501,7 @@ def build_and_sign_channel(
     for filename, content in (
         ("manifest.json", raw_manifest),
         ("manifest.json.sig", raw_sig),
+        ("manifest.json.mldsa65.sig", ml_sig),
         ("manifest.signed.json", envelope_bytes),
     ):
         target = channel_dir / filename

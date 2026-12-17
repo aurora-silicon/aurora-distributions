@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 from pathlib import Path
 import sys
 
@@ -21,8 +22,13 @@ def main(argv: list[str] | None = None) -> int:
     verify_p.add_argument("--keys-dir", type=Path, default=ROOT / "keys/stage1-metadata")
     verify_p.add_argument("--check-expiry", action="store_true")
 
+    keys_p = sub.add_parser("verify-keys", help="Check the root, delegation and revocations before approval")
+    keys_p.add_argument("--keys-dir", type=Path, default=ROOT / "keys/stage1-metadata")
+    keys_p.add_argument("--channel", choices=stage1_metadata.CHANNELS, required=True)
+
     req_p = sub.add_parser("verify-request", help="Verify an unsigned Stage 1 release request against its zip")
     req_p.add_argument("--request", type=Path, required=True)
+    req_p.add_argument("--tag")
     req_p.add_argument("--zip", type=Path, required=True)
 
     sign_p = sub.add_parser("sign", help="Update and sign a Stage 1 channel manifest")
@@ -31,6 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     sign_p.add_argument("--channel", choices=stage1_metadata.CHANNELS, required=True)
     sign_p.add_argument("--request", type=Path, required=True)
     sign_p.add_argument("--private-key", type=Path, required=True)
+    sign_p.add_argument("--mldsa-private-key", type=Path, required=True)
     sign_p.add_argument("--expiry-days", type=int, default=None)
     sign_p.add_argument("--no-set-default", action="store_true")
     sign_p.add_argument("--replace-releases", action="store_true")
@@ -49,8 +56,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Verified {count} Stage 1 release channel(s)")
         return 0
 
+    if args.command == "verify-keys":
+        keys = stage1_metadata.load_channel_keys(args.keys_dir, args.channel)
+        now = datetime.datetime.now(datetime.timezone.utc)
+        active = [fp for fp, key in keys.items() if key.start <= now < key.end]
+        if not active:
+            raise ValueError("no active Stage 1 delegation")
+        print(f"Verified {args.channel} delegation(s): {', '.join(active)}")
+        return 0
+
     if args.command == "verify-request":
         rel = stage1_metadata.load_release_request(args.request)
+        if args.tag is not None and rel["tag"] != args.tag:
+            raise ValueError("request tag differs from selected release")
         stage1_metadata.verify_stage1_zip(args.zip, rel)
         print(
             f"Verified Stage 1 request {rel['tag']} "
@@ -65,6 +83,7 @@ def main(argv: list[str] | None = None) -> int:
             channel=args.channel,
             request_path=args.request,
             priv_pem=args.private_key,
+            mldsa_priv_pem=args.mldsa_private_key,
             set_default=not args.no_set_default,
             replace_releases=args.replace_releases,
             expiry_days=args.expiry_days,

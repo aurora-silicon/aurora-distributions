@@ -56,23 +56,10 @@ environment stage1-metadata-edge    no
 
 cat <<'EOF'
 
-Next, generate one dedicated Ed25519 key pair per channel (private keys never
-enter git; store each private PEM only in its matching GitHub Environment):
-
-  umask 077
-  mkdir -p stage1-keys keys/stage1-metadata
-  for ch in stable beta nightly edge; do
-    openssl genpkey -algorithm ED25519 -out "stage1-keys/$ch.pem"
-    openssl pkey -in "stage1-keys/$ch.pem" -pubout -outform DER \
-      | tail -c 32 > "keys/stage1-metadata/$ch.pub"
-    gh secret set STAGE1_METADATA_SIGNING_KEY \
-      --env "stage1-metadata-$ch" \
-      -R aurora-silicon/aurora-distributions < "stage1-keys/$ch.pem"
-  done
-
-Record the 4 raw 32-byte public key SHA-256 fingerprints in
-keys/stage1-metadata/pins.json and ship the same 4 .pub files + pins in
-aurora-stub (/usr/share/aurora-stub/keys/stage1-metadata/<channel>.pub), then
-shred and remove stage1-keys/*.pem from disk (or back up offline in a vault).
+For each channel, provision a dedicated Ed25519 and ML-DSA-65 pair.
+Have the offline root certify both public halves and sign the revocation list.
+Keep private PEMs out of git. Set STAGE1_METADATA_SIGNING_KEY (Ed25519)
+and STAGE1_METADATA_MLDSA_SIGNING_KEY (ML-DSA-65) only in the matching
+stage1-metadata-<channel> environment. See docs/stage1-hybrid.md.
 EOF
 [[ $apply == true ]] || echo $'\nDry run: nothing was changed. Re-run with --apply.'

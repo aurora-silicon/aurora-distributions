@@ -36,6 +36,7 @@ jobs:
           "$actionlint_dir/actionlint" -shellcheck= -pyflakes= \
             .github/workflows/qualify-models65.yml \
             .github/workflows/publish-stage1-metadata.yml
+      - run: bash scripts/ci-stage1-openssl
       - name: Test distribution metadata tools
         run: python3 -m unittest discover -s tests
       - name: Verify committed catalog signatures and execution contracts
