@@ -366,6 +366,44 @@ class Stage1MetadataTests(unittest.TestCase):
             with self.subTest(field=old), self.assertRaises(ValueError):
                 sm.verify_site(self.site, self.keys_dir, now=self.now, check_expiry=False)
 
+    def test_manifest_uses_whole_utc_seconds(self):
+        for stamp in ("2026-12-10T00:00:00.1Z", "20261210T000000Z", "2026-12-10T00:00Z"):
+            with self.subTest(stamp=stamp), self.assertRaises(ValueError):
+                sm._parse_utc(stamp)
+
+    def test_signed_beta_issuance_and_lifetime(self):
+        root = self._publish()
+        cert = "beta-subkey-cert.txt"
+        body = (self.keys_dir / cert).read_bytes()
+        self._authenticate(cert, body.replace(b"2026-12-01", b"2026-12-10"))
+        envelope = json.loads((root / "manifest.signed.json").read_bytes())
+        manifest = json.loads((root / "manifest.json").read_bytes())
+        now = datetime.datetime(2026, 12, 18, tzinfo=datetime.timezone.utc)
+        for issued, expires, error in (
+            ("2026-12-09", "2027-01-05", "certificate outside validity"),
+            ("2026-12-10", "2027-01-10", "expiry window exceeds"),
+            ("2026-12-10", "2027-01-09", None),
+        ):
+            with self.subTest(issued=issued, expires=expires):
+                manifest.update(issued_at=issued + "T00:00:00Z", expires_at=expires + "T00:00:00Z")
+                raw = json.dumps(manifest).encode()
+                msg = sm.signed_bytes("beta", raw)
+                envelope["manifest"] = base64.b64encode(raw).decode("ascii")
+                (root / "manifest.json").write_bytes(raw)
+                for key, field, path in (
+                    (self.keys["beta"][0], "signature", "manifest.json.sig"),
+                    (self.ml["beta"], "signature_mldsa65", "manifest.json.mldsa65.sig"),
+                ):
+                    signature = sm.trust.sign(key, msg)
+                    envelope[field] = base64.b64encode(signature).decode("ascii")
+                    (root / path).write_bytes(signature)
+                (root / "manifest.signed.json").write_text(json.dumps(envelope))
+                if error is None:
+                    self.assertEqual(sm.verify_site(self.site, self.keys_dir, now=now, check_expiry=True), 1)
+                else:
+                    with self.assertRaisesRegex(ValueError, error):
+                        sm.verify_site(self.site, self.keys_dir, now=now, check_expiry=True)
+
     def test_mismatched_private_half_cannot_publish(self):
         _, entry = _make_stage1_zip(self.root)
         for ed, ml in (("beta", "stable"), ("stable", "beta")):

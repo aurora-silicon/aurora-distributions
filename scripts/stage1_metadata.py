@@ -64,8 +64,10 @@ def strict_loads(raw: bytes | str) -> dict:
 
 
 def _parse_utc(value: str) -> datetime.datetime:
-    if not isinstance(value, str) or not value.endswith("Z"):
-        raise ValueError(f"timestamp must be UTC ISO-8601 ending in Z: {value!r}")
+    if not isinstance(value, str) or not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", value
+    ):
+        raise ValueError(f"timestamp must use YYYY-MM-DDTHH:MM:SSZ: {value!r}")
     return datetime.datetime.fromisoformat(value[:-1] + "+00:00")
 
 
@@ -258,7 +260,8 @@ def verify_envelope(
     if not isinstance(fp, str) or fp not in keys_by_fingerprint:
         raise ValueError(f"unpinned or mismatched envelope key_fingerprint: {fp!r}")
     key = keys_by_fingerprint[fp]
-    key.check(expected_channel, now or datetime.datetime.now(datetime.timezone.utc))
+    check_now = now or datetime.datetime.now(datetime.timezone.utc)
+    key.check(expected_channel, check_now)
     if pubkey_fingerprint(key.ed) != fp or hashlib.sha256(key.ml).hexdigest() != env["key_fingerprint_mldsa65"]:
         raise ValueError("public key fingerprint mismatch")
 
@@ -300,7 +303,6 @@ def verify_envelope(
             f"channel {expected_channel} expiry window exceeds max {CHANNEL_MAX_EXPIRY_DAYS[expected_channel]} days"
         )
     if check_expiry:
-        check_now = now or datetime.datetime.now(datetime.timezone.utc)
         if check_now < issued:
             raise ValueError("manifest not yet valid (now < issued_at)")
         if check_now >= expires:
