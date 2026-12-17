@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,17 +71,55 @@ class Stage1MetadataTests(unittest.TestCase):
         self.keys_dir.mkdir(parents=True)
         self.now = datetime.datetime(2026, 12, 14, 12, 0, 0, tzinfo=datetime.timezone.utc)
 
-        self.keys: dict[str, tuple[Path, bytes, str]] = {}
-        pins: dict[str, list[str]] = {}
-        for ch in sm.CHANNELS:
-            priv, pub, fp = _gen_ed25519(self.root, ch)
-            self.keys[ch] = (priv, pub, fp)
-            (self.keys_dir / f"{ch}.pub").write_bytes(pub)
-            pins[ch] = [fp]
-        (self.keys_dir / "pins.json").write_text(
-            json.dumps({"schema_version": 1, "channels": pins}, indent=2) + "\n",
-            encoding="utf-8",
+        self.keys = {}
+        self.ml = {}
+        self.roots = {}
+        self.pins = {"schema_version": 2, "root_id": "synthetic"}
+        for name, algorithm in (("ed25519", "ED25519"), ("mldsa87", "ML-DSA-87")):
+            key, der = self._generate("root-" + name, algorithm)
+            self.roots[name] = key
+            self.pins[name + "_sha384"] = hashlib.sha384(der).hexdigest()
+        pins = (f"{self.pins['ed25519_sha384']}  ED25519.der\n"
+                f"{self.pins['mldsa87_sha384']}  ML-DSA-87.der\n").encode("ascii")
+        (self.keys_dir / "root-pins.sha384").write_bytes(pins)
+        self.digest = hashlib.sha384(pins).hexdigest()
+        for attr, value in (("ROOT_ID", "synthetic"), ("ROOT_PINS_SHA384", self.digest)):
+            mock_pin = patch.object(sm.trust, attr, value)
+            mock_pin.start()
+            self.addCleanup(mock_pin.stop)
+        self._authenticate("revoked-subkeys.txt", b"AURORA-REVOKED-SUBKEYS-V1\n")
+        for channel in sm.CHANNELS:
+            self._delegate(channel, channel)
+
+    def _generate(self, name, algorithm):
+        key = self.root / (name + ".pem")
+        subprocess.run(["openssl", "genpkey", "-algorithm", algorithm, "-out", str(key)], check=True)
+        der = subprocess.check_output(["openssl", "pkey", "-in", str(key), "-pubout", "-outform", "DER"])
+        (self.keys_dir / (name + ".der")).write_bytes(der)
+        return key, der
+
+    def _authenticate(self, name, data):
+        (self.keys_dir / name).write_bytes(data)
+        for algorithm, key in self.roots.items():
+            (self.keys_dir / f"{Path(name).stem}.root-{algorithm}.sig").write_bytes(sm.trust.sign(key, data))
+
+    def _delegate(self, channel, stem):
+        self.keys[stem] = _gen_ed25519(self.root, stem)
+        _, pub, fp = self.keys[stem]
+        (self.keys_dir / (stem + ".pub")).write_bytes(pub)
+        self.ml[stem], der = self._generate(stem + "-mldsa65", "ML-DSA-65")
+        body = (
+            "AURORA-SUBKEY-CERT-V1\n"
+            "purpose=stage1-metadata\n"
+            f"channel={channel}\n"
+            f"subkey-ed25519-raw-sha256={fp}\n"
+            f"subkey-mldsa65-der-sha256={hashlib.sha256(der).hexdigest()}\n"
+            "root=synthetic\n"
+            f"root-pins-file-sha384={self.digest}\n"
+            "not-before=2026-12-01T00:00:00Z\n"
+            "not-after=2027-12-01T00:00:00Z\n"
         )
+        self._authenticate(stem + "-subkey-cert.txt", body.encode("ascii"))
 
     def _write_request(self, entry: dict, name: str = "req.json") -> Path:
         path = self.root / name
@@ -104,6 +143,7 @@ class Stage1MetadataTests(unittest.TestCase):
             channel="beta",
             request_path=req1,
             priv_pem=self.keys["beta"][0],
+            mldsa_priv_pem=self.ml["beta"],
             now=self.now,
         )
         self.assertEqual(m1["sequence"], 1)
@@ -126,6 +166,7 @@ class Stage1MetadataTests(unittest.TestCase):
             channel="beta",
             request_path=req2,
             priv_pem=self.keys["beta"][0],
+            mldsa_priv_pem=self.ml["beta"],
             now=self.now + datetime.timedelta(hours=1),
         )
         self.assertEqual(m2["sequence"], 2)
@@ -133,12 +174,7 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertEqual({r["tag"] for r in m2["releases"]}, {"v1.0.0b21", "v1.0.0b22"})
 
     def test_successor_key_rotation(self):
-        priv2, pub2, fp2 = _gen_ed25519(self.root, "stable-next")
-        (self.keys_dir / "stable.successor.pub").write_bytes(pub2)
-        pins = json.loads((self.keys_dir / "pins.json").read_text(encoding="utf-8"))
-        pins["channels"]["stable"].append(fp2)
-        (self.keys_dir / "pins.json").write_text(json.dumps(pins) + "\n", encoding="utf-8")
-
+        self._delegate("stable", "stable.successor")
         _, entry = _make_stage1_zip(self.root, "1.0.0")
         req = self._write_request(entry)
         sm.build_and_sign_channel(
@@ -146,7 +182,8 @@ class Stage1MetadataTests(unittest.TestCase):
             keys_dir=self.keys_dir,
             channel="stable",
             request_path=req,
-            priv_pem=priv2,
+            priv_pem=self.keys["stable.successor"][0],
+            mldsa_priv_pem=self.ml["stable.successor"],
             now=self.now,
         )
         self.assertEqual(sm.verify_site(self.site, self.keys_dir, now=self.now, check_expiry=True), 1)
@@ -161,6 +198,7 @@ class Stage1MetadataTests(unittest.TestCase):
                 channel="nightly",
                 request_path=req,
                 priv_pem=self.keys["nightly"][0],
+                mldsa_priv_pem=self.ml["nightly"],
                 expiry_days=15,
                 now=self.now,
             )
@@ -174,6 +212,7 @@ class Stage1MetadataTests(unittest.TestCase):
             channel="nightly",
             request_path=req,
             priv_pem=self.keys["nightly"][0],
+            mldsa_priv_pem=self.ml["nightly"],
             now=self.now,
         )
         env_path = self.site / "stage1/channels/nightly/manifest.signed.json"
@@ -254,13 +293,127 @@ class Stage1MetadataTests(unittest.TestCase):
         link = self.keys_dir / "edge.pub"
         link.unlink()
         link.symlink_to(target)
-        with self.assertRaisesRegex(ValueError, "missing or unsafe primary public key"):
+        with self.assertRaisesRegex(ValueError, "missing or unsafe public file"):
             sm.load_channel_keys(self.keys_dir, "edge")
 
         link.unlink()
         link.write_bytes(b"\x11" * 32)
-        with self.assertRaisesRegex(ValueError, "unpinned public key"):
+        with self.assertRaisesRegex(ValueError, "certificate binding mismatch"):
             sm.load_channel_keys(self.keys_dir, "edge")
+
+    def _publish(self):
+        _, entry = _make_stage1_zip(self.root)
+        sm.build_and_sign_channel(
+            site=self.site, keys_dir=self.keys_dir, channel="beta",
+            request_path=self._write_request(entry), priv_pem=self.keys["beta"][0],
+            mldsa_priv_pem=self.ml["beta"], now=self.now,
+        )
+        return self.site / "stage1/channels/beta"
+
+    def test_both_metadata_signatures_required(self):
+        root = self._publish()
+        envelope = json.loads((root / "manifest.signed.json").read_bytes())
+        keys = sm.load_channel_keys(self.keys_dir, "beta")
+        for field in ("signature", "signature_mldsa65", "key_fingerprint", "key_fingerprint_mldsa65"):
+            for mutation in ("missing", "forged"):
+                altered = envelope.copy()
+                old = altered.pop(field)
+                if mutation == "forged":
+                    altered[field] = ("B" if old[0] == "A" else "A") + old[1:]
+                with self.subTest(field=field, mutation=mutation), self.assertRaises(ValueError):
+                    sm.verify_envelope(json.dumps(altered).encode(), expected_channel="beta",
+                                       keys_by_fingerprint=keys, now=self.now)
+        envelope["schema_version"] = 1
+        with self.assertRaisesRegex(ValueError, "schema_version"):
+            sm.verify_envelope(json.dumps(envelope).encode(), expected_channel="beta",
+                               keys_by_fingerprint=keys, now=self.now)
+        (root / "manifest.json.mldsa65.sig").unlink()
+        with self.assertRaises(ValueError):
+            sm.verify_site(self.site, self.keys_dir, now=self.now)
+
+    def test_both_root_signatures_and_pins_required(self):
+        self._publish()
+        for path in sorted(self.keys_dir.iterdir()):
+            if not path.name.startswith(("beta", "root", "revoked")):
+                continue
+            data = path.read_bytes()
+            for mutation in ("missing", "forged"):
+                path.unlink()
+                if mutation == "forged":
+                    path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+                with self.subTest(path=path.name, mutation=mutation), self.assertRaises(ValueError):
+                    sm.verify_site(self.site, self.keys_dir, now=self.now)
+                path.write_bytes(data)
+
+    def test_signed_revocation_and_certificate_policy(self):
+        self._publish()
+        header = b"AURORA-REVOKED-SUBKEYS-V1\n"
+        for file in ("beta.pub", "beta-mldsa65.der"):
+            fp = hashlib.sha256((self.keys_dir / file).read_bytes()).hexdigest()
+            self._authenticate("revoked-subkeys.txt", header + fp.encode() + b"\n")
+            with self.assertRaisesRegex(ValueError, "revoked"):
+                sm.verify_site(self.site, self.keys_dir, now=self.now)
+        self._authenticate("revoked-subkeys.txt", header + b"0" * 64 + b"\n")
+        self.assertEqual(sm.verify_site(self.site, self.keys_dir, now=self.now), 1)
+        name = "beta-subkey-cert.txt"
+        cert = (self.keys_dir / name).read_bytes()
+        for old, new in ((b"channel=beta", b"channel=edge"),
+                         (b"stage1-metadata", b"other"),
+                         (b"root=synthetic", b"root=other"),
+                         (b"2026-12-01", b"2026-12-15"),
+                         (b"2027-12-01T00:00:00Z", b"2026-12-14T12:00:00Z")):
+            self._authenticate(name, cert.replace(old, new))
+            with self.subTest(field=old), self.assertRaises(ValueError):
+                sm.verify_site(self.site, self.keys_dir, now=self.now, check_expiry=False)
+
+    def test_manifest_uses_whole_utc_seconds(self):
+        for stamp in ("2026-12-10T00:00:00.1Z", "20261210T000000Z", "2026-12-10T00:00Z"):
+            with self.subTest(stamp=stamp), self.assertRaises(ValueError):
+                sm._parse_utc(stamp)
+
+    def test_signed_beta_issuance_and_lifetime(self):
+        root = self._publish()
+        cert = "beta-subkey-cert.txt"
+        body = (self.keys_dir / cert).read_bytes()
+        self._authenticate(cert, body.replace(b"2026-12-01", b"2026-12-10"))
+        envelope = json.loads((root / "manifest.signed.json").read_bytes())
+        manifest = json.loads((root / "manifest.json").read_bytes())
+        now = datetime.datetime(2026, 12, 18, tzinfo=datetime.timezone.utc)
+        for issued, expires, error in (
+            ("2026-12-09", "2027-01-05", "certificate outside validity"),
+            ("2026-12-10", "2027-01-10", "expiry window exceeds"),
+            ("2026-12-10", "2027-01-09", None),
+        ):
+            with self.subTest(issued=issued, expires=expires):
+                manifest.update(issued_at=issued + "T00:00:00Z", expires_at=expires + "T00:00:00Z")
+                raw = json.dumps(manifest).encode()
+                msg = sm.signed_bytes("beta", raw)
+                envelope["manifest"] = base64.b64encode(raw).decode("ascii")
+                (root / "manifest.json").write_bytes(raw)
+                for key, field, path in (
+                    (self.keys["beta"][0], "signature", "manifest.json.sig"),
+                    (self.ml["beta"], "signature_mldsa65", "manifest.json.mldsa65.sig"),
+                ):
+                    signature = sm.trust.sign(key, msg)
+                    envelope[field] = base64.b64encode(signature).decode("ascii")
+                    (root / path).write_bytes(signature)
+                (root / "manifest.signed.json").write_text(json.dumps(envelope))
+                if error is None:
+                    self.assertEqual(sm.verify_site(self.site, self.keys_dir, now=now, check_expiry=True), 1)
+                else:
+                    with self.assertRaisesRegex(ValueError, error):
+                        sm.verify_site(self.site, self.keys_dir, now=now, check_expiry=True)
+
+    def test_mismatched_private_half_cannot_publish(self):
+        _, entry = _make_stage1_zip(self.root)
+        for ed, ml in (("beta", "stable"), ("stable", "beta")):
+            with self.assertRaises(ValueError):
+                sm.build_and_sign_channel(
+                    site=self.site, keys_dir=self.keys_dir, channel="beta",
+                    request_path=self._write_request(entry), priv_pem=self.keys[ed][0],
+                    mldsa_priv_pem=self.ml[ml], now=self.now,
+                )
+            self.assertFalse((self.site / "stage1").exists())
 
     def test_channel_file_policy_and_zip_tamper(self):
         ch_file = self.root / "channel"
@@ -285,16 +438,31 @@ class Stage1MetadataTests(unittest.TestCase):
     def test_cli_round_trip_and_workflow_contract(self):
         zpath, entry = _make_stage1_zip(self.root, "1.0.0b21")
         req = self._write_request(entry)
+        # CLI uses wall time. Issue a current synthetic certificate.
+        current = datetime.datetime.now(datetime.timezone.utc)
+        cert = (self.keys_dir / "beta-subkey-cert.txt").read_text().split("not-before=")[0]
+        cert += f"not-before={sm._format_utc(current - datetime.timedelta(days=1))}\n"
+        cert += f"not-after={sm._format_utc(current + datetime.timedelta(days=90))}\n"
+        self._authenticate("beta-subkey-cert.txt", cert.encode("ascii"))
+        # Exercise the CLI in a subprocess with independent, test-only root pins.
         script = str(ROOT / "scripts/verify-stage1-metadata.py")
+        cli = [sys.executable, "-c", (
+            "import runpy,sys; sys.path.insert(0,sys.argv[1]); import stage1_trust as t; "
+            f"t.ROOT_ID='synthetic'; t.ROOT_PINS_SHA384='{self.digest}'; "
+            "sys.argv=sys.argv[2:]; runpy.run_path(sys.argv[0],run_name='__main__')"
+        ), str(ROOT / "scripts"), script]
 
-        subprocess.run([sys.executable, script, "verify-request", "--request", str(req), "--zip", str(zpath)], check=True, capture_output=True)
+        subprocess.run([*cli, "verify-keys", "--channel", "beta", "--keys-dir", str(self.keys_dir)],
+                       check=True, capture_output=True)
+        subprocess.run([*cli, "verify-request", "--tag", entry["tag"], "--request", str(req), "--zip", str(zpath)], check=True, capture_output=True)
         subprocess.run(
             [
-                sys.executable, script, "sign",
+                *cli, "sign",
                 "--site", str(self.site),
                 "--keys-dir", str(self.keys_dir),
                 "--channel", "beta",
                 "--request", str(req),
+                "--mldsa-private-key", str(self.ml["beta"]),
                 "--private-key", str(self.keys["beta"][0]),
             ],
             check=True,
@@ -302,7 +470,7 @@ class Stage1MetadataTests(unittest.TestCase):
         )
         subprocess.run(
             [
-                sys.executable, script, "verify",
+                *cli, "verify",
                 "--site", str(self.site),
                 "--keys-dir", str(self.keys_dir),
                 "--check-expiry",
