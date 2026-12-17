@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "channel": "beta",
+  "sequence": 1,
+  "issued_at": "2026-12-17T23:59:49Z",
+  "expires_at": "2027-01-16T23:59:49Z",
+  "default_tag": "v1.0.0b23",
+  "releases": [
+    {
+      "tag": "v1.0.0b23",
+      "version": "1.0.0b23",
+      "commit": "11f47bfdc777da4dbbc44524ffe83883099c4c5e",
+      "prerelease": true,
+      "release_url": "https://github.com/aurora-silicon/aura/releases/tag/v1.0.0b23",
+      "format": "slim-stage1-v1",
+      "min_firmware": "27.2",
+      "socs": [
+        "t8103",
+        "t6000",
+        "t6001",
+        "t6002",
+        "t8112",
+        "t6020",
+        "t6021",
+        "t6022",
+        "t8122",
+        "t6030",
+        "t6031",
+        "t6032",
+        "t6034",
+        "t8132",
+        "t6040",
+        "t6041",
+        "t8140",
+        "t8142",
+        "t6050",
+        "t8152"
+      ],
+      "archive": {
+        "name": "aura-1.0.0b23-stage1.zip",
+        "url": "https://github.com/aurora-silicon/aura/releases/download/v1.0.0b23/aura-1.0.0b23-stage1.zip",
+        "size": 890153,
+        "sha256": "90902aa61de9605018638f7d6c4b18e8e8f1afc72775f70621278c319962a2e4"
+      },
+      "members": {
+        "aura.bin": {
+          "size": 802816,
+          "sha256": "c127a22605d6e6d1173fbab5f17e7006d8ec7c826216a6377c8ec5753204b5fe"
+        },
+        "aura.macho": {
+          "size": 786432,
+          "sha256": "ee6b7a511ab14384f2b03c2991da1f6f3c57c4d46b5c857f2237e2e49d679cf3"
+        },
+        "aura-boot.macho": {
+          "size": 917504,
+          "sha256": "ba4e99ca191dae351fb81d3ac30743b3e04edc9e4bc032575d2ed1de9a03b7d2"
+        },
+        "build_cfg.h": {
+          "size": 80,
+          "sha256": "79d74f5de61acbb11f7bbe68b9a6f0f3a68dbdfb39cebb8ee0ddd2adf320a1de"
+        },
+        "build_tag.h": {
+          "size": 29,
+          "sha256": "3ba2dda190b3154d3481c6821b6dbfb39426759f3790048ff303c26b8c86679d"
+        },
+        "data/execute-window.json": {
+          "size": 445,
+          "sha256": "e2e940e656e57d949bc42ffb19b15281462957ee0ad478e475673a7cb2e446d5"
+        }
+      }
+    }
+  ]
+}
