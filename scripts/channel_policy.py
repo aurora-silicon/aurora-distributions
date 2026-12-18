@@ -53,7 +53,7 @@ def legacy_development_catalog(catalog):
         base = '/aurora-silicon/' + repositories[distribution] + '/releases/download/'
         if (url.scheme != 'https' or url.netloc != 'github.com' or url.query or url.fragment
                 or not any(url.path == base + tag + suffix + '/' + artifact.get('fileName', '')
-                           for suffix in ('', '-models58', '-models65'))):
+                           for suffix in ('', '-models58', '-models65', '-stage1b23'))):
             return False
     return True
 

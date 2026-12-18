@@ -53,7 +53,7 @@ jobs:
     steps:
       - name: Select the installer producer for the adopted model cohort
         id: producer
-        if: inputs.neo-edge-evidence == '' && inputs.edge-train-revision == '' && inputs.delivery-revision == ''
+        if: inputs.neo-edge-evidence == '' && inputs.edge-train-revision == '' && (inputs.delivery-revision == '' || inputs.delivery-revision == 'stage1b23')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -84,10 +84,10 @@ jobs:
           # A plain delivery assembles only with the producer selected for its cohort.
           producer=os.environ['PRODUCER_REVISION']
           head=subprocess.check_output(['git','-C','producer','rev-parse','HEAD'],text=True).strip()
-          assert revision or (re.fullmatch(r'[0-9a-f]{40}',producer) and head == producer)
+          assert revision in ('models58','models65') or (re.fullmatch(r'[0-9a-f]{40}',producer) and head == producer)
           assert re.fullmatch(r'(?:fedora|arch|nixos|debian)-(?:kde|gnome|minimal)|omarchy-hyprland',profile) and re.fullmatch(r'[0-9]+',run)
-          assert revision in ('','models58','models65')
-          assert (profile != 'omarchy-hyprland' and not profile.startswith('debian-')) or revision == ''
+          assert revision in ('','models58','models65','stage1b23')
+          assert (profile != 'omarchy-hyprland' and not profile.startswith('debian-')) or revision in ('','stage1b23')
           assert {'fedora':'fedora-aurora','arch':'alarm-aurora','nixos':'nixos-aurora','debian':'debian-aurora','omarchy':'omarchy-aurora'}[profile.split('-')[0]] == os.environ['GITHUB_REPOSITORY'].split('/')[1]
           suffix='-'+revision if revision else ''
           with open(os.environ['GITHUB_ENV'],'a') as output:
@@ -151,6 +151,57 @@ jobs:
           if os.path.lexists('filesystems/edge-image-proof.json'):
               raise SystemExit('Edge image requires the dedicated Edge delivery workflow')
           PY
+      - name: Refresh ESP Stage 1 to authenticated v1.0.0b23
+        if: inputs.neo-edge-evidence == '' && inputs.edge-train-revision == '' && inputs.delivery-revision == 'stage1b23'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          s1="$RUNNER_TEMP/stage1b23"
+          rm -rf -- "$s1"
+          mkdir -p "$s1"
+          curl -fLsS --retry 3 \
+            'https://github.com/aurora-silicon/aura/releases/download/v1.0.0b23/aura-1.0.0b23-stage1.zip' \
+            -o "$s1/aura-1.0.0b23-stage1.zip"
+          printf '%s  %s\n' \
+            '90902aa61de9605018638f7d6c4b18e8e8f1afc72775f70621278c319962a2e4' \
+            "$s1/aura-1.0.0b23-stage1.zip" | sha256sum -c -
+          base='https://github.com/aurora-silicon/alarm-aurora/releases/download/aura-secure-1.0.0b23'
+          curl -fLsS --retry 3 "$base/aura-1.0.0b23-1-aarch64.pkg.tar.xz" -o "$s1/aura-1.0.0b23-1-aarch64.pkg.tar.xz"
+          curl -fLsS --retry 3 "$base/aura-secure-boot.macho" -o "$s1/aura-secure-boot.macho"
+          printf '%s  %s\n%s  %s\n' \
+            '0ca030c3fc495063ab7606fe01f54e946a362ed3224448dc3cd2173be7472891' "$s1/aura-1.0.0b23-1-aarch64.pkg.tar.xz" \
+            'f0a7434f33befa22212e170a89d2027e2b9e8f167a820d9b06e8756f72f9e6fd' "$s1/aura-secure-boot.macho" | sha256sum -c -
+          gh attestation verify "$s1/aura-1.0.0b23-1-aarch64.pkg.tar.xz" \
+            --repo aurora-silicon/alarm-aurora \
+            --signer-workflow aurora-silicon/alarm-aurora/.github/workflows/packages.yml \
+            --source-digest b8dfdbf0533a05b87ea3dd6a8258c75af1eca7c4 \
+            --deny-self-hosted-runners
+          python3 - "$s1" <<'PY'
+          import hashlib, sys, tarfile, zipfile
+          from pathlib import Path
+          s1 = Path(sys.argv[1])
+          esp_aurora = Path('filesystems/esp/aurora')
+          assert (esp_aurora / 'stage1.bin').is_file() and (esp_aurora / 'stage1.macho').is_file()
+          with zipfile.ZipFile(s1 / 'aura-1.0.0b23-stage1.zip') as z:
+              raw = z.read('aura.bin')
+              boot = z.read('aura-boot.macho')
+          assert len(raw) == 802816 and hashlib.sha256(raw).hexdigest() == 'c127a22605d6e6d1173fbab5f17e7006d8ec7c826216a6377c8ec5753204b5fe'
+          assert len(boot) == 917504 and hashlib.sha256(boot).hexdigest() == 'ba4e99ca191dae351fb81d3ac30743b3e04edc9e4bc032575d2ed1de9a03b7d2'
+          assert boot[0x10000:0x10000 + len(raw)] == raw
+          standalone = (s1 / 'aura-secure-boot.macho').read_bytes()
+          with tarfile.open(s1 / 'aura-1.0.0b23-1-aarch64.pkg.tar.xz', 'r:xz') as tf:
+              member = tf.extractfile('usr/share/aura/stage1/aura-secure-boot.macho')
+              assert member is not None, 'missing aura-secure-boot.macho in attested package'
+              packaged = member.read()
+          assert standalone == packaged, 'standalone aura-secure-boot.macho differs from attested package member'
+          assert len(standalone) == 884736 and hashlib.sha256(standalone).hexdigest() == 'f0a7434f33befa22212e170a89d2027e2b9e8f167a820d9b06e8756f72f9e6fd'
+          assert b'##aura_ver##1.0.0b23\0' in raw and b'##aura_ver##1.0.0b23\0' in boot and b'##aura_ver##1.0.0b23\0' in standalone
+          (esp_aurora / 'stage1.bin').write_bytes(raw)
+          (esp_aurora / 'stage1.macho').write_bytes(boot)
+          (esp_aurora / 'stage1-secure.macho').write_bytes(standalone)
+          PY
+          rm -rf -- "$s1"
       - name: Verify the signed native Recovery template
         if: inputs.neo-edge-evidence == '' && inputs.edge-train-revision == '' && inputs.delivery-revision != 'models58' && inputs.delivery-revision != 'models65'
         run: |
@@ -503,6 +554,8 @@ jobs:
             notes='Signed Fedora 44 KDE Edge delivery for MacBook Neo (apple,j700). The catalog binds the exact packaged Linux and Mesa sources and the owner receipts for Vulkan CTS, GL CTS, deep sleep and restoration.'
           elif [[ $TAG == *-models65 ]]; then
             notes='Signed metadata-only admission expansion for 65 DT-backed Macs. The original authenticated OS payload and all boot members are unchanged. New board admission is experimental and does not claim physical installation qualification.'
+          elif [[ $TAG == *-stage1b23 ]]; then
+            notes='Signed development installer delivery assembled from the authenticated OS image with Aura v1.0.0b23 Stage 1 (canonical release common pair plus hosted-attested secure Stage 1 object). Original filesystem archive, VM/UKI evidence, and Stage 2 / U-Boot members are unchanged.'
           fi
           if [[ -n $EDGE_TRAIN_REVISION ]]; then
             notes='Signed Edge train delivery for every qualified M1, M2 and M3 Mac and the MacBook Neo. Every profile of the train ships together, built from one Linux and Mesa source pair. The catalog binds the exact packaged sources, the Edge image proof and the owner receipts for each chip family and distribution. Installed systems follow the Edge package feed.'

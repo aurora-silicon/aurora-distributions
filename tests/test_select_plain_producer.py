@@ -152,7 +152,7 @@ class WorkflowTests(unittest.TestCase):
         step = self.workflow[self.workflow.index('id: producer'):]
         step = step[:step.index('      - ')]
         self.assertIn("inputs.neo-edge-evidence == '' && inputs.edge-train-revision == '' "
-                      "&& inputs.delivery-revision == ''", step)
+                      "&& (inputs.delivery-revision == '' || inputs.delivery-revision == 'stage1b23')", step)
 
     def test_refreshes_keep_their_fixed_producers_and_a_plain_delivery_takes_the_selected_one(self):
         self.assertIn("ref: ${{ inputs.delivery-revision == 'models58' && 'b34998dae173411bbaff90b7bd1ad90e5987477b'"
@@ -163,7 +163,8 @@ class WorkflowTests(unittest.TestCase):
         identity = self.workflow[self.workflow.index('- name: Select immutable delivery identity'):]
         identity = identity[:identity.index('PYIDENTITY\n', identity.index('PYIDENTITY') + 1)]
         self.assertIn('PRODUCER_REVISION: ${{ steps.producer.outputs.revision }}', identity)
-        self.assertRegex(identity, re.escape("assert revision or (re.fullmatch(r'[0-9a-f]{40}',producer) and head == producer)"))
+        self.assertRegex(identity, re.escape(
+            "assert revision in ('models58','models65') or (re.fullmatch(r'[0-9a-f]{40}',producer) and head == producer)"))
 
 
 if __name__ == '__main__':
