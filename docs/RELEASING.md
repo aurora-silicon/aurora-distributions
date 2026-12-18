@@ -2,6 +2,15 @@
 
 Aurora Fedora Remix, Aurora Alarm and Aurora NixOS each have KDE, GNOME and minimal profiles. Image assembly, signed delivery and physical qualification are separate entries in `site/installer/profile-builds.json`. A successful build does not promote a profile to Stable or mark hardware tests complete.
 
+## Renew beta Stage 1 metadata
+
+**Renew before 2027-01-09 UTC.** [Sequence 1](https://github.com/aurora-silicon/aurora-distributions/actions/runs/50188045181) made `v1.0.0b23` the beta default and expires on 2027-01-16 at 23:59:49 UTC. Clients reject expired metadata. For subsequent releases, use the latest verified expiry and allow at least seven days for renewal.
+
+1. On current main, run `python3 scripts/verify-stage1-metadata.py verify --check-expiry`. Record the sequence, default tag and expiry in `site/stage1/channels/beta/manifest.json`. Check that the delegation covers the renewal period and that the signed revocations are current.
+2. Verify the current default's public Stage 1 archive and request against the approved release. Use the request JSON SHA-256 for `request_sha256`. For b23 it is `d3211238950ff2330be269131c8f39e3625b97fd024c2df2ef1d429350cf1cfa`.
+3. Dispatch `publish-stage1-metadata.yml` on main with `channel=beta`, the verified current default as `aura_tag`, `set_default=true` and the request digest. Check the preparation summary. Ryan must approve the `stage1-metadata-beta` deployment in GitHub.
+4. After Pages deploys, verify the [live beta catalog](https://aurorasilicon.org/aurora-distributions/stage1/channels/beta/manifest.signed.json) and its three companion files against the published commit. Recheck both signatures and expiry, confirm the sequence increased and run `aurora-stub upgrade-aura --list` with the beta package. Check that the default stayed on the intended release and record the next renewal date.
+
 ## Images and packages
 
 Each distribution repository owns its native AArch64 package builds and `images.yml` workflow. Fedora publishes signed RPM snapshots and an authenticated repository at `https://aurorasilicon.org/fedora-aurora/44/testing/aarch64/`. ALARM publishes signed packages and databases at `https://aurorasilicon.org/alarm-aurora/testing/aarch64/`. NixOS publishes signed NARs through `https://aurorasilicon.org/nixos-aurora/cache/`.
