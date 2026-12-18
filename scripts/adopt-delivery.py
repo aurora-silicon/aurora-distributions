@@ -216,13 +216,13 @@ def _write_atomic_batch(writes):
 
 
 def adopt(repository, tag, site, channel='testing'):
-    match = re.fullmatch(r'payload-(.+)-([0-9]+)(-models(?:58|65)|-edge-alpha\.[1-9][0-9]*)?', tag)
+    match = re.fullmatch(r'payload-(.+)-([0-9]+)(-models(?:58|65)|-stage1b23|-edge-alpha\.[1-9][0-9]*)?', tag)
     edge = channel == 'edge'
     if channel not in ('testing', 'edge') or edge != bool(match and match[3] and match[3].startswith('-edge-alpha.')):
         raise ValueError('Edge requires a new qualified Edge release, never testing promotion')
     if (match is None or match[1] not in PROFILE_OWNERS.get(repository, set())
             or (repository in ('aurora-silicon/omarchy-aurora', 'aurora-silicon/debian-aurora')
-                and match[3] and not edge)):
+                and match[3] in ('-models58', '-models65'))):
         raise ValueError('expected an immutable Aurora profile delivery')
     base = 'https://github.com/' + repository + '/releases/download/' + tag
     names = ('release.json', 'trust-root.ed25519.pub', 'catalog.json', 'catalog.json.sig',
@@ -279,6 +279,8 @@ def adopt(repository, tag, site, channel='testing'):
     models = catalog['models']
     if tag.endswith('-models65'):
         verify_models65(repository, tag, data, catalog, receipt, run, trusted)
+    if tag.endswith('-stage1b23') and receipt['release_id'] != f"build-{run['id']}-stage1b23":
+        raise ValueError('stage1b23 delivery receipt identity differs')
     allowed = {neo_edge.MODEL} if edge else set(json.loads((ROOT/'keys/supported-models.json').read_text())['supported'])
     # Deliveries are schema 5 and name no engine. Schema 4 deliveries built
     # before that still adopt; the native-only step strips their engine pins.

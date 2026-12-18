@@ -10,7 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_DELIVERY_SET = 13
-TAG_PROFILE_RE = re.compile(r'payload-(.+)-[0-9]+(?:-models(?:58|65)|-edge-alpha\.[1-9][0-9]*)?')
+TAG_PROFILE_RE = re.compile(r'payload-(.+)-[0-9]+(?:-models(?:58|65)|-stage1b23|-edge-alpha\.[1-9][0-9]*)?')
 
 
 def adopt_set(items, cohort, root=ROOT, run=subprocess.run):
