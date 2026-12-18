@@ -486,6 +486,36 @@ class Stage1MetadataTests(unittest.TestCase):
         vc = (ROOT / "scripts/verify-catalogs").read_text(encoding="utf-8")
         self.assertIn("verify-stage1-metadata.py", vc)
 
+    def test_workflows_running_stage1_verification_install_openssl(self):
+        triggers = (
+            "scripts/verify-catalogs",
+            "scripts/adopt-set.py",
+            "scripts/verify-stage1-metadata.py",
+        )
+        matched = []
+        for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            text = path.read_text(encoding="utf-8")
+            positions = [text.index(t) for t in triggers if t in text]
+            if not positions:
+                continue
+            matched.append(path.name)
+            setup = "bash scripts/ci-stage1-openssl"
+            self.assertIn(setup, text, f"{path.name} missing {setup}")
+            self.assertLess(
+                text.index(setup),
+                min(positions),
+                f"{path.name} must run {setup} before Stage 1 verification",
+            )
+        for required in (
+            "adopt-delivery.yml",
+            "adopt-edge-set.yml",
+            "adopt-set.yml",
+            "catalog-validation.yml",
+            "pages.yml",
+            "publish-stage1-metadata.yml",
+        ):
+            self.assertIn(required, matched)
+
 
 if __name__ == "__main__":
     unittest.main()
