@@ -122,6 +122,25 @@
       "run": "https://github.com/aurora-silicon/debian-aurora/actions/runs/50602329423",
       "source": "7767b55e9131c728c72f5e42afbdafbcbb72939b",
       "release": "https://github.com/aurora-silicon/debian-aurora/releases/download/payload-debian-minimal-50602329423"
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "assembly": "passed",
+      "delivery": "signed",
+      "physical_installation": "passed",
+      "physical_installation_evidence": "https://github.com/aurora-silicon/ubuntu-aurora/issues/2",
+      "run": "https://github.com/aurora-silicon/ubuntu-aurora/actions/runs/50487859224",
+      "source": "b6c8c3b8b830756cd7ae2829a8761e67a38488ac",
+      "release": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-gnome-50487859224"
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "assembly": "passed",
+      "delivery": "signed",
+      "physical_installation": "pending",
+      "run": "https://github.com/aurora-silicon/ubuntu-aurora/actions/runs/50487857116",
+      "source": "b6c8c3b8b830756cd7ae2829a8761e67a38488ac",
+      "release": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116"
     }
   ]
 }
