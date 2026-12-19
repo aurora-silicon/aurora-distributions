@@ -1,4 +1,4 @@
-"""Compare the stock GPU driver with every Apple DTB in one EDGE kernel kit."""
+"""Compare the packaged Apple GPU driver(s) with every Apple DTB in one EDGE kernel kit."""
 import hashlib
 from pathlib import Path
 import re
@@ -62,21 +62,47 @@ def _members(path, select):
     return result
 
 
+GPU_MODULES = (
+    'drivers/gpu/drm/asahi/aurora.ko',
+    'drivers/gpu/drm/aurora/drm_aurora.ko',
+)
+MODULE_SUFFIXES = ('', '.xz', '.zst')
+
+
+def gpu_module_key(name, release):
+    for prefix in (f'lib/modules/{release}/kernel/', f'usr/lib/modules/{release}/kernel/'):
+        if name.startswith(prefix):
+            rel = name[len(prefix):]
+            for mod in GPU_MODULES:
+                for suffix in MODULE_SUFFIXES:
+                    if rel == mod + suffix:
+                        return mod
+    return None
+
+
 def module_aliases(path, release):
-    member = f'lib/modules/{release}/kernel/drivers/gpu/drm/asahi/aurora.ko'
-    data = members(path, lambda name: name == member)[member]
+    found = members(path, lambda name: gpu_module_key(name, release) is not None)
+    require(found)
+    seen = set()
+    aliases = set()
+    digests = {}
     with tempfile.TemporaryDirectory() as work:
-        module = Path(work) / 'aurora.ko'
-        module.write_bytes(data)
+        for name, data in sorted(found.items()):
+            key = gpu_module_key(name, release)
+            require(key is not None and key not in seen)
+            seen.add(key)
+            module = Path(work) / Path(name).name
+            module.write_bytes(data)
 
-        def field(key):
-            return subprocess.check_output(['modinfo', '-F', key, module], text=True, timeout=15)
+            def field(item):
+                return subprocess.check_output(['modinfo', '-F', item, module], text=True, timeout=15)
 
-        require(field('vermagic').split()[0] == release)
-        aliases = {m[1] for line in field('alias').splitlines()
-                   if (m := re.fullmatch(r'of:N\*T\*C(apple,agx-[a-z0-9]+)(?:C\*)?', line))}
-        require(aliases)
-        return aliases, hashlib.sha256(data).hexdigest()
+            require(field('vermagic').split()[0] == release)
+            aliases.update(m[1] for line in field('alias').splitlines()
+                           if (m := re.fullmatch(r'of:N\*T\*C(apple,agx-[a-z0-9]+)(?:C\*)?', line)))
+            digests[name] = hashlib.sha256(data).hexdigest()
+    require(aliases)
+    return aliases, digests
 
 
 def device_tree(blob):
@@ -135,9 +161,9 @@ def compare(boards, mapping, profiles, trees, aliases):
 def inspect(directory, boards, source):
     sha, release, dtbs, modules = archives(directory)
     mapping, profiles = source(sha)
-    aliases, digest = module_aliases(modules, release)
+    aliases, digests = module_aliases(modules, release)
     trees = members(dtbs, lambda n: n.startswith('apple/') and n.endswith('.dtb'))
     rows = compare(boards, mapping, profiles, trees, aliases)
-    return dict(revision=sha, release=release, module_sha256=digest, aliases=sorted(aliases),
+    return dict(revision=sha, release=release, module_sha256=digests, aliases=sorted(aliases),
                 boards=rows, covered=sum(r['profile'] and r['all_matched'] for r in rows.values()),
                 unmatched=[b for b, r in rows.items() if r['profile'] and not r['all_matched']])

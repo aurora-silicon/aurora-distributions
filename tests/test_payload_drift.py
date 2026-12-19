@@ -269,7 +269,66 @@ class PackageTests(unittest.TestCase):
         aliases = 'of:N*T*Capple,agx-t123C*\nof:N*T*Capple,agx-t123\npci:apple,agx-t12\n'
         with patch.object(package, 'members', return_value={name: b'ko'}), \
                 patch.object(subprocess, 'check_output', side_effect=[self.release + ' SMP', aliases, 'other SMP']):
-            self.assertEqual(package.module_aliases(None, self.release)[0], {'apple,agx-t123'})
+            found_aliases, digests = package.module_aliases(None, self.release)
+            self.assertEqual(found_aliases, {'apple,agx-t123'})
+            self.assertEqual(digests, {name: hashlib.sha256(b'ko').hexdigest()})
+            with self.assertRaises(ValueError):
+                package.module_aliases(None, self.release)
+
+    def test_drm_aurora_only_module_aliases(self):
+        name = f'usr/lib/modules/{self.release}/kernel/drivers/gpu/drm/aurora/drm_aurora.ko.zst'
+        aliases = 'of:N*T*Capple,agx-t6040C*\nof:N*T*Capple,agx-t6050C*\n'
+        def fake_members(_path, select):
+            candidates = {
+                name: b'drm-aurora-zst',
+                f'usr/lib/modules/{self.release}/kernel/drivers/gpu/drm/other/other.ko.zst': b'other',
+                'lib/modules/0.0.0-other/kernel/drivers/gpu/drm/aurora/drm_aurora.ko': b'wrong-release',
+            }
+            return {k: v for k, v in candidates.items() if select(k)}
+        with patch.object(package, 'members', side_effect=fake_members), \
+                patch.object(subprocess, 'check_output', side_effect=[self.release + ' SMP', aliases]) as modinfo:
+            found_aliases, digests = package.module_aliases(None, self.release)
+            self.assertEqual(found_aliases, {'apple,agx-t6040', 'apple,agx-t6050'})
+            self.assertEqual(digests, {name: hashlib.sha256(b'drm-aurora-zst').hexdigest()})
+            self.assertEqual(Path(modinfo.call_args_list[0].args[0][-1]).name, 'drm_aurora.ko.zst')
+
+    def test_dual_aurora_and_drm_aurora_aliases_are_unioned(self):
+        asahi = f'lib/modules/{self.release}/kernel/drivers/gpu/drm/asahi/aurora.ko.xz'
+        aurora = f'lib/modules/{self.release}/kernel/drivers/gpu/drm/aurora/drm_aurora.ko.xz'
+        asahi_aliases = 'of:N*T*Capple,agx-t8103C*\nof:N*T*Capple,agx-t6000C*\n'
+        aurora_aliases = 'of:N*T*Capple,agx-t6040C*\nof:N*T*Capple,agx-t6050C*\nof:N*T*Capple,agx-t8152C*\n'
+        def fake_members(_path, select):
+            candidates = {asahi: b'asahi-ko', aurora: b'aurora-ko'}
+            return {k: v for k, v in candidates.items() if select(k)}
+        with patch.object(package, 'members', side_effect=fake_members), \
+                patch.object(subprocess, 'check_output', side_effect=[
+                    self.release + ' SMP', asahi_aliases,
+                    self.release + ' SMP', aurora_aliases,
+                ]):
+            found_aliases, digests = package.module_aliases(None, self.release)
+            self.assertEqual(found_aliases, {
+                'apple,agx-t8103', 'apple,agx-t6000',
+                'apple,agx-t6040', 'apple,agx-t6050', 'apple,agx-t8152',
+            })
+            self.assertEqual(digests, {
+                asahi: hashlib.sha256(b'asahi-ko').hexdigest(),
+                aurora: hashlib.sha256(b'aurora-ko').hexdigest(),
+            })
+        # A vermagic mismatch in the second module must still fail.
+        with patch.object(package, 'members', side_effect=fake_members), \
+                patch.object(subprocess, 'check_output', side_effect=[
+                    self.release + ' SMP', asahi_aliases,
+                    'other SMP',
+                ]):
+            with self.assertRaises(ValueError):
+                package.module_aliases(None, self.release)
+        # Duplicate variants of the same logical module must be rejected.
+        dup = {
+            f'lib/modules/{self.release}/kernel/drivers/gpu/drm/asahi/aurora.ko': b'a',
+            f'lib/modules/{self.release}/kernel/drivers/gpu/drm/asahi/aurora.ko.zst': b'b',
+        }
+        with patch.object(package, 'members', return_value=dup), \
+                patch.object(subprocess, 'check_output', side_effect=[self.release + ' SMP', asahi_aliases]):
             with self.assertRaises(ValueError):
                 package.module_aliases(None, self.release)
 
