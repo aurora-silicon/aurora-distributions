@@ -135,9 +135,10 @@ The separate `package` result uses the package's own source revision and
 stock driver. For each board offered 27.2 in a verified Testing profile,
 the audit finds every Apple DTB whose root names that board. Each variant
 needs at least one GPU compatible string that exactly matches an OF alias
-from the packaged `aurora.ko`. The module must also name the same kernel
-release in its version metadata. An unreadable package or a recognized
-source profile without a match in every variant fails the check.
+from the packaged Apple GPU module(s) (`aurora.ko` and/or `drm_aurora.ko`).
+Each present GPU module must also name the same kernel release in its version
+metadata. An unreadable package or a recognized source profile without a match
+in every variant fails the check.
 
 Inspect `package.boards` for the source profile, DTB hashes, GPU compatible
 strings, node status and matching aliases. The count includes disabled
