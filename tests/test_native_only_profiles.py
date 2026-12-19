@@ -202,6 +202,40 @@ class NativeOnlyProfileTests(unittest.TestCase):
             self.prepare()
         self.assertFalse((self.root/'output').exists())
 
+    def test_expanded_cohort_prepares_both_ubuntu_profiles_when_present(self):
+        self.add_debian_profiles(module.UBUNTU_PROFILES)
+        self.prepare()
+        output = self.root/'output/Profiles'
+        self.assertEqual({profile.name for profile in output.iterdir()},
+                         set(module.PROFILES) | set(module.UBUNTU_PROFILES))
+        for profile in module.UBUNTU_PROFILES:
+            catalog = json.loads((output/profile/'catalog.json').read_text())
+            self.assertEqual(catalog['channel'], 'testing')
+            self.assertEqual(catalog['schemaVersion'], 5)
+
+    def test_partial_ubuntu_profile_set_is_rejected(self):
+        self.add_debian_profiles(('ubuntu-minimal',))
+        with self.assertRaisesRegex(ValueError, 'complete published model cohort'):
+            self.prepare()
+        self.assertFalse((self.root/'output').exists())
+
+    def test_unchannelled_ubuntu_profile_is_rejected(self):
+        self.add_debian_profiles(module.UBUNTU_PROFILES, channel=None)
+        with self.assertRaisesRegex(ValueError, 'unchannelled testing'):
+            self.prepare()
+        self.assertFalse((self.root/'output').exists())
+
+    def test_ubuntu_profiles_are_rejected_in_the_58_model_cohort(self):
+        self.add_debian_profiles(module.UBUNTU_PROFILES)
+        active = self.root/'keys/supported-models.json'
+        (self.root/'keys/supported-models-65.json').write_text(
+            json.dumps({'supported': ['apple,j274', 'apple,j275']}))
+        (self.root/'keys/supported-models-58.json').write_bytes(active.read_bytes())
+        (self.source/'Profiles/omarchy-hyprland').rename(self.root/'omarchy-hyprland')
+        with self.assertRaisesRegex(ValueError, '65-model release cohort'):
+            self.prepare()
+        self.assertFalse((self.root/'output').exists())
+
     def stage_edge(self, payload_digit='c', branch='aurora-edge', devices=None):
         self.to_schema_five()
         root = self.source/'Profiles/fedora-gnome'

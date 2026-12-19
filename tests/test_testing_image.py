@@ -36,18 +36,19 @@ class TestingImageTests(unittest.TestCase):
         )
 
     def test_testing_images(self):
-        for distro in ('nixos', 'fedora', 'arch', 'debian'):
-            for desktop in ('gnome', 'minimal', 'kde'):
-                with self.subTest(distro=distro, desktop=desktop):
-                    result = self.run_check(f'{distro}-{desktop}')
-                    self.assertEqual(result.returncode, 0, result.stderr)
+        profiles = [f'{distro}-{desktop}' for distro in ('nixos', 'fedora', 'arch', 'debian')
+                    for desktop in ('gnome', 'minimal', 'kde')] + ['ubuntu-gnome', 'ubuntu-minimal']
+        for profile in profiles:
+            with self.subTest(profile=profile):
+                result = self.run_check(profile)
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_edge_proof_prevents_testing_publication(self):
         (self.files / 'edge-image-proof.json').write_text('{}')
-        for distro in ('nixos', 'fedora', 'arch', 'debian'):
+        for profile in ('nixos-kde', 'fedora-kde', 'arch-kde', 'debian-kde', 'ubuntu-gnome'):
             for optimize in (False, True):
-                with self.subTest(distro=distro, optimize=optimize):
-                    result = self.run_check(f'{distro}-kde', optimize=optimize)
+                with self.subTest(profile=profile, optimize=optimize):
+                    result = self.run_check(profile, optimize=optimize)
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn('Edge image', result.stderr)
 
