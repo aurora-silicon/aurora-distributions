@@ -57,7 +57,7 @@ class Stage1B23DeliveryTests(unittest.TestCase):
                 },
             } for model in self.manifest['supported']],
         }
-        if include_channel or profile.startswith('debian-'):
+        if include_channel or profile.startswith(('debian-', 'ubuntu-')):
             catalog['channel'] = 'testing'
         base = 'https://aurorasilicon.org/aurora-distributions/installer/Profiles/' + profile
         payloads = {
@@ -106,11 +106,12 @@ class Stage1B23DeliveryTests(unittest.TestCase):
             adopter.adopt(repository, tag, self.root / 'site', channel='testing')
         return catalog
 
-    def test_stage1b23_adopts_across_all_five_distributions(self):
+    def test_stage1b23_adopts_across_all_distributions(self):
         cases = (
             ('aurora-silicon/alarm-aurora', 'arch-minimal'),
             ('aurora-silicon/omarchy-aurora', 'omarchy-hyprland'),
             ('aurora-silicon/debian-aurora', 'debian-minimal'),
+            ('aurora-silicon/ubuntu-aurora', 'ubuntu-minimal'),
             ('aurora-silicon/fedora-aurora', 'fedora-gnome'),
             ('aurora-silicon/nixos-aurora', 'nixos-minimal'),
         )
@@ -118,7 +119,7 @@ class Stage1B23DeliveryTests(unittest.TestCase):
             with self.subTest(profile=profile):
                 cat = self._run_adopt(repo, profile)
                 self.assertTrue((self.root / 'site/installer/Profiles' / profile / 'catalog.json').is_file())
-                if not profile.startswith('debian-'):
+                if not profile.startswith(('debian-', 'ubuntu-')):
                     self.assertTrue(channel_policy.legacy_development_catalog(cat))
 
     def test_stage1b23_requires_matching_release_id_and_hosted_provenance(self):
@@ -127,8 +128,9 @@ class Stage1B23DeliveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'hosted provenance'):
             self._run_adopt('aurora-silicon/alarm-aurora', 'arch-minimal', provenance='none')
 
-    def test_debian_and_omarchy_still_refuse_models65(self):
+    def test_debian_ubuntu_and_omarchy_still_refuse_models65(self):
         for repo, profile in (('aurora-silicon/debian-aurora', 'debian-minimal'),
+                              ('aurora-silicon/ubuntu-aurora', 'ubuntu-minimal'),
                               ('aurora-silicon/omarchy-aurora', 'omarchy-hyprland')):
             with self.subTest(profile=profile):
                 with self.assertRaisesRegex(ValueError, 'immutable Aurora profile delivery'):
