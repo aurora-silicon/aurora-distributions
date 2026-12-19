@@ -268,6 +268,80 @@ class Stage1Tests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'payload part'):
                 check.check_payload(artifact, digest(data), '1.0.0b21')
 
+    @patch.object(check, 'B21_DIGEST', digest(b'original'))
+    @patch.object(check, 'B21_SIZE', len(b'original'))
+    def test_parallel_multipart_and_multi_payload_checks(self):
+        data_a = fixture('1.0.0b22')
+        data_b = fixture('1.0.0b22', raw_tail=b'second')
+        rel_b22 = release_zip('1.0.0b22')
+        releases = [
+            *maintenance_releases(),
+            {'tag_name': 'v1.0.0b22', 'draft': False, 'assets': [{
+                'name': 'aura-1.0.0b22-stage1.zip', 'size': len(rel_b22), 'state': 'uploaded',
+                'digest': digest(rel_b22),
+            }]},
+        ]
+        base_a = 'https://github.com/aurora-silicon/nixos-aurora/releases/download/payload-nixos-kde-1/a.zip'
+        base_b = 'https://github.com/aurora-silicon/fedora-aurora/releases/download/payload-fedora-kde-1/b.zip'
+        parts_a = [data_a[:40], data_a[40:120], data_a[120:]]
+        parts_b = [data_b[:60], data_b[60:]]
+        urls = {
+            **{f'{base_a}.part{i:02d}': part for i, part in enumerate(parts_a)},
+            **{f'{base_b}.part{i:02d}': part for i, part in enumerate(parts_b)},
+        }
+        art_a = {'sizeBytes': len(data_a), 'parts': [
+            {'sizeBytes': len(p), 'sourceURL': f'{base_a}.part{i:02d}', 'sha256': digest(p)}
+            for i, p in enumerate(parts_a)]}
+        art_b = {'sizeBytes': len(data_b), 'parts': [
+            {'sizeBytes': len(p), 'sourceURL': f'{base_b}.part{i:02d}', 'sha256': digest(p)}
+            for i, p in enumerate(parts_b)]}
+
+        def fetch_url(req, timeout=None):
+            url = req.full_url if hasattr(req, 'full_url') else req
+            if url == check.RELEASES:
+                return io.BytesIO(json.dumps(releases).encode())
+            if url.endswith('aura-1.0.0b22-stage1.zip'):
+                return io.BytesIO(rel_b22)
+            if url.endswith('-stage1.zip'):
+                return io.BytesIO(b'original')
+            return io.BytesIO(urls[url])
+
+        with patch('urllib.request.urlopen', side_effect=fetch_url):
+            check.check_payload(art_a, digest(data_a), '1.0.0b22', part_workers=3)
+            with self.assertRaisesRegex(ValueError, 'payload length'):
+                check.check_payload(art_a, digest(b'wrong'), '1.0.0b22', part_workers=3)
+            bad_size = dict(art_a, sizeBytes=len(data_a) + 1)
+            with self.assertRaisesRegex(ValueError, 'payload length'):
+                check.check_payload(bad_size, digest(data_a), '1.0.0b22', part_workers=3)
+            bad_part = {'sizeBytes': len(data_a), 'parts': [
+                dict(art_a['parts'][0], sha256=digest(b'bad')), *art_a['parts'][1:]]}
+            with self.assertRaisesRegex(ValueError, 'payload part'):
+                check.check_payload(bad_part, digest(data_a), '1.0.0b22', part_workers=3)
+
+        with tempfile.TemporaryDirectory() as temp, \
+                patch.object(check, 'B21_DIGEST', digest(b'original')), \
+                patch.object(check, 'B21_SIZE', len(b'original')):
+            row_a = {'status': 'enabled', 'installationProfile': 'nixos-kde',
+                     'payloadDigest': digest(data_a), 'payloadArtifact': art_a}
+            row_b = {'status': 'enabled', 'installationProfile': 'fedora-kde',
+                     'payloadDigest': digest(data_b), 'payloadArtifact': art_b}
+            path = Path(temp) / 'catalog.signed.json'
+            payload = json.dumps({'models': [row_a, row_b]}).encode()
+            path.write_text(json.dumps({'catalog': base64.b64encode(payload).decode()}))
+            with patch('urllib.request.urlopen', side_effect=fetch_url):
+                check.verify([path], max_workers=2)
+
+    def test_disk_budget_allows_oversized_single_payload_and_bounds_concurrency(self):
+        budget = check._DiskBudget(100)
+        budget.acquire(250)  # Single payload larger than limit still runs without deadlock.
+        budget.release(250)
+        budget.acquire(60)
+        budget.acquire(40)
+        self.assertEqual((budget.active, budget.used), (2, 100))
+        budget.release(40)
+        budget.release(60)
+        self.assertEqual((budget.active, budget.used), (0, 0))
+
     def test_all_adoptions_check_the_staged_site_before_commit(self):
         for name in ['adopt-delivery', 'adopt-set', 'adopt-edge-set']:
             workflow = (ROOT / '.github/workflows' / (name + '.yml')).read_text()

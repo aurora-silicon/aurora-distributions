@@ -1,13 +1,16 @@
 """Check the Stage 1 versions in newly adopted, authenticated installer payloads."""
 import base64
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import io
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
+import threading
 import urllib.request
 import zipfile
 
@@ -166,49 +169,157 @@ def check_zip(stream, floor):
                 raise ValueError(f'{kind} Aura Stage 1 {actual} predates {floor}')
 
 
-def check_payload(artifact, digest, floor):
-    # Download once per payload, with at most one full ZIP on disk at a time.
-    whole = hashlib.sha256()
+PAYLOAD_WORKERS = 3
+PART_WORKERS = 3
+PARALLEL_PART_MIN_BYTES = 32 * 1024**2
+DISK_RESERVE_BYTES = 4 * 1024**3
+
+
+def _pwrite_all(fd, data, offset):
+    view = memoryview(data)
+    written = 0
+    while written < len(view):
+        count = os.pwrite(fd, view[written:], offset + written)
+        if count <= 0:
+            raise OSError('short pwrite')
+        written += count
+
+
+def _download_part(fd, part, offset):
+    url = part['sourceURL']
+    expected_size = part['sizeBytes']
+    checksum = hashlib.sha256()
+    written = 0
+    with urllib.request.urlopen(url, timeout=120) as response:
+        while block := response.read(1024**2):
+            if written + len(block) > expected_size:
+                raise ValueError('oversized payload part')
+            checksum.update(block)
+            _pwrite_all(fd, block, offset + written)
+            written += len(block)
+    if written != expected_size or 'sha256:' + checksum.hexdigest() != part['sha256']:
+        raise ValueError('payload part length or digest mismatch')
+
+
+def check_payload(artifact, digest, floor, *, part_workers=None):
+    parts = artifact.get('parts', [dict(artifact, sha256=digest)])
+    for part in parts:
+        if not ASSET.fullmatch(part['sourceURL']):
+            raise ValueError('expected an Aurora payload release asset')
+    if part_workers is None:
+        part_workers = PART_WORKERS if len(parts) > 1 and artifact['sizeBytes'] >= PARALLEL_PART_MIN_BYTES else 1
+    part_workers = max(1, min(part_workers, len(parts)))
+
     with tempfile.TemporaryFile() as stream:
-        for part in artifact.get('parts', [dict(artifact, sha256=digest)]):
-            url = part['sourceURL']
-            if not ASSET.fullmatch(url):
-                raise ValueError('expected an Aurora payload release asset')
-            before = stream.tell()
-            checksum = hashlib.sha256()
-            with urllib.request.urlopen(url, timeout=120) as response:
-                while block := response.read(1024**2):
-                    if stream.tell() - before + len(block) > part['sizeBytes']:
-                        raise ValueError('oversized payload part')
-                    checksum.update(block)
-                    whole.update(block)
-                    stream.write(block)
-            if stream.tell() - before != part['sizeBytes'] or 'sha256:' + checksum.hexdigest() != part['sha256']:
-                raise ValueError('payload part length or digest mismatch')
-        if stream.tell() != artifact['sizeBytes'] or 'sha256:' + whole.hexdigest() != digest:
-            raise ValueError('payload length or digest mismatch')
+        if part_workers == 1:
+            whole = hashlib.sha256()
+            for part in parts:
+                before = stream.tell()
+                checksum = hashlib.sha256()
+                with urllib.request.urlopen(part['sourceURL'], timeout=120) as response:
+                    while block := response.read(1024**2):
+                        if stream.tell() - before + len(block) > part['sizeBytes']:
+                            raise ValueError('oversized payload part')
+                        checksum.update(block)
+                        whole.update(block)
+                        stream.write(block)
+                if stream.tell() - before != part['sizeBytes'] or 'sha256:' + checksum.hexdigest() != part['sha256']:
+                    raise ValueError('payload part length or digest mismatch')
+            if stream.tell() != artifact['sizeBytes'] or 'sha256:' + whole.hexdigest() != digest:
+                raise ValueError('payload length or digest mismatch')
+        else:
+            offsets = []
+            cursor = 0
+            for part in parts:
+                offsets.append(cursor)
+                cursor += part['sizeBytes']
+            if cursor != artifact['sizeBytes']:
+                raise ValueError('payload length or digest mismatch')
+            stream.flush()
+            fd = stream.fileno()
+            with ThreadPoolExecutor(max_workers=part_workers) as pool:
+                futures = [pool.submit(_download_part, fd, part, offset) for part, offset in zip(parts, offsets)]
+                for future in as_completed(futures):
+                    future.result()
+            if os.fstat(fd).st_size != artifact['sizeBytes']:
+                raise ValueError('payload length or digest mismatch')
+            stream.seek(0)
+            if 'sha256:' + hashlib.file_digest(stream, 'sha256').hexdigest() != digest:
+                raise ValueError('payload length or digest mismatch')
+            stream.seek(0)
         check_zip(stream, floor)
 
 
-def verify(paths):
+class _DiskBudget:
+    """Bound concurrent payload temp files to available disk space (always allowing >=1)."""
+
+    def __init__(self, limit_bytes):
+        self.limit = max(0, limit_bytes)
+        self.used = 0
+        self.active = 0
+        self.cond = threading.Condition()
+
+    def acquire(self, size):
+        with self.cond:
+            while self.active > 0 and self.used + size > self.limit:
+                self.cond.wait()
+            self.used += size
+            self.active += 1
+
+    def release(self, size):
+        with self.cond:
+            self.used -= size
+            self.active -= 1
+            self.cond.notify_all()
+
+
+def verify(paths, *, max_workers=PAYLOAD_WORKERS):
     seen = set()
-    floor = None
+    tasks = []
     for path in paths:
         envelope = json.loads(path.read_bytes())
         catalog = json.loads(base64.b64decode(envelope['catalog'], validate=True))
         for row in catalog['models']:
             if row['status'] != 'enabled' or row['payloadDigest'] in seen:
                 continue
-            if floor is None:
-                headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'aurora-stage1-check'}
-                token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
-                if token:
-                    headers['Authorization'] = f'Bearer {token}'
-                with urllib.request.urlopen(urllib.request.Request(RELEASES, headers=headers), timeout=30) as response:
-                    floor = stage1_floor(json.load(response))
-            print(f"Checking {row['installationProfile']} against Aura {floor}", flush=True)
-            check_payload(row['payloadArtifact'], row['payloadDigest'], floor)
             seen.add(row['payloadDigest'])
+            tasks.append((row['installationProfile'], row['payloadArtifact'], row['payloadDigest']))
+    if not tasks:
+        return
+    headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'aurora-stage1-check'}
+    token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+    if token:
+        headers['Authorization'] = f'Bearer {token}'
+    with urllib.request.urlopen(urllib.request.Request(RELEASES, headers=headers), timeout=30) as response:
+        floor = stage1_floor(json.load(response))
+
+    workers = max(1, min(max_workers, len(tasks)))
+    if workers == 1:
+        for profile, artifact, payload_digest in tasks:
+            print(f'Checking {profile} against Aura {floor}', flush=True)
+            check_payload(artifact, payload_digest, floor)
+        return
+
+    # Schedule largest payloads first so tail stragglers (e.g. Omarchy) start immediately.
+    tasks.sort(key=lambda item: item[1]['sizeBytes'], reverse=True)
+    free_bytes = shutil.disk_usage(tempfile.gettempdir()).free
+    budget = _DiskBudget(max(0, free_bytes - DISK_RESERVE_BYTES))
+    print_lock = threading.Lock()
+
+    def run_one(profile, artifact, payload_digest):
+        size = artifact['sizeBytes']
+        budget.acquire(size)
+        try:
+            with print_lock:
+                print(f'Checking {profile} against Aura {floor}', flush=True)
+            check_payload(artifact, payload_digest, floor)
+        finally:
+            budget.release(size)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(run_one, *task) for task in tasks]
+        for future in as_completed(futures):
+            future.result()
 
 
 if __name__ == '__main__':
