@@ -22,6 +22,13 @@ REPOSITORIES = {
     'ubuntu': 'aurora-silicon/ubuntu-aurora',
 }
 RUN_RE = re.compile(r'/actions/runs/([0-9]+)$')
+# Payloads that must never be adopted, even when newer than the adopted run.
+# omarchy-aurora images 50676678784 and 50677090612 were built before
+# omarchy-aurora#102: their UKI exceeds the installer's 64 MiB ESP file limit.
+EXCLUDED_PAYLOADS = frozenset({
+    'payload-omarchy-hyprland-50676678784',
+    'payload-omarchy-hyprland-50677090612',
+})
 
 
 def repository(profile):
@@ -41,7 +48,7 @@ def newest_payload(profile, releases):
     best = None
     for release in releases:
         match = pattern.fullmatch(release.get('tagName') or '')
-        if match and not release.get('isDraft'):
+        if match and not release.get('isDraft') and release['tagName'] not in EXCLUDED_PAYLOADS:
             run = int(match[1])
             if best is None or run > best[0]:
                 best = (run, release['tagName'])
