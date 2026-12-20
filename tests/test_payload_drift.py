@@ -7,7 +7,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
+from urllib.error import HTTPError, URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import gpu_profiles as gpu
@@ -112,6 +113,65 @@ class Drift(unittest.TestCase):
         for func in (drift.image_pin, drift.kernel, drift.metadata):
             func.cache_clear()
             self.addCleanup(func.cache_clear)
+
+    @patch.object(drift, 'sleep')
+    def test_catalog_and_metadata_retry_independently(self, sleep):
+        profile = 'fedora-kde'
+        url = ('https://github.com/aurora-silicon/fedora-aurora/releases/download/'
+               'payload-fedora-kde-123/installer-data-fedora-kde.json')
+        entry = dict(installation_profile=profile,
+                     aurora_stage1=dict(qualified_machines={'j616sap': ['27.2']}))
+        data = json.dumps(dict(os_list=[entry])).encode()
+        model = dict(MODEL, installationProfile=profile, metadataDigest=digest(data),
+                     metadataArtifact=dict(sourceURL=url))
+        catalog = f'{drift.LIVE}/{profile}/channels/edge/catalog.signed.json'
+        fetch = Mock(side_effect=[HTTPError(catalog, 503, 'busy', {}, None), b'envelope',
+                                  URLError(TimeoutError()), ConnectionResetError(), data])
+        with patch.dict(drift.FEEDS, fetch=fetch), \
+                patch.object(drift, 'envelope', return_value=dict(models=[model])) as verify, \
+                patch.object(drift, 'image_pin', return_value=SHA), \
+                patch.object(drift, 'kernel', return_value=(SHA, NOW)), \
+                patch.object(drift, 'gpu', return_value={'t6040'}):
+            self.assertFalse(drift.inspect(profile, 'edge', BASE)['failures'])
+        self.assertEqual(fetch.call_args_list, [call(catalog, 8 * 1024**2)] * 2 + [call(url, 1024**2)] * 3)
+        self.assertEqual(sleep.call_args_list, [call(1), call(1), call(2)])
+        verify.assert_called_once()
+        self.assertEqual(verify.call_args.args[0], b'envelope')
+
+    @patch.object(drift, 'sleep')
+    def test_transient_read_budget_preserves_last_error(self, sleep):
+        last = HTTPError('url', 502, 'bad gateway', {}, None)
+        self.addCleanup(last.close)
+        fetch = Mock(side_effect=[TimeoutError(), URLError(ConnectionResetError()), last])
+        with patch.dict(drift.FEEDS, fetch=fetch), self.assertRaises(HTTPError) as raised:
+            drift.fetch('url', 128)
+        self.assertIs(raised.exception, last)
+        self.assertEqual(fetch.call_count, 3)
+        self.assertEqual(sleep.call_args_list, [call(1), call(2)])
+
+    @patch.object(drift, 'sleep')
+    def test_permanent_errors_stop_immediately(self, sleep):
+        for error in [HTTPError('url', code, 'error', {}, None) for code in (403, 404, 429)] + [
+                URLError('unknown url type'), URLError(PermissionError()), ValueError('size limit')]:
+            if isinstance(error, HTTPError):
+                self.addCleanup(error.close)
+            fetch = Mock(side_effect=error)
+            with self.subTest(error=error), patch.dict(drift.FEEDS, fetch=fetch), \
+                    self.assertRaises(type(error)) as raised:
+                drift.fetch('url', 128)
+            self.assertIs(raised.exception, error)
+            fetch.assert_called_once_with('url', 128)
+        sleep.assert_not_called()
+
+    @patch.object(drift, 'sleep')
+    def test_bad_digest_after_retry_stops_verification(self, sleep):
+        url = ('https://github.com/aurora-silicon/fedora-aurora/releases/download/'
+               'payload-fedora-gnome-123/installer-data-fedora-gnome.json')
+        fetch = Mock(side_effect=[HTTPError(url, 500, 'error', {}, None), b'wrong bytes'])
+        with patch.dict(drift.FEEDS, fetch=fetch), self.assertRaisesRegex(drift.AuditError, 'digest'):
+            drift.metadata('fedora-aurora', PROFILE, 123, url, DIGEST)
+        self.assertEqual(fetch.call_count, 2)
+        sleep.assert_called_once_with(1)
 
     def test_strict_lag_boundary_and_coverage_are_independent(self):
         mapping, required, edge = BASE
