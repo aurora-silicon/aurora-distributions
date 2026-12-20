@@ -34,8 +34,9 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run, qa_receipt=None):
                 if profile in seen_profiles:
                     raise ValueError('duplicate profile in set: ' + profile)
                 seen_profiles.add(profile)
-    restore_manifest = None
     testing_root_profile = None
+    current = root / 'keys/supported-models.json'
+    manifest_target = None
     if cohort == 'models65':
         required = {('aurora-silicon/' + repository, prefix + '-' + desktop)
                     for prefix, repository in [('fedora', 'fedora-aurora'), ('arch', 'alarm-aurora'),
@@ -63,40 +64,41 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run, qa_receipt=None):
         if len(root_profiles) != 1 or not root_profiles <= {profile for _, profile in required}:
             raise ValueError('the current Testing root must identify one adopted profile')
         testing_root_profile, = root_profiles
-        current = root / 'keys/supported-models.json'
-        target = root / 'keys/supported-models-65.json'
-        before, after = json.loads(current.read_text()), json.loads(target.read_text())
+        manifest_target = root / 'keys/supported-models-65.json'
+        before, after = json.loads(current.read_text()), json.loads(manifest_target.read_text())
         if (len(after['supported']) != 65 or len(set(after['supported'])) != 65
                 or not set(before['supported']) <= set(after['supported'])
                 or not set(before.get('stage1_caution', {})) <= set(after.get('stage1_caution', {}))):
             raise ValueError('65-model cohort drops an existing model or caution')
-        restore_manifest = (current, current.read_bytes())
-        shutil.copyfile(target, current)
     if cohort == 'models58':
         if len(items) != 9 or any(not item['tag'].endswith('-models58') for item in items):
             raise ValueError('58-model adoption requires the complete nine-profile variant set')
-        current = root / 'keys/supported-models.json'
-        target = root / 'keys/supported-models-58.json'
-        before, after = json.loads(current.read_text()), json.loads(target.read_text())
+        manifest_target = root / 'keys/supported-models-58.json'
+        before, after = json.loads(current.read_text()), json.loads(manifest_target.read_text())
         if (len(after['supported']) != 58
                 or len(set(after['supported'])) != 58
                 or not set(before['supported']) <= set(after['supported'])
                 or not set(before.get('stage1_caution', {})) <= set(after.get('stage1_caution', {}))):
             raise ValueError('58-model cohort drops an existing model or caution')
-        restore_manifest = (current, current.read_bytes())
-        shutil.copyfile(target, current)
     site_dir = root / 'site'
     site_backup_temp = None
     site_backup = None
-    if site_dir.is_dir():
-        site_backup_temp = tempfile.TemporaryDirectory(prefix='aurora-adopt-set-backup-')
-        site_backup = Path(site_backup_temp.name) / 'site'
-        shutil.copytree(site_dir, site_backup, symlinks=True)
+    restore_manifest = None
     try:
         if qa_receipt is not None:
             gaps = []
             validate_adoption_qa(qa_receipt, items, gaps)
             report_known_gaps(gaps)
+        backup = None
+        if site_dir.is_dir():
+            site_backup_temp = tempfile.TemporaryDirectory(prefix='aurora-adopt-set-backup-')
+            backup = Path(site_backup_temp.name) / 'site'
+            shutil.copytree(site_dir, backup, symlinks=True)
+        if manifest_target is not None:
+            restore_manifest = (current, current.read_bytes())
+            shutil.copyfile(manifest_target, current)
+        # Only deliveries can change the site. Never restore a partial backup.
+        site_backup = backup
         for item in items:
             run(['python3', str(root / 'scripts/adopt-delivery.py'), '--repository', item['repository'],
                  '--tag', item['tag']], check=True)

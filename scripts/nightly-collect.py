@@ -19,6 +19,7 @@ REPOSITORIES = {
     'fedora': 'aurora-silicon/fedora-aurora',
     'nixos': 'aurora-silicon/nixos-aurora',
     'omarchy': 'aurora-silicon/omarchy-aurora',
+    'ubuntu': 'aurora-silicon/ubuntu-aurora',
 }
 RUN_RE = re.compile(r'/actions/runs/([0-9]+)$')
 
