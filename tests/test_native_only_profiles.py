@@ -407,13 +407,13 @@ class NativeOnlyProfileTests(unittest.TestCase):
                 self.assertEqual(base64.b64decode(envelope['signature']),
                                  (target/'catalog.json.sig').read_bytes())
 
-    def signed_channel_fixture(self, profile, channel='stable'):
+    def signed_channel_fixture(self, profile, channel='stable', lane='stable'):
         source = self.source/'Profiles'/profile
         catalog = json.loads((source/'catalog.json').read_text())
         catalog.update(schemaVersion=5, channel=channel, sequence=42)
         for field in module.EXECUTION_FIELDS:
             catalog['models'][0].pop(field, None)
-        directory = source/'channels/stable'
+        directory = source/'channels'/lane
         directory.mkdir(parents=True)
         raw = json.dumps(catalog).encode()
         (directory/'catalog.json').write_bytes(raw)
@@ -436,6 +436,74 @@ class NativeOnlyProfileTests(unittest.TestCase):
             for name in ('catalog.json', 'catalog.json.sig', 'catalog.signed.json'):
                 self.assertEqual((destination/name).read_bytes(), (expected/name).read_bytes())
         self.assertEqual(json.loads((output/'catalog.json').read_text())['channel'], 'testing')
+
+    def published_beta(self):
+        gnome = self.signed_channel_fixture('fedora-gnome', 'rc', 'rc')
+        kde = self.signed_channel_fixture('fedora-kde', 'rc', 'rc')
+        root = self.source/'channels/rc'
+        root.mkdir(parents=True)
+        for name in ('catalog.json', 'catalog.json.sig', 'catalog.signed.json'):
+            (root/name).write_bytes((gnome/name).read_bytes())
+        (self.source/'rc-promotion.json').write_text(json.dumps({
+            'schema': 1, 'channel': 'rc', 'label': 'beta.1', 'profiles': {
+                profile: {'rc_catalog_sha256': hashlib.sha256((directory/'catalog.json').read_bytes()).hexdigest()}
+                for profile, directory in (('fedora-gnome', gnome), ('fedora-kde', kde))}}))
+        return gnome, kde
+
+    def assert_beta_refused(self, message):
+        with self.assertRaisesRegex(ValueError, message):
+            self.prepare()
+        self.assertFalse((self.root/'output').exists())
+
+    def test_a_raw_beta_catalog_without_its_envelope_is_refused(self):
+        _, kde = self.published_beta()
+        (kde/'catalog.signed.json').unlink()
+        self.assert_beta_refused('without its envelope')
+
+    def test_a_raw_beta_catalog_that_differs_from_its_envelope_is_refused(self):
+        _, kde = self.published_beta()
+        (kde/'catalog.json').write_text('{}')
+        self.assert_beta_refused('envelope and raw catalog differ')
+
+    def test_a_promotion_record_naming_a_missing_beta_is_refused(self):
+        _, kde = self.published_beta()
+        for name in ('catalog.json', 'catalog.json.sig', 'catalog.signed.json'):
+            (kde/name).unlink()
+        self.assert_beta_refused('promotion record names a catalog that is not published')
+
+    def test_a_beta_root_fallback_without_its_fedora_gnome_profile_is_refused(self):
+        gnome, _ = self.published_beta()
+        record = json.loads((self.source/'rc-promotion.json').read_text())
+        del record['profiles']['fedora-gnome']
+        (self.source/'rc-promotion.json').write_text(json.dumps(record))
+        for name in ('catalog.json', 'catalog.json.sig', 'catalog.signed.json'):
+            (gnome/name).unlink()
+        self.assert_beta_refused('root fallback differs from Fedora GNOME')
+
+    def test_a_missing_beta_root_fallback_is_refused(self):
+        self.published_beta()
+        shutil.rmtree(self.source/'channels/rc')
+        self.assert_beta_refused('root fallback differs from Fedora GNOME')
+
+    def test_reissuing_nightly_preserves_a_published_beta(self):
+        gnome, kde = self.published_beta()
+        self.prepare()
+        output = self.root/'output'
+        for expected, destination in (
+                (gnome, output/'Profiles/fedora-gnome/channels/rc'),
+                (kde, output/'Profiles/fedora-kde/channels/rc'),
+                (gnome, output/'channels/rc')):
+            for name in ('catalog.json', 'catalog.json.sig', 'catalog.signed.json'):
+                self.assertEqual((destination/name).read_bytes(), (expected/name).read_bytes())
+        self.assertEqual(json.loads((output/'Profiles/arch-kde/channels/rc/catalog.json').read_text())['models'], [])
+        self.assertEqual(json.loads((output/'Profiles/fedora-gnome/channels/stable/catalog.json').read_text())['models'], [])
+        self.assertEqual((output/'rc-promotion.json').read_bytes(), (self.source/'rc-promotion.json').read_bytes())
+
+    def test_testing_envelope_in_rc_path_is_rejected(self):
+        self.signed_channel_fixture('fedora-gnome', 'testing', 'rc')
+        with self.assertRaisesRegex(ValueError, 'belongs to a different channel'):
+            self.prepare()
+        self.assertFalse((self.root/'output').exists())
 
     def test_testing_envelope_in_stable_path_is_rejected(self):
         self.signed_channel_fixture('fedora-gnome', 'testing')

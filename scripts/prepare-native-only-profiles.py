@@ -4,7 +4,8 @@
 Deliveries are schema 5 and name no engine. Schema 4 deliveries built before
 that are still accepted, and their engine pins are dropped. The empty stable
 and rc channel catalogs are re-signed as schema 5 as well, so an installer that
-reads only schema 5 sees those channels as having no release yet.
+reads only schema 5 sees those channels as having no release yet. A published
+Stable or Beta (rc) release is carried over byte for byte, never re-signed empty.
 """
 
 import argparse
@@ -69,30 +70,90 @@ def fetch_metadata(url):
     return data
 
 
-def read_stable_catalog(directory, profile, public):
-    path = directory/'channels/stable/catalog.signed.json'
+def read_stable_catalog(directory, profile, public, channel='stable'):
+    path = directory/'channels'/channel/'catalog.signed.json'
     if path.is_symlink():
-        raise ValueError(f'unsafe Stable catalog envelope: {profile}')
+        raise ValueError(f'unsafe {channel} catalog envelope: {profile}')
     if not path.exists():
         return None
     if not path.is_file() or path.stat().st_size > 1500000:
-        raise ValueError(f'unsafe Stable catalog envelope: {profile}')
+        raise ValueError(f'unsafe {channel} catalog envelope: {profile}')
     envelope_bytes = path.read_bytes()
     envelope = json.loads(envelope_bytes)
     if (not isinstance(envelope, dict) or set(envelope) != {'schema_version', 'catalog', 'signature'}
             or type(envelope['schema_version']) is not int or envelope['schema_version'] != 1):
-        raise ValueError(f'invalid Stable catalog envelope: {profile}')
+        raise ValueError(f'invalid {channel} catalog envelope: {profile}')
     raw = base64.b64decode(envelope['catalog'], validate=True)
     signature = base64.b64decode(envelope['signature'], validate=True)
     verify(raw, signature, public)
     catalog = json.loads(raw)
-    validate_catalog(catalog, 'stable')
+    validate_catalog(catalog, channel)
     if not catalog['models']:
         return None
-    if catalog.get('channel') != 'stable' or any(
+    if catalog.get('channel') != channel or any(
             model.get('installationProfile') != profile for model in catalog['models']):
-        raise ValueError(f'Stable catalog does not identify its channel and profile: {profile}')
+        raise ValueError(f'{channel} catalog does not identify its channel and profile: {profile}')
     return raw, signature, envelope_bytes
+
+
+def read_published_rc(source, profiles, public):
+    """Each profile's published Beta (rc) catalog, or None where none is published.
+
+    A published Beta is carried over byte for byte. Any sign of one that is
+    not fully and consistently present (a raw catalog or signature without
+    its envelope or differing from it, a promotion record naming a profile
+    whose catalog is missing or different, a root fallback that differs from
+    Fedora GNOME's) is refused rather than re-signed empty.
+    """
+    published = {}
+    for profile in profiles:
+        directory = source/'Profiles'/profile/'channels/rc'
+        envelope = directory/'catalog.signed.json'
+        raw_paths = [directory/'catalog.json', directory/'catalog.json.sig']
+        present = [path for path in raw_paths if path.exists() or path.is_symlink()]
+        if not envelope.exists() and not envelope.is_symlink():
+            if present:
+                raise ValueError(f'Beta catalog without its envelope: {profile}')
+            published[profile] = None
+            continue
+        catalog = read_stable_catalog(source/'Profiles'/profile, profile, public, 'rc')
+        if present:
+            served = json.loads(envelope.read_bytes())
+            raw = base64.b64decode(served['catalog'], validate=True)
+            signature = base64.b64decode(served['signature'], validate=True)
+            if (len(present) != 2 or any(path.is_symlink() or not path.is_file() for path in present)
+                    or raw_paths[0].read_bytes() != raw or raw_paths[1].read_bytes() != signature):
+                raise ValueError(f'Beta envelope and raw catalog differ: {profile}')
+        published[profile] = catalog
+    record_path = source/'rc-promotion.json'
+    if record_path.exists() or record_path.is_symlink():
+        if record_path.is_symlink() or not record_path.is_file() or record_path.stat().st_size > 1048576:
+            raise ValueError('unsafe Beta promotion record')
+        record = json.loads(record_path.read_bytes())
+        named = record.get('profiles') if isinstance(record, dict) else None
+        if record.get('channel') != 'rc' or not isinstance(named, dict) or not named:
+            raise ValueError('invalid Beta promotion record')
+        for profile, entry in named.items():
+            catalog = published.get(profile)
+            if (catalog is None or not isinstance(entry, dict)
+                    or hashlib.sha256(catalog[0]).hexdigest() != entry.get('rc_catalog_sha256')):
+                raise ValueError(f'the Beta promotion record names a catalog that is not published: {profile}')
+    root = source/'channels/rc/catalog.signed.json'
+    root_models = False
+    if root.exists() or root.is_symlink():
+        if root.is_symlink() or not root.is_file() or root.stat().st_size > 1500000:
+            raise ValueError('unsafe Beta root fallback')
+        served = json.loads(root.read_bytes())
+        raw = base64.b64decode(served['catalog'], validate=True)
+        verify(raw, base64.b64decode(served['signature'], validate=True), public)
+        validate_catalog(json.loads(raw), 'rc')
+        root_models = bool(json.loads(raw)['models'])
+        if root_models and (published.get('fedora-gnome') is None
+                            or published['fedora-gnome'][2] != root.read_bytes()):
+            raise ValueError('the Beta root fallback differs from Fedora GNOME')
+    if published.get('fedora-gnome') is not None and not root_models:
+        raise ValueError('the Beta root fallback differs from Fedora GNOME')
+    return published
 
 
 def prepare_stable_baseline(source, profile, release_tag, public, sequence, issued):
@@ -334,6 +395,7 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
             'previous_catalog_sha256': previous,
             'catalog_sha256': hashlib.sha256(data['catalog.json']).hexdigest(),
             'metadata_sha256': hashlib.sha256(raw).hexdigest(), 'models': len(models)}
+    rc_catalogs = read_published_rc(source, profiles, public)
     if stable_source is not None and 'fedora-gnome' not in stable_inputs:
         raise ValueError('the Stable baseline has no Fedora GNOME root fallback')
 
@@ -341,12 +403,13 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
         return (json.dumps({'schemaVersion': 5, 'sequence': now, 'issuedAt': issued,
                             'channel': channel, 'models': []}, indent=2) + '\n').encode()
 
-    def write_stable_and_rc(directory, stable):
+    def write_stable_and_rc(directory, stable, rc):
         for channel in EMPTY_CHANNELS:
             target = directory/'channels'/channel
             target.mkdir(parents=True)
-            if channel == 'stable' and stable is not None:
-                raw, signature, envelope_bytes = stable
+            published = stable if channel == 'stable' else rc
+            if published is not None:
+                raw, signature, envelope_bytes = published
             else:
                 raw, signature, envelope_bytes = empty_catalog(channel), None, None
             (target/'catalog.json').write_bytes(raw)
@@ -386,7 +449,7 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
             legacy = directory/'channels/edge'
             legacy.mkdir(parents=True)
             (legacy/'catalog.signed.json').write_bytes((channel/'catalog.signed.json').read_bytes())
-            write_stable_and_rc(directory, stable_catalogs[profile])
+            write_stable_and_rc(directory, stable_catalogs[profile], rc_catalogs[profile])
             edge = directory/'channels/edge-alpha'
             edge.mkdir(parents=True)
             if profile in edge_catalogs:
@@ -407,7 +470,12 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
             (edge/'catalog.signed.json').write_text(json.dumps({
                 'schema_version': 1, 'catalog': base64.b64encode(raw).decode(),
                 'signature': base64.b64encode(signature).decode()}, separators=(',', ':')) + '\n')
-        write_stable_and_rc(staged, stable_catalogs['fedora-gnome'])
+        write_stable_and_rc(staged, stable_catalogs['fedora-gnome'], rc_catalogs['fedora-gnome'])
+        receipt_rc = source/'rc-promotion.json'
+        if receipt_rc.exists() or receipt_rc.is_symlink():
+            if receipt_rc.is_symlink() or not receipt_rc.is_file() or receipt_rc.stat().st_size > 1048576:
+                raise ValueError('unsafe Beta promotion record')
+            (staged/'rc-promotion.json').write_bytes(receipt_rc.read_bytes())
         for name in ('release.json', 'trust-root.ed25519.pub'):
             content = (source/name).read_bytes()
             (staged/name).write_bytes(channel_descriptor(content) if name == 'release.json' else content)
