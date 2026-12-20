@@ -1,0 +1,36 @@
+name: Adopt the Nightly delivery set
+# Nightly channel (Ryan, 20 Dec 2026): once a day, after the distributions'
+# scheduled image builds (02:30 AEDT) have published their payloads, adopt the
+# newest signed payload per profile through the normal verified adoption.
+on:
+  schedule:
+    - cron: '30 17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: distribution-profile-adoption-nightly
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Collect payloads newer than the adopted set and dispatch adoption
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          deliveries=$(python3 scripts/nightly-collect.py)
+          if [[ $deliveries == '[]' ]]; then
+            echo "Nightly: every profile already has its newest payload adopted." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh workflow run adopt-set.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f deliveries="$deliveries" -f model-cohort=current
+          echo "Nightly: dispatched adopt-set.yml for $deliveries" >> "$GITHUB_STEP_SUMMARY"
