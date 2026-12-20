@@ -1,0 +1,2743 @@
+{
+  "schemaVersion": 5,
+  "channel": "testing",
+  "sequence": 1797690276,
+  "issuedAt": "2026-12-19T14:24:36Z",
+  "installer": {
+    "minimumVersion": "0.1.0",
+    "latestVersion": "0.2.0",
+    "downloadURL": "https://github.com/aurora-silicon/aurora-installer/releases/tag/v0.2.0-alpha.2"
+  },
+  "models": [
+    {
+      "deviceIdentifier": "apple,j274",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j293",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j313",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j456",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j457",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j314s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j314c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j316s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j316c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j375c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j375d",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j413",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j415",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j473",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j493",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j414s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j414c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j416s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j416c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j474s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j475c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j475d",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j180d",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j433",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j434",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j504",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j613",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j615",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j514s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j514c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j514m",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j516s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j516c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j516m",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j575d",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j604",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j623",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j624",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j713",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j715",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j773g",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j614s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j614c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j616s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j616c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j773s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j575c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j813",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j704",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j815",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j873g",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j804",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j833ct",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j700",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,k114c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,k114s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,k116c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,k116s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j714c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j714s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j716c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j716s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j775c",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j775d",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    },
+    {
+      "deviceIdentifier": "apple,j873s",
+      "status": "enabled",
+      "asahiInstallerTag": "v0.9.2",
+      "asahiInstallerRevision": "dffbb38ef0c00c0431c609ecd8a00f42deb5b24c",
+      "asahiInstallerDataRevision": "42648e71423eba308d2e3e6228253eff679b068b",
+      "downstreamRevision": "3917fe1e79b05813f8b3c5e7d0711738808e348c",
+      "metadataDigest": "sha256:a8ea548c45a3dfc70228a21e1dc0a0386b7be066f04447e5a5213cd205103556",
+      "payloadDigest": "sha256:64c939c45e934f25c0b0453b986bcb0341884c77198259312bc0432e831393df",
+      "evidenceRevision": "image-build-50487857116",
+      "metadataArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/installer-data-ubuntu-minimal.json",
+        "fileName": "installer-data-ubuntu-minimal.json",
+        "sizeBytes": 14991
+      },
+      "payloadArtifact": {
+        "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip",
+        "fileName": "ubuntu-minimal-build-50487857116.zip",
+        "sizeBytes": 2871081765,
+        "parts": [
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part00",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part00",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:5676169576f237a1ab09a9b5333af43881ddbdde84d971bcfc89349582f35bdb"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part01",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part01",
+            "sizeBytes": 1073741824,
+            "sha256": "sha256:6ef9fbd8213cc7885f9ea05cdf258426b9662768054311ac5106c87dc4c101ba"
+          },
+          {
+            "sourceURL": "https://github.com/aurora-silicon/ubuntu-aurora/releases/download/payload-ubuntu-minimal-50487857116/ubuntu-minimal-build-50487857116.zip.part02",
+            "fileName": "ubuntu-minimal-build-50487857116.zip.part02",
+            "sizeBytes": 723598117,
+            "sha256": "sha256:e2277eeae143427305d1eff3d0d17e418f3c9e003650c3bce666f71c5aebe960"
+          }
+        ]
+      },
+      "installationProfile": "ubuntu-minimal"
+    }
+  ]
+}
