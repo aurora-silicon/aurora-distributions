@@ -585,3 +585,12 @@ jobs:
             notes='Signed Edge train delivery for every qualified M1, M2 and M3 Mac and the MacBook Neo. Every profile of the train ships together, built from one Linux and Mesa source pair. The catalog binds the exact packaged sources, the Edge image proof and the owner receipts for each chip family and distribution. Installed systems follow the Edge package feed.'
           fi
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --notes "$notes"
+
+  firstboot-qa:
+    needs: [publish]
+    uses: aurora-silicon/aurora-platform/.github/workflows/firstboot-qa.yml@main
+    with:
+      repo: ${{ github.repository }}
+      profile: ${{ inputs.profile }}
+      tag: ${{ needs.publish.outputs.tag }}
+
