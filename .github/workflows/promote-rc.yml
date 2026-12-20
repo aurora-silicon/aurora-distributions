@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       qa-receipt:
-        description: Path in the repo to the passing 7-family first-boot QA receipt JSON for this Testing set
+        description: Path in the repo to the 7-family first-boot QA receipt JSON for this Testing set (pass or documented known-gap per family)
         required: true
 permissions: {}
 defaults:

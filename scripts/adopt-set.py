@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from firstboot_qa_gate import validate_adoption_qa  # noqa: E402
+from firstboot_qa_gate import report_known_gaps, validate_adoption_qa  # noqa: E402
 MAX_DELIVERY_SET = 15
 TAG_PROFILE_RE = re.compile(r'payload-(.+)-[0-9]+(?:-models(?:58|65)|-stage1b23|-edge-alpha\.[1-9][0-9]*)?')
 
@@ -94,7 +94,9 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run, qa_receipt=None):
         shutil.copytree(site_dir, site_backup, symlinks=True)
     try:
         if qa_receipt is not None:
-            validate_adoption_qa(qa_receipt, items)
+            gaps = []
+            validate_adoption_qa(qa_receipt, items, gaps)
+            report_known_gaps(gaps)
         for item in items:
             run(['python3', str(root / 'scripts/adopt-delivery.py'), '--repository', item['repository'],
                  '--tag', item['tag']], check=True)

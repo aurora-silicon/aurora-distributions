@@ -168,6 +168,69 @@ class FirstBootQAGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "testing_catalog_sha256 mismatch"):
             gate.validate_promotion_qa(bad_sha_path, sources)
 
+    def _known_gap(self, data, profile, family, **extra):
+        record = data["profiles"][profile]["families"][family]
+        record.update({
+            "status": "known-gap",
+            "issue": "https://github.com/aurora-silicon/aurora-platform/issues/999",
+            "release_note": f"{family} first boot has a known issue",
+        })
+        record.update(extra)
+        return record
+
+    def test_documented_known_gap_is_accepted_and_reported(self):
+        data = copy.deepcopy(self.receipt_data)
+        self._known_gap(data, "debian-kde", "M3")
+        neo = data["profiles"]["arch-kde"]["families"]["A18 Pro"]
+        for flag in gate.NEO_REQUIRED_BOOLEANS + ("display_driver",):
+            neo.pop(flag)
+        self._known_gap(data, "arch-kde", "A18 Pro")
+        path = self._write_receipt(data, "gap.json")
+        gaps = []
+        gate.validate_adoption_qa(path, self.items, gaps)
+        self.assertEqual([(g["profile"], g["family"]) for g in gaps],
+                         [("debian-kde", "M3"), ("arch-kde", "A18 Pro")])
+        self.assertEqual(gaps[0]["issue"], "https://github.com/aurora-silicon/aurora-platform/issues/999")
+
+        summary = self.tmp / "summary.md"
+        import io
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}):
+            gate.report_known_gaps(gaps, stream=io.StringIO())
+        text = summary.read_text()
+        self.assertIn("known gaps", text)
+        self.assertIn("`debian-kde` / M3 (j615)", text)
+
+    def test_known_gap_without_issue_or_note_is_refused(self):
+        for extra, pattern in [({"issue": ""}, "GitHub issue URL"),
+                               ({"issue": "see chat"}, "GitHub issue URL"),
+                               ({"release_note": " "}, "release_note")]:
+            data = copy.deepcopy(self.receipt_data)
+            self._known_gap(data, "debian-kde", "M5", **extra)
+            path = self._write_receipt(data, "bad-gap.json")
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, pattern):
+                gate.validate_adoption_qa(path, self.items)
+
+    def test_known_gap_keeps_lab_and_neo_simpledrm_refusals(self):
+        data = copy.deepcopy(self.receipt_data)
+        self._known_gap(data, "debian-kde", "A18 Pro", display_driver="simpledrm")
+        with self.assertRaisesRegex(ValueError, "simpledrm"):
+            gate.validate_adoption_qa(self._write_receipt(data, "gap-neo.json"), self.items)
+        data = copy.deepcopy(self.receipt_data)
+        self._known_gap(data, "debian-kde", "M2", lab="elsewhere")
+        with self.assertRaisesRegex(ValueError, "invalid lab provenance"):
+            gate.validate_adoption_qa(self._write_receipt(data, "gap-lab.json"), self.items)
+
+    def test_promotion_returns_known_gaps(self):
+        catalog = {"models": [{"artifactUrl": "https://github.com/aurora-silicon/debian-aurora/releases/download/payload-debian-kde-50602324403/root.img.zst"}]}
+        data = copy.deepcopy(self.receipt_data)
+        self._known_gap(data, "debian-kde", "M6")
+        gaps = []
+        gate.validate_promotion_qa(self._write_receipt(data, "gap-rc.json"),
+                                   {"debian-kde": (json.dumps(catalog).encode(), catalog)}, gaps)
+        self.assertEqual([(g["profile"], g["family"]) for g in gaps], [("debian-kde", "M6")])
+
     def test_cli_requires_qa_receipt_for_adopt_and_promote(self):
         adopt_res = subprocess.run(
             [sys.executable, str(ROOT / "scripts/adopt-set.py"), "--deliveries", "[]"],

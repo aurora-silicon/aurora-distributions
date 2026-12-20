@@ -75,10 +75,30 @@ class AdoptSet65Tests(unittest.TestCase):
             with self.subTest(items=items):
                 self.assert_rejected_before_manifest_change(items)
 
+    def _qa_receipt(self, items):
+        """A real, passing 7-family first-boot QA receipt for `items`."""
+        boards = {'M1': 'j316s', 'M2': 'j473', 'M3': 'j615', 'M4': 'j713', 'M5': 'k114s',
+                  'A18 Pro': 'j700', 'M6': 'k114x'}
+        families = {family: {'status': 'pass', 'lab': 'ryan-lab', 'board': board,
+                             'evidence': f'https://example.invalid/{board}'}
+                    for family, board in boards.items()}
+        families['A18 Pro'].update({'display_driver': 'appledrm', 'backlight_sysfs': True,
+                                    'external_dp': True, 'wifi': True, 'input': True,
+                                    'speakers_granted': True})
+        profiles = {}
+        for item in items:
+            _, family, desktop, *_ = item['tag'].split('-')
+            profiles[f'{family}-{desktop}'] = {'repository': item['repository'], 'tag': item['tag'],
+                                               'families': families}
+        path = self.root / 'qa-receipt.json'
+        path.write_text(json.dumps({'schema': 1, 'profiles': profiles}))
+        return path
+
     def test_cli_accepts_models65_then_enforces_the_complete_set(self):
+        receipt = self._qa_receipt(self.core[:-1])
         result = subprocess.run(
             [sys.executable, str(ROOT / 'scripts/adopt-set.py'), '--model-cohort', 'models65',
-             '--qa-receipt', '/dev/null', '--deliveries', json.dumps(self.core[:-1])],
+             '--qa-receipt', str(receipt), '--deliveries', json.dumps(self.core[:-1])],
             capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('65-model adoption requires the complete nine-profile variant set', result.stderr)

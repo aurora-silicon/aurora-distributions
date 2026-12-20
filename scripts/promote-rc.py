@@ -30,7 +30,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 from channel_policy import validate_catalog  # noqa: E402
-from firstboot_qa_gate import validate_promotion_qa  # noqa: E402
+from firstboot_qa_gate import report_known_gaps, validate_promotion_qa  # noqa: E402
 
 PUBLIC_DER_PREFIX = bytes.fromhex('302a300506032b6570032100')
 EXECUTION_FIELDS = ('engineVersion', 'engineDigest', 'engineArtifact',
@@ -218,7 +218,8 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
     sources = testing_set(source, models_manifest, public)
     if set(profiles_of(current)) != set(sources):
         raise ValueError('the Testing set at the source revision names other profiles than main serves')
-    qa_digest = validate_promotion_qa(qa_receipt, sources) if qa_receipt is not None else None
+    qa_gaps = []
+    qa_digest = validate_promotion_qa(qa_receipt, sources, qa_gaps) if qa_receipt is not None else None
     check_source_age(sources, current, public, allow_older)
     now = int(time.time()) if now is None else now
     issued = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -227,6 +228,8 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
                'profiles': {}}
     if qa_digest is not None:
         receipt['qa_receipt_sha256'] = qa_digest
+        receipt['qa_known_gaps'] = qa_gaps
+        report_known_gaps(qa_gaps)
     with tempfile.TemporaryDirectory(prefix='aurora-rc-', dir=output.parent) as temporary:
         staged = Path(temporary)/'signed'
         for profile, (testing_raw, testing) in sources.items():
@@ -272,9 +275,13 @@ def apply(signed, source, models_manifest, current, expected, qa_receipt=None):
             raise ValueError(f'the signed Beta set was made for another {key} than this dispatch requested')
     sources = testing_set(source, models_manifest, public)
     if qa_receipt is not None:
-        qa_digest = validate_promotion_qa(qa_receipt, sources)
+        qa_gaps = []
+        qa_digest = validate_promotion_qa(qa_receipt, sources, qa_gaps)
         if receipt.get('qa_receipt_sha256') != qa_digest:
             raise ValueError('the signed Beta set was made with a different first-boot QA receipt')
+        if receipt.get('qa_known_gaps', []) != qa_gaps:
+            raise ValueError('the signed Beta set notes other first-boot QA known gaps than the receipt')
+        report_known_gaps(qa_gaps)
     profiles = set(profiles_of(current))
     if receipt.get('channel') != 'rc' or set(receipt.get('profiles', {})) != profiles or set(sources) != profiles:
         raise ValueError('the signed Beta set does not cover exactly the profiles main serves')
@@ -339,7 +346,8 @@ if __name__ == '__main__':
         commands.choices[name].add_argument('--installer-release-tag')
         commands.choices[name].add_argument('--allow-older', action='store_true')
         commands.choices[name].add_argument('--qa-receipt', type=Path, required=True,
-                                            help='Passing 7-family first-boot QA receipt JSON for this Testing set')
+                                            help='7-family first-boot QA receipt JSON for this Testing set '
+                                                 '(pass or documented known-gap per family)')
     commands.choices['apply'].add_argument('--signed', type=Path, required=True)
     commands.choices['apply'].add_argument('--label', required=True)
     commands.choices['apply'].add_argument('--source-revision', required=True)

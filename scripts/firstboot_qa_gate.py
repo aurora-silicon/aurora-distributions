@@ -7,6 +7,13 @@ without a passing first-boot QA record covering every supported chip family
 `A18 Pro` (MacBook Neo, J700) is a first-class row: the receipt must prove
 `appledrm` (no `simpledrm` fallback), backlight sysfs, external DP, Wi-Fi,
 keyboard/trackpad input, and speakers granted.
+
+A family may instead carry a documented known gap: `status: "known-gap"` with a
+non-empty GitHub `issue` URL and a non-empty `release_note`. Known gaps are
+returned to the caller so they are printed to the step summary and signed into
+`rc-promotion.json`, as the release rule requires gaps to be NOTED. `fail`,
+missing families, wrong lab, unbound tags and a Neo `simpledrm` fallback stay
+refused even as a known gap.
 """
 
 from __future__ import annotations
@@ -30,6 +37,8 @@ TAG_PROFILE_RE = re.compile(
     r"payload-(.+)-[0-9]+(?:-models(?:58|65)|-stage1b23|-edge-alpha\.[1-9][0-9]*)?"
 )
 MAX_RECEIPT_BYTES = 2 * 1024 * 1024
+KNOWN_GAP = "known-gap"
+ISSUE_URL_RE = re.compile(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(?:issues|pull)/[0-9]+")
 
 
 def _read_bounded_bytes(path: Path) -> bytes:
@@ -57,12 +66,14 @@ def load_qa_receipt(receipt_path: Path | str) -> tuple[dict[str, Any], str]:
     return data, hashlib.sha256(raw).hexdigest()
 
 
-def _validate_family_record(profile: str, family: str, record: Any) -> None:
+def _validate_family_record(profile: str, family: str, record: Any) -> dict[str, str] | None:
+    """Validate one family record; return a known-gap note or None for a pass."""
     if not isinstance(record, dict):
         raise ValueError(f"{profile}/{family}: missing or invalid QA record")
-    if record.get("status") != "pass":
+    status = record.get("status")
+    if status not in ("pass", KNOWN_GAP):
         raise ValueError(
-            f"{profile}/{family}: first-boot QA did not pass (status={record.get('status')!r})"
+            f"{profile}/{family}: first-boot QA did not pass (status={status!r})"
         )
     lab = record.get("lab")
     if not isinstance(lab, str) or lab not in ALLOWED_LABS:
@@ -74,6 +85,22 @@ def _validate_family_record(profile: str, family: str, record: Any) -> None:
         val = record.get(field)
         if not isinstance(val, str) or not val.strip():
             raise ValueError(f"{profile}/{family}: missing non-empty {field!r}")
+    if family == "A18 Pro" and record.get("display_driver") == "simpledrm":
+        raise ValueError(
+            f"{profile}/A18 Pro: Neo internal panel must use 'appledrm' "
+            "(simpledrm fallback is not allowed, not even as a known gap)"
+        )
+    if status == KNOWN_GAP:
+        issue = record.get("issue")
+        if not isinstance(issue, str) or not ISSUE_URL_RE.fullmatch(issue):
+            raise ValueError(
+                f"{profile}/{family}: known gap needs a GitHub issue URL (got {issue!r})"
+            )
+        note = record.get("release_note")
+        if not isinstance(note, str) or not note.strip():
+            raise ValueError(f"{profile}/{family}: known gap needs a non-empty 'release_note'")
+        return {"profile": profile, "family": family, "board": record["board"],
+                "issue": issue, "release_note": note.strip()}
     if family == "A18 Pro":
         driver = record.get("display_driver")
         if driver != "appledrm":
@@ -86,9 +113,12 @@ def _validate_family_record(profile: str, family: str, record: Any) -> None:
                 raise ValueError(
                     f"{profile}/A18 Pro: Neo check {flag!r} must be true (got {record.get(flag)!r})"
                 )
+    return None
 
 
-def _validate_profile_families(profile: str, entry: Any) -> dict[str, Any]:
+def _validate_profile_families(
+    profile: str, entry: Any, gaps: list[dict[str, str]] | None = None
+) -> dict[str, Any]:
     if not isinstance(entry, dict):
         raise ValueError(f"{profile}: invalid QA profile entry")
     families = entry.get("families")
@@ -100,16 +130,20 @@ def _validate_profile_families(profile: str, entry: Any) -> dict[str, Any]:
             f"{profile}: missing required chip family QA records: {', '.join(missing)}"
         )
     for family in REQUIRED_CHIP_FAMILIES:
-        _validate_family_record(profile, family, families[family])
+        gap = _validate_family_record(profile, family, families[family])
+        if gap is not None and gaps is not None:
+            gaps.append(gap)
     return entry
 
 
 def validate_adoption_qa(
     receipt_path: Path | str,
     items: Sequence[Mapping[str, Any]],
+    gaps: list[dict[str, str]] | None = None,
 ) -> str:
     """Validate that every delivery in `items` has a passing 7-family QA record.
 
+    Families recorded as known gaps are appended to `gaps` when it is given.
     Returns the SHA-256 hex digest of the validated receipt.
     """
     data, digest = load_qa_receipt(receipt_path)
@@ -123,7 +157,7 @@ def validate_adoption_qa(
         profile = match[1]
         if profile not in profiles:
             raise ValueError(f"{profile}: missing from first-boot QA receipt")
-        entry = _validate_profile_families(profile, profiles[profile])
+        entry = _validate_profile_families(profile, profiles[profile], gaps)
         if entry.get("repository") != repo or entry.get("tag") != tag:
             raise ValueError(
                 f"{profile}: QA receipt covers ({entry.get('repository')!r}, {entry.get('tag')!r}), "
@@ -158,10 +192,12 @@ def _catalog_references_tag(catalog: Mapping[str, Any], tag: str) -> bool:
 def validate_promotion_qa(
     receipt_path: Path | str,
     sources: Mapping[str, tuple[bytes, Mapping[str, Any]]],
+    gaps: list[dict[str, str]] | None = None,
 ) -> str:
     """Validate that every profile in `sources` has a passing 7-family QA record
     bound to the Testing catalog being promoted to Beta (rc).
 
+    Families recorded as known gaps are appended to `gaps` when it is given.
     Returns the SHA-256 hex digest of the validated receipt.
     """
     data, digest = load_qa_receipt(receipt_path)
@@ -169,7 +205,7 @@ def validate_promotion_qa(
     for profile, (testing_raw, testing_catalog) in sorted(sources.items()):
         if profile not in profiles:
             raise ValueError(f"{profile}: missing from first-boot QA receipt")
-        entry = _validate_profile_families(profile, profiles[profile])
+        entry = _validate_profile_families(profile, profiles[profile], gaps)
         tag = entry.get("tag")
         expected_sha = entry.get("testing_catalog_sha256")
         actual_sha = hashlib.sha256(testing_raw).hexdigest()
@@ -189,3 +225,24 @@ def validate_promotion_qa(
                 f"{profile}: QA receipt entry must bind either 'tag' or 'testing_catalog_sha256'"
             )
     return digest
+
+
+def report_known_gaps(gaps: Sequence[Mapping[str, str]], stream=None) -> None:
+    """Print known gaps to stderr and, under GitHub Actions, the step summary."""
+    import os
+    import sys
+
+    if not gaps:
+        return
+    lines = ["### First-boot QA known gaps (must be NOTED in the release notes)", ""]
+    for gap in gaps:
+        lines.append(
+            f"- `{gap['profile']}` / {gap['family']} ({gap['board']}): "
+            f"{gap['release_note']} ({gap['issue']})"
+        )
+    text = "\n".join(lines) + "\n"
+    print(text, file=stream or sys.stderr, end="")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write(text)

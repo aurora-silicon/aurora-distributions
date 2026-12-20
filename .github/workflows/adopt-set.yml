@@ -11,7 +11,7 @@ on:
         options: [current, models58, models65]
         default: current
       qa-receipt:
-        description: Path in the repo to the passing 7-family first-boot QA receipt JSON for this delivery set
+        description: Path in the repo to the 7-family first-boot QA receipt JSON for this delivery set (pass or documented known-gap per family)
         required: true
 permissions:
   contents: write
