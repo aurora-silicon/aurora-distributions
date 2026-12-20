@@ -30,6 +30,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 from channel_policy import validate_catalog  # noqa: E402
+from firstboot_qa_gate import validate_promotion_qa  # noqa: E402
 
 PUBLIC_DER_PREFIX = bytes.fromhex('302a300506032b6570032100')
 EXECUTION_FIELDS = ('engineVersion', 'engineDigest', 'engineArtifact',
@@ -206,7 +207,7 @@ def check_inputs(label, source_revision, installer_release_tag):
 
 
 def sign(source, models_manifest, current, signing_key, output, label, source_revision,
-         installer_release_tag=None, now=None, allow_older=False):
+         installer_release_tag=None, now=None, allow_older=False, qa_receipt=None):
     check_inputs(label, source_revision, installer_release_tag)
     if output.exists():
         raise ValueError('output must be new')
@@ -217,12 +218,15 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
     sources = testing_set(source, models_manifest, public)
     if set(profiles_of(current)) != set(sources):
         raise ValueError('the Testing set at the source revision names other profiles than main serves')
+    qa_digest = validate_promotion_qa(qa_receipt, sources) if qa_receipt is not None else None
     check_source_age(sources, current, public, allow_older)
     now = int(time.time()) if now is None else now
     issued = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     receipt = {'schema': 1, 'channel': 'rc', 'label': label, 'source_revision': source_revision,
                'installer_release_tag': installer_release_tag, 'allow_older': bool(allow_older),
                'profiles': {}}
+    if qa_digest is not None:
+        receipt['qa_receipt_sha256'] = qa_digest
     with tempfile.TemporaryDirectory(prefix='aurora-rc-', dir=output.parent) as temporary:
         staged = Path(temporary)/'signed'
         for profile, (testing_raw, testing) in sources.items():
@@ -253,7 +257,7 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
     print(f'Signed Beta ({label}) catalogs for {len(sources)} profiles from Testing at {source_revision}')
 
 
-def apply(signed, source, models_manifest, current, expected):
+def apply(signed, source, models_manifest, current, expected, qa_receipt=None):
     """Authenticate the signed Beta set and write only the rc channel paths into `current`.
 
     `expected` holds the dispatch inputs (label, source_revision,
@@ -267,6 +271,10 @@ def apply(signed, source, models_manifest, current, expected):
         if receipt.get(key) != expected.get(key):
             raise ValueError(f'the signed Beta set was made for another {key} than this dispatch requested')
     sources = testing_set(source, models_manifest, public)
+    if qa_receipt is not None:
+        qa_digest = validate_promotion_qa(qa_receipt, sources)
+        if receipt.get('qa_receipt_sha256') != qa_digest:
+            raise ValueError('the signed Beta set was made with a different first-boot QA receipt')
     profiles = set(profiles_of(current))
     if receipt.get('channel') != 'rc' or set(receipt.get('profiles', {})) != profiles or set(sources) != profiles:
         raise ValueError('the signed Beta set does not cover exactly the profiles main serves')
@@ -330,6 +338,8 @@ if __name__ == '__main__':
     for name in ('sign', 'apply'):
         commands.choices[name].add_argument('--installer-release-tag')
         commands.choices[name].add_argument('--allow-older', action='store_true')
+        commands.choices[name].add_argument('--qa-receipt', type=Path, required=True,
+                                            help='Passing 7-family first-boot QA receipt JSON for this Testing set')
     commands.choices['apply'].add_argument('--signed', type=Path, required=True)
     commands.choices['apply'].add_argument('--label', required=True)
     commands.choices['apply'].add_argument('--source-revision', required=True)
@@ -337,9 +347,10 @@ if __name__ == '__main__':
     if arguments.command == 'sign':
         sign(arguments.source, arguments.models, arguments.current, arguments.signing_key, arguments.output,
              arguments.label, arguments.source_revision, arguments.installer_release_tag or None,
-             allow_older=arguments.allow_older)
+             allow_older=arguments.allow_older, qa_receipt=arguments.qa_receipt)
     else:
         apply(arguments.signed, arguments.source, arguments.models, arguments.current,
               {'label': arguments.label, 'source_revision': arguments.source_revision,
                'installer_release_tag': arguments.installer_release_tag or None,
-               'allow_older': arguments.allow_older})
+               'allow_older': arguments.allow_older},
+              qa_receipt=arguments.qa_receipt)

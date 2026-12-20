@@ -6,14 +6,17 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from firstboot_qa_gate import validate_adoption_qa  # noqa: E402
 MAX_DELIVERY_SET = 15
 TAG_PROFILE_RE = re.compile(r'payload-(.+)-[0-9]+(?:-models(?:58|65)|-stage1b23|-edge-alpha\.[1-9][0-9]*)?')
 
 
-def adopt_set(items, cohort, root=ROOT, run=subprocess.run):
+def adopt_set(items, cohort, root=ROOT, run=subprocess.run, qa_receipt=None):
     if (cohort not in ('current', 'models58', 'models65') or not isinstance(items, list)
             or not 1 <= len(items) <= MAX_DELIVERY_SET
             or any(not isinstance(item, dict) or set(item) != {'repository', 'tag'}
@@ -90,6 +93,8 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run):
         site_backup = Path(site_backup_temp.name) / 'site'
         shutil.copytree(site_dir, site_backup, symlinks=True)
     try:
+        if qa_receipt is not None:
+            validate_adoption_qa(qa_receipt, items)
         for item in items:
             run(['python3', str(root / 'scripts/adopt-delivery.py'), '--repository', item['repository'],
                  '--tag', item['tag']], check=True)
@@ -121,5 +126,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--deliveries', required=True)
     parser.add_argument('--model-cohort', choices=['current', 'models58', 'models65'], default='current')
+    parser.add_argument('--qa-receipt', type=Path, required=True,
+                        help='First-boot QA receipt covering all required chip families for the delivery set')
     args = parser.parse_args()
-    adopt_set(json.loads(args.deliveries), args.model_cohort)
+    adopt_set(json.loads(args.deliveries), args.model_cohort, qa_receipt=args.qa_receipt)

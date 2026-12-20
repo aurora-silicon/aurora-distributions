@@ -78,7 +78,8 @@ class AdoptSet65Tests(unittest.TestCase):
     def test_cli_accepts_models65_then_enforces_the_complete_set(self):
         result = subprocess.run(
             [sys.executable, str(ROOT / 'scripts/adopt-set.py'), '--model-cohort', 'models65',
-             '--deliveries', json.dumps(self.core[:-1])], capture_output=True, text=True)
+             '--qa-receipt', '/dev/null', '--deliveries', json.dumps(self.core[:-1])],
+            capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('65-model adoption requires the complete nine-profile variant set', result.stderr)
         self.assertNotIn('invalid choice', result.stderr)
