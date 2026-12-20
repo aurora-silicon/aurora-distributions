@@ -12,6 +12,7 @@ import re
 import runpy
 import subprocess
 import tempfile
+from time import sleep
 import urllib.error
 
 from channel_policy import DIGEST, REVISION, validate_catalog
@@ -57,6 +58,24 @@ def api(repo, path):
         stderr=subprocess.DEVNULL, timeout=35))
 
 
+def fetch(url, limit):
+    """Retry only transient reads. Verify the returned bytes exactly once."""
+    for delay in (1, 2):
+        try:
+            return FEEDS['fetch'](url, limit)
+        except urllib.error.HTTPError as exc:
+            if not 500 <= exc.code < 600:
+                raise
+            exc.close()
+        except (urllib.error.URLError, TimeoutError, ConnectionResetError) as exc:
+            # urlopen wraps connect errors, while response.read can raise directly.
+            reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+            if not isinstance(reason, (TimeoutError, ConnectionResetError)):
+                raise
+        sleep(delay)
+    return FEEDS['fetch'](url, limit)
+
+
 def checked(data, digest):
     require(DIGEST.fullmatch(digest) and 'sha256:' + hashlib.sha256(data).hexdigest() == digest,
             'digest mismatch')
@@ -68,7 +87,7 @@ def edge_asset(name, limit):
     asset, = [a for a in release['assets'] if a['name'] == name]
     url = LINUX + '/releases/download/aurora-edge/' + name
     require(asset['browser_download_url'] == url, 'unexpected EDGE asset')
-    return checked(FEEDS['fetch'](url, limit), asset['digest'])
+    return checked(fetch(url, limit), asset['digest'])
 
 
 def fleet_edge():
@@ -90,7 +109,7 @@ def kernel(ref):
 @cache
 def raw(repo, sha, path):
     url = f'https://raw.githubusercontent.com/aurora-silicon/{repo}/{revision(sha)}/{path}'
-    return FEEDS['fetch'](url, 4 * 1024 * 1024)
+    return fetch(url, 4 * 1024 * 1024)
 
 
 @cache
@@ -149,7 +168,7 @@ def metadata(repo, profile, run, url, digest):
     prefix = f'https://github.com/aurora-silicon/{repo}/releases/download/payload-{profile}-{run}'
     require(re.fullmatch(re.escape(prefix) + r'[-.a-zA-Z0-9_]*/installer-data-' +
                          re.escape(profile) + r'\.json', url), 'unexpected installer metadata URL')
-    doc = json.loads(checked(FEEDS['fetch'](url, 1024 * 1024), digest))
+    doc = json.loads(checked(fetch(url, 1024 * 1024), digest))
     os_entry, = doc['os_list']
     require(os_entry['installation_profile'] == profile, 'wrong installer metadata')
     return os_entry['aurora_stage1']['qualified_machines']
@@ -197,7 +216,7 @@ def inspect(profile, path, baseline):
     lane = CHANNELS[path]
     key = (PROFILES / profile / 'trust-root.ed25519.pub').read_bytes()
     url = f'{LIVE}/{profile}/channels/{path}/catalog.signed.json'
-    catalog = envelope(FEEDS['fetch'](url, 8 * 1024 * 1024), key, lane)
+    catalog = envelope(fetch(url, 8 * 1024 * 1024), key, lane)
     record = delivery(profile, lane, catalog)
     if not record:
         return dict(empty=True, failures=[])
