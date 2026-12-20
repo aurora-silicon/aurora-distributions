@@ -1,6 +1,7 @@
 """Beta (rc) promotion: an exact, authenticated Testing set, signed for rc only."""
 import base64
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -188,6 +189,52 @@ class PromoteRCTests(unittest.TestCase):
             with self.subTest(label=label, revision=revision, tag=tag), self.assertRaises(ValueError):
                 module.sign(self.root/'source', self.models, self.site, self.key, self.root/'o2', label,
                             revision, tag)
+
+    def qa_receipt(self, name='qa.json', gap_family=None):
+        boards = {'M1': 'j316s', 'M2': 'j473', 'M3': 'j615', 'M4': 'j713', 'M5': 'k114s',
+                  'A18 Pro': 'j700', 'M6': 'k114x'}
+        profiles = {}
+        for profile in PROFILES:
+            raw = (self.site/'Profiles'/profile/'catalog.json').read_bytes()
+            families = {family: {'status': 'pass', 'lab': 'ryan-lab', 'board': board,
+                                 'evidence': f'https://example.invalid/{board}'}
+                        for family, board in boards.items()}
+            families['A18 Pro'].update({'display_driver': 'appledrm', 'backlight_sysfs': True,
+                                        'external_dp': True, 'wifi': True, 'input': True,
+                                        'speakers_granted': True})
+            if gap_family is not None and profile == PROFILES[0]:
+                families[gap_family].update({
+                    'status': 'known-gap', 'release_note': 'first boot reports one failed unit',
+                    'issue': 'https://github.com/aurora-silicon/aurora-platform/issues/999'})
+            profiles[profile] = {'testing_catalog_sha256': hashlib.sha256(raw).hexdigest(),
+                                 'families': families}
+        path = self.root/name
+        path.write_text(json.dumps({'schema': 1, 'profiles': profiles}))
+        return path
+
+    def test_known_gaps_are_signed_into_the_promotion_receipt(self):
+        qa = self.qa_receipt(gap_family='M3')
+        signed = self.sign(qa_receipt=qa)
+        receipt = json.loads((signed/'rc-promotion.json').read_text())
+        self.assertEqual(receipt['qa_receipt_sha256'], hashlib.sha256(qa.read_bytes()).hexdigest())
+        self.assertEqual([(gap['profile'], gap['family'], gap['board']) for gap in receipt['qa_known_gaps']],
+                         [(PROFILES[0], 'M3', 'j615')])
+        clean = self.qa_receipt('clean.json')
+        before = self.snapshot(self.site)
+        with self.assertRaisesRegex(ValueError, 'different first-boot QA receipt'):
+            module.apply(signed, self.root/'source', self.models, self.site, self.expected(), qa_receipt=clean)
+        self.assertEqual(self.snapshot(self.site), before)
+        module.apply(signed, self.root/'source', self.models, self.site, self.expected(), qa_receipt=qa)
+        served = json.loads((self.site/'rc-promotion.json').read_text())
+        self.assertEqual(served['qa_known_gaps'], receipt['qa_known_gaps'])
+
+    def test_a_failed_family_refuses_to_sign(self):
+        qa = self.qa_receipt()
+        data = json.loads(qa.read_text())
+        data['profiles'][PROFILES[0]]['families']['M4']['status'] = 'fail'
+        qa.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, 'did not pass'):
+            self.sign(qa_receipt=qa)
 
     def test_apply_is_bound_to_the_dispatch_inputs(self):
         signed = self.sign(installer_release_tag='v0.2.0-beta.1')

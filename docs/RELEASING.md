@@ -54,6 +54,15 @@ Retain source revisions, package manifests, signatures, images, test logs and ro
 
 Before promoting hardware support, complete the installation, owner setup, encryption/unlock, updates and reboot checks on that device. An owner-deferred Recovery step remains pending in the evidence, even when build and VM checks have passed.
 
+### First-boot QA receipt
+
+`adopt-set` and `promote-rc` (both `sign` and `apply`) take a required `--qa-receipt`: a schema-1 JSON file with one entry per profile, bound to the delivery tag (adoption) or to the Testing catalog by tag or `testing_catalog_sha256` (promotion). Each entry has a record for every chip family (M1, M2, M3, M4, M5, A18 Pro, M6) from `ryan-lab` or `dj-lab`, with `board` and `evidence`. A family record is either:
+
+- `status: "pass"`. For A18 Pro (MacBook Neo) the record must also show `display_driver: "appledrm"` and true `backlight_sysfs`, `external_dp`, `wifi`, `input` and `speakers_granted`.
+- `status: "known-gap"` with a GitHub `issue` URL and a `release_note`. Known gaps are printed to the job summary and `promote-rc` signs them into `rc-promotion.json` as `qa_known_gaps`, next to `qa_receipt_sha256`; copy them into the release notes.
+
+`fail`, a missing family, another lab, an unbound tag or catalog, and a Neo `simpledrm` fallback (even as a known gap) are refused.
+
 See [validation evidence](VALIDATION.md) for the final NixOS minimal image's encrypted boot, installed-configuration rebuild and rebuilt-generation boot checks. These developer-run VM results do not promote hardware support or establish a source-version upgrade result.
 
 ## Expanding the published 58-model deliveries to 65 Macs

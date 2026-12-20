@@ -10,6 +10,9 @@ on:
         type: choice
         options: [current, models58, models65]
         default: current
+      qa-receipt:
+        description: Path in the repo to the 7-family first-boot QA receipt JSON for this delivery set (pass or documented known-gap per family)
+        required: true
 permissions:
   contents: write
   actions: write
@@ -33,8 +36,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DELIVERIES: ${{ inputs.deliveries }}
           MODEL_COHORT: ${{ inputs.model-cohort || 'current' }}
+          QA_RECEIPT: ${{ inputs.qa-receipt }}
         run: |
-          python3 scripts/adopt-set.py --deliveries "$DELIVERIES" --model-cohort "$MODEL_COHORT"
+          python3 scripts/adopt-set.py --deliveries "$DELIVERIES" --model-cohort "$MODEL_COHORT" --qa-receipt "$QA_RECEIPT"
       - id: record
         name: Record the authenticated resource tree
         env:
