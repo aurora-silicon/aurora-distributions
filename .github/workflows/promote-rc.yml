@@ -1,0 +1,158 @@
+name: Publish a Testing delivery set as Beta (rc)
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: Beta label recorded with the release (beta.N or rc.N)
+        required: true
+      testing-revision:
+        description: Main commit whose adopted, signed Testing set becomes Beta (default this commit)
+        required: false
+        default: ''
+      installer-release-tag:
+        description: Optional published installer release the Beta catalogs link to (vX.Y.Z or vX.Y.Z-(alpha|beta|rc).N)
+        required: false
+        default: ''
+permissions: {}
+defaults:
+  run:
+    shell: bash
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    # The catalog key lives in the catalog-signing environment (main only).
+    # This job holds no write token.
+    environment: catalog-signing
+    permissions:
+      contents: read
+    concurrency:
+      group: promote-rc-sign
+      cancel-in-progress: false
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: bash scripts/ci-stage1-openssl
+      - name: Check the Beta promotion tooling
+        run: python3 -m unittest discover -s tests -p test_promote_rc.py
+      - name: Select the Testing set
+        env:
+          LABEL: ${{ inputs.label }}
+          REQUESTED_REVISION: ${{ inputs.testing-revision }}
+          INSTALLER_TAG: ${{ inputs.installer-release-tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ $LABEL =~ ^(beta|rc)\.[1-9][0-9]{0,3}$ ]] || { echo 'label must be beta.N or rc.N' >&2; exit 1; }
+          revision=${REQUESTED_REVISION:-$GITHUB_SHA}
+          [[ $revision =~ ^[0-9a-f]{40}$ ]] || { echo 'testing-revision must be a full commit hash' >&2; exit 1; }
+          git merge-base --is-ancestor "$revision" "$GITHUB_SHA" \
+            || { echo 'testing-revision must be on main' >&2; exit 1; }
+          if [[ -n $INSTALLER_TAG ]]; then
+            [[ $INSTALLER_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[1-9][0-9]*)?$ ]] \
+              || { echo 'installer-release-tag must be an immutable installer tag' >&2; exit 1; }
+            gh release view "$INSTALLER_TAG" -R aurora-silicon/aurora-installer --json assets,isDraft,tagName \
+              | jq -e --arg tag "$INSTALLER_TAG" '.tagName == $tag and (.isDraft | not) and any(.assets[]; .name | endswith(".dmg"))' >/dev/null \
+              || { echo 'installer-release-tag is not a published installer release with a DMG' >&2; exit 1; }
+          fi
+          mkdir -p "$RUNNER_TEMP/source"
+          git archive "$revision" site/installer keys/supported-models.json | tar -x -C "$RUNNER_TEMP/source"
+          echo "SOURCE_REVISION=$revision" >> "$GITHUB_ENV"
+      - name: Authenticate the Testing set and sign the Beta catalogs
+        env:
+          SIGNING_KEY: ${{ secrets.INSTALLER_CATALOG_SIGNING_KEY }}
+          LABEL: ${{ inputs.label }}
+          INSTALLER_TAG: ${{ inputs.installer-release-tag }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/catalog-key.pem"
+          trap 'rm -f "$key"' EXIT
+          python3 - "$key" <<'PY'
+          import os,sys
+          from pathlib import Path
+          value=os.environ['SIGNING_KEY']
+          if not value:
+              raise ValueError('catalog signing key is unavailable')
+          Path(sys.argv[1]).write_text(value)
+          PY
+          tag=()
+          [[ -z $INSTALLER_TAG ]] || tag=(--installer-release-tag "$INSTALLER_TAG")
+          python3 scripts/promote-rc.py sign \
+            --source "$RUNNER_TEMP/source/site/installer" \
+            --models "$RUNNER_TEMP/source/keys/supported-models.json" \
+            --current site/installer --signing-key "$key" --output "$RUNNER_TEMP/rc" \
+            --label "$LABEL" --source-revision "$SOURCE_REVISION" "${tag[@]}"
+          echo "$SOURCE_REVISION" > "$RUNNER_TEMP/rc/source-revision"
+          tar -czf "$RUNNER_TEMP/signed-rc.tar.gz" -C "$RUNNER_TEMP/rc" .
+          cat "$RUNNER_TEMP/rc/rc-promotion.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: signed-rc
+          path: ${{ runner.temp }}/signed-rc.tar.gz
+          retention-days: 30
+  adopt:
+    needs: sign
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    # No key here: the signed catalogs are authenticated against the pinned root.
+    permissions:
+      contents: write
+      actions: write
+    concurrency:
+      group: distribution-profile-adoption
+      cancel-in-progress: false
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: bash scripts/ci-stage1-openssl
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: signed-rc
+          path: ${{ runner.temp }}/artifact
+      - name: Authenticate and apply the Beta catalogs
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rc" "$RUNNER_TEMP/source"
+          tar -xzf "$RUNNER_TEMP/artifact/signed-rc.tar.gz" -C "$RUNNER_TEMP/rc"
+          revision=$(cat "$RUNNER_TEMP/rc/source-revision")
+          [[ $revision =~ ^[0-9a-f]{40}$ ]] || { echo 'invalid source revision' >&2; exit 1; }
+          git merge-base --is-ancestor "$revision" HEAD || { echo 'source revision is not on main' >&2; exit 1; }
+          git archive "$revision" site/installer keys/supported-models.json | tar -x -C "$RUNNER_TEMP/source"
+          python3 scripts/promote-rc.py apply --signed "$RUNNER_TEMP/rc" \
+            --source "$RUNNER_TEMP/source/site/installer" \
+            --models "$RUNNER_TEMP/source/keys/supported-models.json" --current site/installer
+          bash scripts/verify-catalogs
+          # Only the rc channel paths and the promotion record may change.
+          unexpected=$(git status --porcelain=v1 --untracked-files=all \
+            | awk '{print $2}' \
+            | grep -Ev '^site/installer/(Profiles/[a-z0-9]+-[a-z0-9]+/)?channels/rc/catalog\.(json|json\.sig|signed\.json)$|^site/installer/rc-promotion\.json$' || true)
+          [[ -z $unexpected ]] || { echo "refusing changes outside the Beta channel: $unexpected" >&2; exit 1; }
+      - id: record
+        name: Record the Beta channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ inputs.label }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add site/installer
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish verified Testing set as Beta ($LABEL)"
+            git push
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish the verified profile tree
+        if: steps.record.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY"

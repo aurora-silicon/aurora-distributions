@@ -407,13 +407,13 @@ class NativeOnlyProfileTests(unittest.TestCase):
                 self.assertEqual(base64.b64decode(envelope['signature']),
                                  (target/'catalog.json.sig').read_bytes())
 
-    def signed_channel_fixture(self, profile, channel='stable'):
+    def signed_channel_fixture(self, profile, channel='stable', lane='stable'):
         source = self.source/'Profiles'/profile
         catalog = json.loads((source/'catalog.json').read_text())
         catalog.update(schemaVersion=5, channel=channel, sequence=42)
         for field in module.EXECUTION_FIELDS:
             catalog['models'][0].pop(field, None)
-        directory = source/'channels/stable'
+        directory = source/'channels'/lane
         directory.mkdir(parents=True)
         raw = json.dumps(catalog).encode()
         (directory/'catalog.json').write_bytes(raw)
@@ -436,6 +436,26 @@ class NativeOnlyProfileTests(unittest.TestCase):
             for name in ('catalog.json', 'catalog.json.sig', 'catalog.signed.json'):
                 self.assertEqual((destination/name).read_bytes(), (expected/name).read_bytes())
         self.assertEqual(json.loads((output/'catalog.json').read_text())['channel'], 'testing')
+
+    def test_reissuing_nightly_preserves_a_published_beta(self):
+        gnome = self.signed_channel_fixture('fedora-gnome', 'rc', 'rc')
+        kde = self.signed_channel_fixture('fedora-kde', 'rc', 'rc')
+        self.prepare()
+        output = self.root/'output'
+        for expected, destination in (
+                (gnome, output/'Profiles/fedora-gnome/channels/rc'),
+                (kde, output/'Profiles/fedora-kde/channels/rc'),
+                (gnome, output/'channels/rc')):
+            for name in ('catalog.json', 'catalog.json.sig', 'catalog.signed.json'):
+                self.assertEqual((destination/name).read_bytes(), (expected/name).read_bytes())
+        self.assertEqual(json.loads((output/'Profiles/arch-kde/channels/rc/catalog.json').read_text())['models'], [])
+        self.assertEqual(json.loads((output/'Profiles/fedora-gnome/channels/stable/catalog.json').read_text())['models'], [])
+
+    def test_testing_envelope_in_rc_path_is_rejected(self):
+        self.signed_channel_fixture('fedora-gnome', 'testing', 'rc')
+        with self.assertRaisesRegex(ValueError, 'belongs to a different channel'):
+            self.prepare()
+        self.assertFalse((self.root/'output').exists())
 
     def test_testing_envelope_in_stable_path_is_rejected(self):
         self.signed_channel_fixture('fedora-gnome', 'testing')

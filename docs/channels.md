@@ -15,6 +15,10 @@ The release descriptors' `default_channel` stays Testing (`channel_policy.descri
 | `stable` | `channels/stable/catalog.signed.json` | Existing authenticated state |
 | `rc` | `channels/rc/catalog.signed.json` | Existing authenticated state |
 
+## Beta (`rc`)
+
+The installer shows `rc` as **Beta**. Beta carries tagged betas: an exact Testing delivery set that main has already adopted, published with `promote-rc.yml` (`label`, optional `testing-revision` and `installer-release-tag`). The `sign` job runs in `catalog-signing` with no write token; it authenticates every profile's signed schema 5 Testing catalog at the selected main revision, requires the complete public model cohort, and signs a copy whose only differences are `channel: rc`, a sequence above the served Beta floor, `issuedAt` and, when a tag is given, the installer link. The `adopt` job holds no key: it authenticates the signed Beta catalogs against `keys/catalog.ed25519.pub`, compares them with the same Testing set, refuses a sequence at or below the served floor and any change outside the `rc` paths, commits and publishes Pages. `site/installer/rc-promotion.json` records the label, source revision and per-profile digests. Beta is never fed into Edge: the script writes only `channels/rc`, and Edge keeps its own qualified train path. `native-only-catalogs.yml` carries a published Beta over byte for byte.
+
 The installer displays the friendly name **Edge**. The URL namespace is deliberately different from the old `channels/edge` endpoint. Already released installers defaulted to that old endpoint and ignore additive catalog fields; placing a new Edge payload there would silently opt them in. The old URL remains a development/Testing compatibility alias and must never carry the new Edge track.
 
 ## Signed catalogs and qualification

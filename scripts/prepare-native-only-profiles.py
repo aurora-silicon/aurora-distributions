@@ -4,7 +4,8 @@
 Deliveries are schema 5 and name no engine. Schema 4 deliveries built before
 that are still accepted, and their engine pins are dropped. The empty stable
 and rc channel catalogs are re-signed as schema 5 as well, so an installer that
-reads only schema 5 sees those channels as having no release yet.
+reads only schema 5 sees those channels as having no release yet. A published
+Stable or Beta (rc) release is carried over byte for byte, never re-signed empty.
 """
 
 import argparse
@@ -69,29 +70,29 @@ def fetch_metadata(url):
     return data
 
 
-def read_stable_catalog(directory, profile, public):
-    path = directory/'channels/stable/catalog.signed.json'
+def read_stable_catalog(directory, profile, public, channel='stable'):
+    path = directory/'channels'/channel/'catalog.signed.json'
     if path.is_symlink():
-        raise ValueError(f'unsafe Stable catalog envelope: {profile}')
+        raise ValueError(f'unsafe {channel} catalog envelope: {profile}')
     if not path.exists():
         return None
     if not path.is_file() or path.stat().st_size > 1500000:
-        raise ValueError(f'unsafe Stable catalog envelope: {profile}')
+        raise ValueError(f'unsafe {channel} catalog envelope: {profile}')
     envelope_bytes = path.read_bytes()
     envelope = json.loads(envelope_bytes)
     if (not isinstance(envelope, dict) or set(envelope) != {'schema_version', 'catalog', 'signature'}
             or type(envelope['schema_version']) is not int or envelope['schema_version'] != 1):
-        raise ValueError(f'invalid Stable catalog envelope: {profile}')
+        raise ValueError(f'invalid {channel} catalog envelope: {profile}')
     raw = base64.b64decode(envelope['catalog'], validate=True)
     signature = base64.b64decode(envelope['signature'], validate=True)
     verify(raw, signature, public)
     catalog = json.loads(raw)
-    validate_catalog(catalog, 'stable')
+    validate_catalog(catalog, channel)
     if not catalog['models']:
         return None
-    if catalog.get('channel') != 'stable' or any(
+    if catalog.get('channel') != channel or any(
             model.get('installationProfile') != profile for model in catalog['models']):
-        raise ValueError(f'Stable catalog does not identify its channel and profile: {profile}')
+        raise ValueError(f'{channel} catalog does not identify its channel and profile: {profile}')
     return raw, signature, envelope_bytes
 
 
@@ -186,6 +187,7 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
     prepared = {}
     edge_catalogs = {}
     stable_catalogs = {}
+    rc_catalogs = {}
     receipt = {'schema': 1, 'source_revision': source_revision, 'source_catalog_schemas': [],
                'output_catalog_schema': 5, 'release_tag': release_tag, 'profiles': {}}
     stable_inputs = {}
@@ -195,6 +197,7 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
     for profile in profiles:
         directory = source/'Profiles'/profile
         stable_catalogs[profile] = read_stable_catalog(directory, profile, public)
+        rc_catalogs[profile] = read_stable_catalog(directory, profile, public, 'rc')
         if stable_source is not None:
             baseline = prepare_stable_baseline(stable_source, profile, stable_release_tag, public, now, issued)
             if baseline is not None:
@@ -341,12 +344,13 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
         return (json.dumps({'schemaVersion': 5, 'sequence': now, 'issuedAt': issued,
                             'channel': channel, 'models': []}, indent=2) + '\n').encode()
 
-    def write_stable_and_rc(directory, stable):
+    def write_stable_and_rc(directory, stable, rc):
         for channel in EMPTY_CHANNELS:
             target = directory/'channels'/channel
             target.mkdir(parents=True)
-            if channel == 'stable' and stable is not None:
-                raw, signature, envelope_bytes = stable
+            published = stable if channel == 'stable' else rc
+            if published is not None:
+                raw, signature, envelope_bytes = published
             else:
                 raw, signature, envelope_bytes = empty_catalog(channel), None, None
             (target/'catalog.json').write_bytes(raw)
@@ -386,7 +390,7 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
             legacy = directory/'channels/edge'
             legacy.mkdir(parents=True)
             (legacy/'catalog.signed.json').write_bytes((channel/'catalog.signed.json').read_bytes())
-            write_stable_and_rc(directory, stable_catalogs[profile])
+            write_stable_and_rc(directory, stable_catalogs[profile], rc_catalogs[profile])
             edge = directory/'channels/edge-alpha'
             edge.mkdir(parents=True)
             if profile in edge_catalogs:
@@ -407,7 +411,12 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
             (edge/'catalog.signed.json').write_text(json.dumps({
                 'schema_version': 1, 'catalog': base64.b64encode(raw).decode(),
                 'signature': base64.b64encode(signature).decode()}, separators=(',', ':')) + '\n')
-        write_stable_and_rc(staged, stable_catalogs['fedora-gnome'])
+        write_stable_and_rc(staged, stable_catalogs['fedora-gnome'], rc_catalogs['fedora-gnome'])
+        receipt_rc = source/'rc-promotion.json'
+        if receipt_rc.exists() or receipt_rc.is_symlink():
+            if receipt_rc.is_symlink() or not receipt_rc.is_file() or receipt_rc.stat().st_size > 1048576:
+                raise ValueError('unsafe Beta promotion record')
+            (staged/'rc-promotion.json').write_bytes(receipt_rc.read_bytes())
         for name in ('release.json', 'trust-root.ed25519.pub'):
             content = (source/name).read_bytes()
             (staged/name).write_bytes(channel_descriptor(content) if name == 'release.json' else content)
