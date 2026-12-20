@@ -88,6 +88,12 @@ class PromoteRCTests(unittest.TestCase):
                     REVISION, now=1797800000, **arguments)
         return self.root/output
 
+    def expected(self, **changes):
+        values = {'label': 'beta.1', 'source_revision': REVISION, 'installer_release_tag': None,
+                  'allow_older': False}
+        values.update(changes)
+        return values
+
     def served(self, path):
         envelope = json.loads(path.read_text())
         raw = base64.b64decode(envelope['catalog'])
@@ -97,7 +103,8 @@ class PromoteRCTests(unittest.TestCase):
     def test_beta_serves_the_exact_testing_set_signed_for_rc(self):
         before = self.snapshot(self.site)
         signed = self.sign(installer_release_tag='v0.2.0-beta.1')
-        module.apply(signed, self.root/'source', self.models, self.site)
+        module.apply(signed, self.root/'source', self.models, self.site,
+                     self.expected(installer_release_tag='v0.2.0-beta.1'))
         after = self.snapshot(self.site)
         changed = {str(path) for path in after if before.get(path) != after[path]}
         self.assertEqual(changed, {f'Profiles/{p}/channels/rc/{n}' for p in PROFILES
@@ -122,9 +129,9 @@ class PromoteRCTests(unittest.TestCase):
         signed = self.sign()
         rc = self.served(signed/'Profiles/arch-kde/channels/rc/catalog.signed.json')
         self.assertEqual(rc['sequence'], 1797900001)
-        module.apply(signed, self.root/'source', self.models, self.site)
+        module.apply(signed, self.root/'source', self.models, self.site, self.expected())
         with self.assertRaisesRegex(ValueError, 'does not advance'):
-            module.apply(signed, self.root/'source', self.models, self.site)
+            module.apply(signed, self.root/'source', self.models, self.site, self.expected())
 
     def test_incomplete_or_foreign_testing_sets_are_refused(self):
         cases = {
@@ -154,7 +161,7 @@ class PromoteRCTests(unittest.TestCase):
         (directory/'catalog.signed.json').write_bytes(self.envelope(raw, signature))
         before = self.snapshot(self.site)
         with self.assertRaisesRegex(ValueError, 'not the selected Testing delivery set'):
-            module.apply(signed, self.root/'source', self.models, self.site)
+            module.apply(signed, self.root/'source', self.models, self.site, self.expected())
         self.assertEqual(self.snapshot(self.site), before)
 
     def test_apply_refuses_an_unauthenticated_beta_catalog(self):
@@ -168,7 +175,7 @@ class PromoteRCTests(unittest.TestCase):
         (directory/'catalog.signed.json').write_bytes(
             module.envelope_bytes(raw, (directory/'catalog.json.sig').read_bytes()))
         with self.assertRaises(subprocess.CalledProcessError):
-            module.apply(signed, self.root/'source', self.models, self.site)
+            module.apply(signed, self.root/'source', self.models, self.site, self.expected())
 
     def test_sign_refuses_another_key_and_bad_inputs(self):
         other = self.root/'other.pem'
@@ -182,6 +189,69 @@ class PromoteRCTests(unittest.TestCase):
                 module.sign(self.root/'source', self.models, self.site, self.key, self.root/'o2', label,
                             revision, tag)
 
+    def test_apply_is_bound_to_the_dispatch_inputs(self):
+        signed = self.sign(installer_release_tag='v0.2.0-beta.1')
+        before = self.snapshot(self.site)
+        for change in ({'label': 'beta.2'}, {'source_revision': 'b'*40}, {'installer_release_tag': None},
+                       {'allow_older': True}):
+            with self.subTest(change), self.assertRaisesRegex(ValueError, 'another'):
+                module.apply(signed, self.root/'source', self.models, self.site,
+                             self.expected(**{'installer_release_tag': 'v0.2.0-beta.1', **change}))
+        self.assertEqual(self.snapshot(self.site), before)
+
+    def write_root_rc(self, sequence):
+        root = self.site/'channels/rc'
+        root.mkdir(parents=True, exist_ok=True)
+        empty = json.dumps({'schemaVersion': 5, 'sequence': sequence, 'issuedAt': 'x',
+                            'channel': 'rc', 'models': []}).encode()
+        (root/'catalog.signed.json').write_bytes(self.envelope(empty))
+
+    def test_the_root_fallback_raises_the_fedora_gnome_floor(self):
+        self.write_root_rc(1797950000)
+        signed = self.sign()
+        rc = self.served(signed/'Profiles/fedora-gnome/channels/rc/catalog.signed.json')
+        self.assertEqual(rc['sequence'], 1797950001)
+        self.assertEqual(self.served(signed/'Profiles/arch-kde/channels/rc/catalog.signed.json')['sequence'],
+                         1797800000)
+        # A root copy that moved past the signed sequence blocks adoption.
+        self.write_root_rc(1797960000)
+        with self.assertRaisesRegex(ValueError, 'does not advance'):
+            module.apply(signed, self.root/'source', self.models, self.site, self.expected())
+
+    def test_the_root_fallback_must_authenticate(self):
+        self.write_root_rc(1)
+        path = self.site/'channels/rc/catalog.signed.json'
+        envelope = json.loads(path.read_text())
+        envelope['signature'] = base64.b64encode(b'\x00'*64).decode()
+        path.write_text(json.dumps(envelope))
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.sign()
+
+    def older_source(self):
+        source = self.root/'source'
+        shutil.copytree(self.site, source)
+        self.write_profile(source, 'arch-kde', self.catalog_for('arch-kde', sequence=1797600000))
+
+    def test_an_older_testing_set_needs_allow_older_and_records_it(self):
+        self.older_source()
+        with self.assertRaisesRegex(ValueError, 'allow-older'):
+            self.sign()
+        signed = self.sign(output='older', allow_older=True)
+        receipt = json.loads((signed/'rc-promotion.json').read_text())
+        self.assertIs(receipt['allow_older'], True)
+        self.assertEqual(receipt['profiles']['arch-kde']['testing_sequence'], 1797600000)
+        module.apply(signed, self.root/'source', self.models, self.site, self.expected(allow_older=True))
+
+    def test_beta_never_moves_to_a_set_older_than_its_current_source(self):
+        signed = self.sign()
+        module.apply(signed, self.root/'source', self.models, self.site, self.expected())
+        older = self.root/'older-source'
+        shutil.copytree(self.site, older)
+        self.write_profile(older, 'arch-kde', self.catalog_for('arch-kde', sequence=1797600000))
+        with self.assertRaisesRegex(ValueError, 'served Beta came from'):
+            module.sign(older, self.models, self.site, self.key, self.root/'o3', 'beta.2', REVISION,
+                        now=1797900000, allow_older=True)
+
     def test_workflow_signs_without_write_access_and_adopts_without_the_key(self):
         workflow = yaml.safe_load((ROOT/'.github/workflows/promote-rc.yml').read_text())
         sign, adopt = workflow['jobs']['sign'], workflow['jobs']['adopt']
@@ -194,6 +264,13 @@ class PromoteRCTests(unittest.TestCase):
         self.assertEqual(adopt['concurrency']['group'], 'distribution-profile-adoption')
         self.assertIs(adopt['concurrency']['cancel-in-progress'], False)
         self.assertEqual(adopt['steps'][-1].get('if'), "steps.record.outputs.changed == 'true'")
+        apply_step = next(step for step in adopt['steps'] if step.get('name') == 'Authenticate and apply the Beta catalogs')
+        self.assertEqual(apply_step['env']['LABEL'], '${{ inputs.label }}')
+        self.assertEqual(apply_step['env']['REQUESTED_REVISION'], '${{ inputs.testing-revision }}')
+        self.assertEqual(apply_step['env']['DISPATCH_SHA'], '${{ github.sha }}')
+        self.assertEqual(apply_step['env']['INSTALLER_TAG'], '${{ inputs.installer-release-tag }}')
+        self.assertEqual(apply_step['env']['ALLOW_OLDER'], '${{ inputs.allow-older }}')
+        self.assertNotIn('source-revision"', apply_step['run'])
 
 
 if __name__ == '__main__':

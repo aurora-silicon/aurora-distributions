@@ -131,16 +131,47 @@ def testing_set(source, models_manifest, public):
     return result
 
 
-def served_rc_sequence(current, profile, public):
-    path = current/'Profiles'/profile/'channels/rc/catalog.signed.json'
+def _served_sequence(path, channel, public, label):
     if not path.exists() and not path.is_symlink():
         return 0
     raw, _ = read_envelope(path, public)
     catalog = json.loads(raw)
-    validate_catalog(catalog, 'rc')
-    if catalog.get('channel') != 'rc':
-        raise ValueError(f'{profile}: served Beta catalog does not declare rc')
+    validate_catalog(catalog, channel)
+    if catalog.get('channel') != channel:
+        raise ValueError(f'{label}: served catalog does not declare {channel}')
     return catalog['sequence']
+
+
+def served_rc_sequence(current, profile, public):
+    """The Beta rollback floor for `profile`: the highest sequence among every
+    authenticated served copy adoption overwrites (the Fedora GNOME profile is
+    also served as the root fallback)."""
+    paths = [current/'Profiles'/profile/'channels/rc/catalog.signed.json']
+    if profile == ROOT_PROFILE:
+        paths.append(current/'channels/rc/catalog.signed.json')
+    return max(_served_sequence(path, 'rc', public, profile) for path in paths)
+
+
+def served_testing_sequence(current, profile, public):
+    return _served_sequence(current/'Profiles'/profile/'channels/testing/catalog.signed.json',
+                            'testing', public, profile)
+
+
+def previous_promotion(current):
+    """Per-profile Testing sequences the served Beta was promoted from."""
+    path = current/RECEIPT
+    if not path.exists() and not path.is_symlink():
+        return {}
+    receipt = json.loads(_bounded(path, 1048576))
+    if receipt.get('schema') != 1 or receipt.get('channel') != 'rc':
+        raise ValueError('invalid served Beta promotion record')
+    floors = {}
+    for profile, record in receipt.get('profiles', {}).items():
+        sequence = record.get('testing_sequence', 0)
+        if type(sequence) is not int or sequence < 0:
+            raise ValueError('invalid served Beta promotion record')
+        floors[profile] = sequence
+    return floors
 
 
 def beta_catalog(testing, sequence, issued, installer_release_tag):
@@ -154,6 +185,17 @@ def beta_catalog(testing, sequence, issued, installer_release_tag):
     return catalog
 
 
+def check_source_age(sources, current, public, allow_older):
+    """Never promote a Testing set older than the one the served Beta came
+    from; older than main's current Testing needs an explicit allow_older."""
+    promoted = previous_promotion(current)
+    for profile, (_, testing) in sources.items():
+        if testing['sequence'] < promoted.get(profile, 0):
+            raise ValueError(f'{profile}: Testing set is older than the one the served Beta came from')
+        if not allow_older and testing['sequence'] < served_testing_sequence(current, profile, public):
+            raise ValueError(f'{profile}: Testing set is older than main\'s Testing; pass allow-older to promote it')
+
+
 def check_inputs(label, source_revision, installer_release_tag):
     if LABEL.fullmatch(label or '') is None:
         raise ValueError('label must be beta.N or rc.N')
@@ -164,7 +206,7 @@ def check_inputs(label, source_revision, installer_release_tag):
 
 
 def sign(source, models_manifest, current, signing_key, output, label, source_revision,
-         installer_release_tag=None, now=None):
+         installer_release_tag=None, now=None, allow_older=False):
     check_inputs(label, source_revision, installer_release_tag)
     if output.exists():
         raise ValueError('output must be new')
@@ -175,10 +217,12 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
     sources = testing_set(source, models_manifest, public)
     if set(profiles_of(current)) != set(sources):
         raise ValueError('the Testing set at the source revision names other profiles than main serves')
+    check_source_age(sources, current, public, allow_older)
     now = int(time.time()) if now is None else now
     issued = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     receipt = {'schema': 1, 'channel': 'rc', 'label': label, 'source_revision': source_revision,
-               'installer_release_tag': installer_release_tag, 'profiles': {}}
+               'installer_release_tag': installer_release_tag, 'allow_older': bool(allow_older),
+               'profiles': {}}
     with tempfile.TemporaryDirectory(prefix='aurora-rc-', dir=output.parent) as temporary:
         staged = Path(temporary)/'signed'
         for profile, (testing_raw, testing) in sources.items():
@@ -198,7 +242,8 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
             receipt['profiles'][profile] = {
                 'testing_catalog_sha256': hashlib.sha256(testing_raw).hexdigest(),
                 'rc_catalog_sha256': hashlib.sha256(raw).hexdigest(),
-                'sequence': sequence, 'models': len(testing['models'])}
+                'sequence': sequence, 'testing_sequence': testing['sequence'],
+                'models': len(testing['models'])}
         root = staged/'channels/rc'
         root.mkdir(parents=True)
         for name in ('catalog.json', 'catalog.json.sig', 'catalog.signed.json'):
@@ -208,15 +253,26 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
     print(f'Signed Beta ({label}) catalogs for {len(sources)} profiles from Testing at {source_revision}')
 
 
-def apply(signed, source, models_manifest, current):
-    """Authenticate the signed Beta set and write only the rc channel paths into `current`."""
+def apply(signed, source, models_manifest, current, expected):
+    """Authenticate the signed Beta set and write only the rc channel paths into `current`.
+
+    `expected` holds the dispatch inputs (label, source_revision,
+    installer_release_tag, allow_older); the signed receipt must name exactly
+    them, and `source` must be that revision's tree.
+    """
     public = pinned_public()
     receipt = json.loads(_bounded(signed/RECEIPT))
     check_inputs(receipt.get('label'), receipt.get('source_revision'), receipt.get('installer_release_tag'))
+    for key in ('label', 'source_revision', 'installer_release_tag', 'allow_older'):
+        if receipt.get(key) != expected.get(key):
+            raise ValueError(f'the signed Beta set was made for another {key} than this dispatch requested')
     sources = testing_set(source, models_manifest, public)
     profiles = set(profiles_of(current))
     if receipt.get('channel') != 'rc' or set(receipt.get('profiles', {})) != profiles or set(sources) != profiles:
         raise ValueError('the signed Beta set does not cover exactly the profiles main serves')
+    promoted = previous_promotion(current)
+    if any(testing['sequence'] < promoted.get(profile, 0) for profile, (_, testing) in sources.items()):
+        raise ValueError('the Testing set is older than the one the served Beta came from')
     writes = []
     for profile in sorted(profiles):
         directory = signed/'Profiles'/profile/'channels/rc'
@@ -228,8 +284,9 @@ def apply(signed, source, models_manifest, current):
         testing_raw, testing = sources[profile]
         record = receipt['profiles'][profile]
         stripped = {key: value for key, value in catalog.items() if key not in RESIGNED_FIELDS}
-        expected = {key: value for key, value in testing.items() if key not in RESIGNED_FIELDS}
-        if (catalog.get('channel') != 'rc' or stripped != expected
+        wanted_fields = {key: value for key, value in testing.items() if key not in RESIGNED_FIELDS}
+        if (catalog.get('channel') != 'rc' or stripped != wanted_fields
+                or record.get('testing_sequence') != testing['sequence']
                 or record.get('testing_catalog_sha256') != hashlib.sha256(testing_raw).hexdigest()
                 or record.get('rc_catalog_sha256') != hashlib.sha256(raw).hexdigest()
                 or record.get('sequence') != catalog['sequence']):
@@ -270,11 +327,19 @@ if __name__ == '__main__':
     commands.choices['sign'].add_argument('--output', type=Path, required=True)
     commands.choices['sign'].add_argument('--label', required=True)
     commands.choices['sign'].add_argument('--source-revision', required=True)
-    commands.choices['sign'].add_argument('--installer-release-tag')
+    for name in ('sign', 'apply'):
+        commands.choices[name].add_argument('--installer-release-tag')
+        commands.choices[name].add_argument('--allow-older', action='store_true')
     commands.choices['apply'].add_argument('--signed', type=Path, required=True)
+    commands.choices['apply'].add_argument('--label', required=True)
+    commands.choices['apply'].add_argument('--source-revision', required=True)
     arguments = parser.parse_args()
     if arguments.command == 'sign':
         sign(arguments.source, arguments.models, arguments.current, arguments.signing_key, arguments.output,
-             arguments.label, arguments.source_revision, arguments.installer_release_tag or None)
+             arguments.label, arguments.source_revision, arguments.installer_release_tag or None,
+             allow_older=arguments.allow_older)
     else:
-        apply(arguments.signed, arguments.source, arguments.models, arguments.current)
+        apply(arguments.signed, arguments.source, arguments.models, arguments.current,
+              {'label': arguments.label, 'source_revision': arguments.source_revision,
+               'installer_release_tag': arguments.installer_release_tag or None,
+               'allow_older': arguments.allow_older})

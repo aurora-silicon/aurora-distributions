@@ -13,6 +13,10 @@ on:
         description: Optional published installer release the Beta catalogs link to (vX.Y.Z or vX.Y.Z-(alpha|beta|rc).N)
         required: false
         default: ''
+      allow-older:
+        description: Promote a Testing set older than main's current Testing (recorded in rc-promotion.json)
+        type: boolean
+        default: false
 permissions: {}
 defaults:
   run:
@@ -66,6 +70,7 @@ jobs:
           SIGNING_KEY: ${{ secrets.INSTALLER_CATALOG_SIGNING_KEY }}
           LABEL: ${{ inputs.label }}
           INSTALLER_TAG: ${{ inputs.installer-release-tag }}
+          ALLOW_OLDER: ${{ inputs.allow-older }}
         run: |
           set -euo pipefail
           umask 077
@@ -81,12 +86,12 @@ jobs:
           PY
           tag=()
           [[ -z $INSTALLER_TAG ]] || tag=(--installer-release-tag "$INSTALLER_TAG")
+          [[ $ALLOW_OLDER != true ]] || tag+=(--allow-older)
           python3 scripts/promote-rc.py sign \
             --source "$RUNNER_TEMP/source/site/installer" \
             --models "$RUNNER_TEMP/source/keys/supported-models.json" \
             --current site/installer --signing-key "$key" --output "$RUNNER_TEMP/rc" \
             --label "$LABEL" --source-revision "$SOURCE_REVISION" "${tag[@]}"
-          echo "$SOURCE_REVISION" > "$RUNNER_TEMP/rc/source-revision"
           tar -czf "$RUNNER_TEMP/signed-rc.tar.gz" -C "$RUNNER_TEMP/rc" .
           cat "$RUNNER_TEMP/rc/rc-promotion.json" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -117,17 +122,28 @@ jobs:
           name: signed-rc
           path: ${{ runner.temp }}/artifact
       - name: Authenticate and apply the Beta catalogs
+        env:
+          # Adoption is bound to this dispatch's own inputs, never to values
+          # read from the artifact: the signed receipt must name exactly these.
+          LABEL: ${{ inputs.label }}
+          REQUESTED_REVISION: ${{ inputs.testing-revision }}
+          DISPATCH_SHA: ${{ github.sha }}
+          INSTALLER_TAG: ${{ inputs.installer-release-tag }}
+          ALLOW_OLDER: ${{ inputs.allow-older }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/rc" "$RUNNER_TEMP/source"
           tar -xzf "$RUNNER_TEMP/artifact/signed-rc.tar.gz" -C "$RUNNER_TEMP/rc"
-          revision=$(cat "$RUNNER_TEMP/rc/source-revision")
+          revision=${REQUESTED_REVISION:-$DISPATCH_SHA}
           [[ $revision =~ ^[0-9a-f]{40}$ ]] || { echo 'invalid source revision' >&2; exit 1; }
           git merge-base --is-ancestor "$revision" HEAD || { echo 'source revision is not on main' >&2; exit 1; }
           git archive "$revision" site/installer keys/supported-models.json | tar -x -C "$RUNNER_TEMP/source"
+          bound=(--label "$LABEL" --source-revision "$revision")
+          [[ -z $INSTALLER_TAG ]] || bound+=(--installer-release-tag "$INSTALLER_TAG")
+          [[ $ALLOW_OLDER != true ]] || bound+=(--allow-older)
           python3 scripts/promote-rc.py apply --signed "$RUNNER_TEMP/rc" \
             --source "$RUNNER_TEMP/source/site/installer" \
-            --models "$RUNNER_TEMP/source/keys/supported-models.json" --current site/installer
+            --models "$RUNNER_TEMP/source/keys/supported-models.json" --current site/installer "${bound[@]}"
           bash scripts/verify-catalogs
           # Only the rc channel paths and the promotion record may change.
           unexpected=$(git status --porcelain=v1 --untracked-files=all \
