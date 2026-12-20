@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('adopt_set65', ROOT / 'scripts/adopt-set.py')
@@ -147,6 +148,35 @@ class AdoptSet65Tests(unittest.TestCase):
         manifest['stage1_caution'].pop('apple,j813')
         path.write_text(json.dumps(manifest))
         self.assert_rejected_before_manifest_change(self.items, 'drops an existing')
+
+    def test_incomplete_site_backup_leaves_manifest_and_catalog_untouched(self):
+        def fail_backup(source, destination, **kwargs):
+            destination.mkdir()
+            (destination / 'partial').write_bytes(b'incomplete')
+            raise OSError('site backup failed')
+
+        with patch.object(module.shutil, 'copytree', side_effect=fail_backup):
+            with self.assertRaisesRegex(OSError, 'site backup failed'):
+                module.adopt_set(self.items, 'models65', self.root, self.fake_run)
+        self.assertFalse(self.calls)
+        self.assertEqual((self.installer / 'catalog.json').read_bytes(), self.root_before)
+        self.assertEqual((self.root / 'keys/supported-models.json').read_bytes(), self.public_before)
+
+    def test_partial_manifest_copy_rolls_back_before_first_delivery(self):
+        copyfile = module.shutil.copyfile
+
+        def fail_copy(source, destination, **kwargs):
+            if destination != self.root / 'keys/supported-models.json':
+                return copyfile(source, destination, **kwargs)
+            destination.write_bytes(b'incomplete')
+            raise OSError('manifest copy failed')
+
+        with patch.object(module.shutil, 'copyfile', side_effect=fail_copy):
+            with self.assertRaisesRegex(OSError, 'manifest copy failed'):
+                module.adopt_set(self.items, 'models65', self.root, self.fake_run)
+        self.assertFalse(self.calls)
+        self.assertEqual((self.root / 'keys/supported-models.json').read_bytes(), self.public_before)
+        self.assertEqual((self.installer / 'catalog.json').read_bytes(), self.root_before)
 
     def test_failed_delivery_authentication_prevents_final_catalog_gate(self):
         def failed(command, check):
