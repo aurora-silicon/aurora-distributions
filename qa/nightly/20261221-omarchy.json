@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "scope": "nightly-adoption",
+  "profiles": {
+    "omarchy-hyprland": {
+      "repository": "aurora-silicon/omarchy-aurora",
+      "tag": "payload-omarchy-hyprland-50652176328",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J313",
+          "evidence": "Nightly adoption only: payload gate verified (U-Boot g e03891d1dcb8, kernel 7.3.0-1-83, ALARM testing-20261220.7, ALARM-CHAIN 2026-12-21 04:40 AEDT); hosted VM gate passed (2 boots, owner wizard, wrong-password rejection, Hyprland); hardware first boot of payload-omarchy-hyprland-50652176328 not yet recorded",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J473",
+          "evidence": "Nightly adoption only: payload gate verified (U-Boot g e03891d1dcb8, kernel 7.3.0-1-83, ALARM testing-20261220.7, ALARM-CHAIN 2026-12-21 04:40 AEDT); hosted VM gate passed (2 boots, owner wizard, wrong-password rejection, Hyprland); hardware first boot of payload-omarchy-hyprland-50652176328 not yet recorded",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J615",
+          "evidence": "Nightly adoption only: payload gate verified (U-Boot g e03891d1dcb8, kernel 7.3.0-1-83, ALARM testing-20261220.7, ALARM-CHAIN 2026-12-21 04:40 AEDT); hosted VM gate passed (2 boots, owner wizard, wrong-password rejection, Hyprland); hardware first boot of payload-omarchy-hyprland-50652176328 not yet recorded",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J713",
+          "evidence": "Nightly adoption only: payload gate verified (U-Boot g e03891d1dcb8, kernel 7.3.0-1-83, ALARM testing-20261220.7, ALARM-CHAIN 2026-12-21 04:40 AEDT); hosted VM gate passed (2 boots, owner wizard, wrong-password rejection, Hyprland); hardware first boot of payload-omarchy-hyprland-50652176328 not yet recorded",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J704",
+          "evidence": "Nightly adoption only: payload gate verified (U-Boot g e03891d1dcb8, kernel 7.3.0-1-83, ALARM testing-20261220.7, ALARM-CHAIN 2026-12-21 04:40 AEDT); hosted VM gate passed (2 boots, owner wizard, wrong-password rejection, Hyprland); hardware first boot of payload-omarchy-hyprland-50652176328 not yet recorded",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J700",
+          "evidence": "Nightly adoption only: payload gate verified (U-Boot g e03891d1dcb8, kernel 7.3.0-1-83, ALARM testing-20261220.7, ALARM-CHAIN 2026-12-21 04:40 AEDT); hosted VM gate passed (2 boots, owner wizard, wrong-password rejection, Hyprland); hardware first boot of payload-omarchy-hyprland-50652176328 not yet recorded",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J873g",
+          "evidence": "Nightly adoption only: payload gate verified (U-Boot g e03891d1dcb8, kernel 7.3.0-1-83, ALARM testing-20261220.7, ALARM-CHAIN 2026-12-21 04:40 AEDT); hosted VM gate passed (2 boots, owner wizard, wrong-password rejection, Hyprland); hardware first boot of payload-omarchy-hyprland-50652176328 not yet recorded",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        }
+      }
+    }
+  }
+}
