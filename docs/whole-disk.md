@@ -4,7 +4,7 @@ Aurora normally lives beside macOS. If you don't want macOS at all, for example 
 
 **Read this whole page first. This can't be undone.** It deletes macOS, every macOS app and every file you kept in macOS. The only way back is to erase the Mac completely and restore it (see "Getting macOS back").
 
-**Status: preview.** The tools are tested on disk images and read-only on a real Mac. The deletion has not been run on a real Mac yet, and the commands below come with Aurora Installer and the Aurora packages only once [aurora-installer#185](https://github.com/aurora-silicon/aurora-installer/pull/185) is merged and packaged. Wait for this line to change unless you're comfortable restoring your Mac yourself.
+**Status: preview, not part of Aurora Installer 0.2.0 Beta 1.** The tools ([aurora-installer#185](https://github.com/aurora-silicon/aurora-installer/pull/185)) are tested on disk images and read-only on a real Mac. The deletion has not been run on a real Mac yet, and the Fedora and Debian packages do not ship `aurora-whole-disk` yet. Wait for this line to change unless you're comfortable restoring your Mac yourself.
 
 ## What changes
 

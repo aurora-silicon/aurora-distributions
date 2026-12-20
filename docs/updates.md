@@ -1,9 +1,10 @@
 # How Aurora updates reach installed Macs
 
-This is the overview for all three distributions. Each distribution repository has its own runbook in
-`docs/updates.md` ([ALARM](https://github.com/aurora-silicon/alarm-aurora/blob/main/docs/updates.md),
+This is the overview for the four distributions. Each distribution repository has its own runbook
+([ALARM](https://github.com/aurora-silicon/alarm-aurora/blob/main/docs/updates.md),
 [Fedora](https://github.com/aurora-silicon/fedora-aurora/blob/main/docs/updates.md),
-[NixOS](https://github.com/aurora-silicon/nixos-aurora/blob/main/docs/updates.md)).
+[NixOS](https://github.com/aurora-silicon/nixos-aurora/blob/main/docs/updates.md),
+[Debian](https://github.com/aurora-silicon/debian-aurora#the-apt-repository)).
 
 ## The pipeline
 
@@ -39,6 +40,10 @@ site. Nothing runs outside GitHub.
 | Arch Linux ARM | `aurorasilicon.org/alarm-aurora/testing/aarch64` | `…/stable/aarch64` | a copy of one signed snapshot release (`testing-YYYYMMDD.N`) |
 | Fedora | `aurorasilicon.org/fedora-aurora/44/testing/aarch64` | `…/44/stable/aarch64` | the signed metadata of one snapshot; RPMs stay at that release's URLs |
 | NixOS | Git ref `channel-testing` | Git ref `channel-stable` | a nixos-aurora commit whose outputs are in the one signed cache, `aurorasilicon.org/nixos-aurora/cache` |
+| Debian | `aurorasilicon.org/debian-aurora/testing`, suite `aurora` | `…/stable`, suite `aurora-stable` | the signed apt repository of one snapshot release (`testing-YYYYMMDD.N`) |
+
+Today every distribution serves only its Testing channel; Stable (and Edge) appear when their first snapshot
+is promoted or adopted.
 
 Promotion copies already-signed bytes to the stable path (ALARM, Fedora) or moves the stable ref (NixOS).
 Nothing is rebuilt or re-signed, so stable receives exactly what testing users ran. A snapshot can be
@@ -46,17 +51,18 @@ promoted only if testing has served it, and only after `STABLE_MIN_SOAK_HOURS`.
 
 ## What installed systems do today
 
-| | ALARM | Fedora | NixOS |
-|---|---|---|---|
-| Feed | `[aurora]` in `/etc/pacman.conf`, `Server = …/testing/aarch64`, `SigLevel = Required DatabaseRequired` | `/etc/yum.repos.d/aurora.repo`, `baseurl=…/44/testing/aarch64`, `gpgcheck=1`, `repo_gpgcheck=1` | `extra-substituters` = the Aurora cache, `extra-trusted-public-keys` = `aurora-nixos-1:…` |
-| Trust | Aurora key locally signed at build; `aurora-keyring` package | `/etc/pki/rpm-gpg/RPM-GPG-KEY-aurora` (no package owns it) | key compiled into the system from `keys/cache.pub` |
-| Follows | testing | testing | the Git ref `channel-testing`; `flake.lock` pins the installed commit until `sudo aurora-update` (images before Alpha 10 pin one commit until the one-time edit in nixos-aurora `docs/updates.md`) |
-| Kernel or aura update | pacman hook runs `update-aura` (`update-m1n1` on older installs): aura + every DTB of the newest kernel + U-Boot into the ESP Stage 2; mkinitcpio rebuilds the initramfs | `kernel-install` runs dracut and `update-aura` (RPM triggers on the aura and U-Boot paths) | every rebuild runs `aurora-install-stage2`: the same aura + every DTB + U-Boot file, checked at build and install time, written only when it changes, previous kept as `m1n1/boot.bin.old` |
-| Device firmware | read from the ESP at boot by the initramfs hook; never redistributed | same (dracut module) | same (initrd service) |
+| | ALARM | Fedora | NixOS | Debian |
+|---|---|---|---|---|
+| Feed | `[aurora]` in `/etc/pacman.conf`, `Server = …/testing/aarch64`, `SigLevel = Required DatabaseRequired` | `/etc/yum.repos.d/aurora.repo`, `baseurl=…/44/testing/aarch64`, `gpgcheck=1`, `repo_gpgcheck=1` | `extra-substituters` = the Aurora cache, `extra-trusted-public-keys` = `aurora-nixos-1:…` | `/etc/apt/sources.list.d/aurora.sources`, `URIs: …/debian-aurora/testing`, `Suites: aurora`; Debian's own packages from live Debian testing |
+| Trust | Aurora key locally signed at build; `aurora-keyring` package | `/etc/pki/rpm-gpg/RPM-GPG-KEY-aurora`, owned by `aurora-repos` | key compiled into the system from `keys/cache.pub` | `aurora-archive-keyring` package; its `aurora.pref` pins `o=Aurora Silicon` at 995 |
+| Follows | testing | testing | the Git ref `channel-testing`; `flake.lock` pins the installed commit until `sudo aurora-update` (images before Alpha 10 pin one commit until the one-time edit in nixos-aurora `docs/updates.md`) | testing |
+| Kernel or aura update | pacman hook runs `update-aura` (`update-m1n1` on older installs): aura + every DTB of the newest kernel + U-Boot into the ESP Stage 2; mkinitcpio rebuilds the initramfs | `kernel-install` runs dracut and `update-aura` (RPM triggers on the aura and U-Boot paths) | every rebuild runs `aurora-install-stage2`: the same aura + every DTB + U-Boot file, checked at build and install time, written only when it changes, previous kept as `m1n1/boot.bin.old` | `/etc/kernel/postinst.d/zz-aurora-update-aura` and dpkg triggers on `/usr/lib/aurora-boot` run `update-aura`; dracut rebuilds the initramfs |
+| Device firmware | read from the ESP at boot by the initramfs hook; never redistributed | same (dracut module) | same (initrd service) | same (dracut module) |
 
 Every image follows testing; stable is chosen at image build time (below). Nothing upgrades unattended on
-any distribution. The installer's own channels (`stable`, `rc`, `testing`, `edge` in `aurora-installer/macOS/Release/release.json`, default
-`testing`) choose installer catalogs, not package feeds.
+any distribution. The installer's own channels (`stable`, `rc`, `testing`, `edge` in `aurora-installer/macOS/Release/release.json`,
+shown as Stable, Beta, Nightly and Edge) choose installer catalogs, not package feeds: a Beta install and a Nightly install
+follow the same Testing feed. Which channel a new install uses is in [channels.md](channels.md).
 
 ## Images and the installer
 
