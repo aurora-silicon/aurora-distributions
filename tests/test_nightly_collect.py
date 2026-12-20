@@ -32,6 +32,21 @@ class NightlyCollectTests(unittest.TestCase):
             {'repository': 'aurora-silicon/nixos-aurora', 'tag': 'payload-nixos-kde-5'},
         ])
 
+    def test_never_collects_the_pre_102_omarchy_payloads(self):
+        adopted = collector.adopted_runs({'profiles': [
+            {'profile': 'omarchy-hyprland', 'run': 'https://github.com/aurora-silicon/omarchy-aurora/actions/runs/50652176328'},
+        ]})
+        releases = {'aurora-silicon/omarchy-aurora': [
+            {'tagName': 'payload-omarchy-hyprland-50676678784', 'isDraft': False},
+            {'tagName': 'payload-omarchy-hyprland-50677090612', 'isDraft': False},
+        ]}
+        self.assertEqual(collector.collect(adopted, releases), [])
+        releases['aurora-silicon/omarchy-aurora'].append(
+            {'tagName': 'payload-omarchy-hyprland-50679976983', 'isDraft': False})
+        self.assertEqual(collector.collect(adopted, releases), [
+            {'repository': 'aurora-silicon/omarchy-aurora', 'tag': 'payload-omarchy-hyprland-50679976983'},
+        ])
+
     def test_every_adopted_profile_maps_to_a_repository(self):
         import json
         builds = json.loads((ROOT / 'site/installer/profile-builds.json').read_text())
