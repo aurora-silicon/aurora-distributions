@@ -1,6 +1,6 @@
 # Installer channel identity
 
-The installer offers Stable, Release candidate, Testing (shown as Nightly) and Edge. Edge carries qualified releases built from Linux and Mesa `aurora-edge` sources; Testing carries development/prerelease deliveries. Which channel an install uses (installer#176):
+The installer offers Stable, Beta (`rc`), Nightly (`testing`) and Edge, in that menu order. Edge carries qualified releases built from Linux and Mesa `aurora-edge` sources; Testing carries development/prerelease deliveries. Which channel an install uses (installer#176):
 
 - **A new install defaults to Beta** when the selected profile's verified Beta (`rc`) catalog admits the Mac (installers built with aurora-installer#693 and later; Beta outranks Edge). Otherwise:
 - **A new install defaults to Edge** when the selected profile's Edge catalog admits the Mac and `edgeQualification.devices` proves that model (a per-device evidence digest, see [Edge trains](edge-train.md)). Otherwise it defaults to Nightly (Testing).
