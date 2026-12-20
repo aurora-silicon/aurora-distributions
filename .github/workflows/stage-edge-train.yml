@@ -102,10 +102,36 @@ jobs:
           proof="downloaded/out/$PROFILE-installer/edge-image-proof.json"
           subjects=("$archive" "$proof")
           [[ $PROFILE != omarchy-hyprland ]] || subjects+=(downloaded/out/vm-result.json)
+          IMAGE_REPO=$REPOSITORY
+          export IMAGE_REPO IMAGE_RUN
+          # Images come from GitHub-hosted runners or, with AURORA_UBICLOUD_ARM64, from
+          # Ubicloud. A self-hosted attestation passes only from the authenticated
+          # images.yml run on main whose own image job ran on a Ubicloud runner
+          # (Default group, one Ubicloud arm64 label, Ubicloud runner id name).
+          verify_image() {
+            local subject=$1 allowed
+            if gh attestation verify "$subject" --repo "$IMAGE_REPO" \
+                 --signer-workflow "$IMAGE_REPO/.github/workflows/images.yml" --source-digest "$head" \
+                 --deny-self-hosted-runners; then
+              return 0
+            fi
+            allowed=$(gh api --paginate "repos/$IMAGE_REPO/actions/runs/$IMAGE_RUN/jobs?filter=all&per_page=100" --jq \
+              '.jobs[] | select(.run_id == ($ENV.IMAGE_RUN|tonumber) and (.name | test("^image( \\([a-z0-9-]+\\))?$"))
+                 and .status == "completed" and .conclusion == "success"
+                 and .runner_group_name == "Default" and .runner_group_id == 1 and (.labels | length) == 1
+                 and (.labels[0] | IN("ubicloud-standard-16-arm", "ubicloud-standard-30-arm"))
+                 and ((.runner_name // "") | test("^gr[0-9a-z]{24}$")))
+               | "https://github.com/\($ENV.IMAGE_REPO)/actions/runs/\(.run_id)/attempts/\(.run_attempt)"')
+            [[ -n $allowed ]] || { echo "$subject: not hosted-attested and no Ubicloud image job in run $IMAGE_RUN" >&2; return 1; }
+            gh attestation verify "$subject" --repo "$IMAGE_REPO" \
+              --signer-workflow "$IMAGE_REPO/.github/workflows/images.yml" --source-digest "$head" \
+              --source-ref refs/heads/main --signer-digest "$head" --format json |
+              jq -e --arg allowed "$allowed" '[.[].verificationResult.signature.certificate
+                | select(.runnerEnvironment == "self-hosted" and (.runInvocationURI as $u | $allowed | split("\n") | index($u)))]
+                | length > 0' > /dev/null
+          }
           for subject in "${subjects[@]}"; do
-            gh attestation verify "$subject" --repo "$REPOSITORY" \
-              --signer-workflow "$REPOSITORY/.github/workflows/images.yml" --source-digest "$head" \
-              --deny-self-hosted-runners
+            verify_image "$subject"
           done
           printf '%s  %s\n' "$(cut -d' ' -f1 "$archive.sha256")" "$archive" | sha256sum -c -
           sudo apt-get update
