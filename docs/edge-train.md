@@ -33,7 +33,7 @@ Historical v2 records cover the nine Fedora, ALARM and NixOS profiles. V1 record
 
 - **Excluded:** `apple,j575d`, the Mac Studio with M3 Ultra (T6032). Its Stage 1 and iBoot have never been tried (Testing's `stage1_caution`), and no Aurora machine can produce its rows. It stays on Testing with that caution. Adding it is a one-line cohort change once a T6032 row exists.
 - **Ultra parts and desktops** are families of their own, `qualifiedBy` their laptop sibling. A laptop's suspend and restore row says little about a two-die Ultra or a desktop, so these Macs are listed on Edge without `devices` proof and default to Nightly. Once such a Mac has its own row, drop its `qualifiedBy` in a reviewed cohort change; its own row then proves it.
-- **Held:** a train can leave whole families on Testing with `"held": [...]` in `edge/train.json`. Their Macs get no Edge catalog rows and need no rows run. A family `qualifiedBy` a held family is held with it. The first train holds `t8122` and `t8122-desktop`, because the J615's GPU does not run on 27.2 firmware yet, and `t603x`, which has no machine yet.
+- **Held:** a train can leave whole families on Testing with `"held": [...]` in `edge/train.json`. Their Macs get no Edge catalog rows and need no rows run. A family `qualifiedBy` a held family is held with it. The first train holds `t8122` and `t8122-desktop`, because the J615's GPU does not run on 27.2 firmware yet. `t603x` is admitted (Dj, 20 Dec 2026): M3 Pro and M3 Max are validated on Dj's fleet, whose J516s/J516c rows qualify it.
 - **Withdrawn:** a reviewed `"withdrawn": [...]` list in `edge/train.json` takes named Macs off Edge (rows and `devices`). Adoption refuses to drop any served Mac it does not name. Rolling back is always a new train with a higher sequence; reverting the site commit does not work, because each installer's per-profile rollback floor refuses the older catalog.
 - **Rider:** `riders.t6050` is the MacBook Pro 14" M5 Pro (`apple,j714s`) on `fedora-kde` only, with the M5 gates of aurora-distributions#63. A train carries it only when `edge/train.json` lists `"riders": ["t6050"]`.
 - **Every active profile carries every cohort Mac**, ordered as the producer orders them. V1 records also carry `omarchy-hyprland`.
@@ -158,7 +158,7 @@ Every profile uses a new immutable `-edge-alpha.<n>` release, a detached report 
 | `t602x` | Joshua's M2 Max | **booked** from Sat 17:00 CST; two-part row (a Mac Studio row proves `t602x-desktop` instead, once its `qualifiedBy` is dropped) |
 | `t8140` | the Neo lane's Neo | the Neo lane's own gate |
 | `t8122` | Ryan's lab J615; satchlj's `rubra-j613` (one-shot trial boots only, offline since 11-13) | **held**: stays Nightly; the J615's GPU does not run on 27.2 firmware yet |
-| `t603x` | none | **open**: held until a machine exists |
+| `t603x` | Dj's M3 Pro (J516s) and M3 Max (J516c) | **admitted** (Dj, 20 Dec 2026); rows from Dj's fleet on the train's pair |
 
 All booked rows start after the Neo's -35 gate passes, on the pair that gate passes on. Joshua's Macs boot Omarchy's m1n1 and U-Boot, so their rows come in two parts (see "Rows in parts" above):
 1. The full Vulkan and GL CTS on their own chain, with its hashes recorded.
@@ -248,7 +248,8 @@ Use the reference Mesa:
 - Steps 2 and 4 use the package keys in each repository's `testing-signing` environment.
 
 **Decisions for Dj:**
-- `t603x`: hold it (the default), or admit it by a sibling row (`qualifiedBy`, no device proof).
-- j575d (M3 Ultra) on Edge or not.
+- Source pair (20 Dec 2026): Linux is the newest dated `aurora-edge-YYYYMMDD-HHMM` cut of `main` (lab-tested exact bytes), and Mesa is the newest `aurora-wip` pinned at a SHA. Schema v3's `main`/`aurora-wip` branches already describe this. alpha.3 (staged 2 Dec) is dropped; the next train is restaged on the post-aurora-platform#128 snapshots.
+- ~~`t603x`: hold or admit~~ Decided 20 Dec 2026: admitted on Dj's J516s/J516c rows.
+- ~~j575d (M3 Ultra) on Edge or not~~ Decided 20 Dec 2026: stays on Testing until a T6032 row exists.
 - The weekly Fedora Edge refresh cadence for Firefox security fixes.
 
