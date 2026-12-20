@@ -276,8 +276,31 @@ class Drift(unittest.TestCase):
                 patch.object(drift, 'inspect', side_effect=OSError('private error')):
             result = drift.report()
             self.assertFalse(result['ok'])
-            self.assertEqual(len(result['failures']), 36)
+            self.assertEqual(len(result['failures']), len(drift.audited_inputs()))
+            self.assertIn('ubuntu-gnome/testing', [f['image'] for f in result['failures']])
+            self.assertIn('ubuntu-minimal/testing', [f['image'] for f in result['failures']])
+            self.assertNotIn('ubuntu-kde/testing', [f['image'] for f in result['failures']])
             self.assertNotIn('private error', json.dumps(result))
+
+    def test_ubuntu_profiles_and_optional_edge_alpha_discovery(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for profile in ('ubuntu-gnome', 'ubuntu-minimal', 'fedora-gnome'):
+                for ch in ('testing', 'edge'):
+                    p = root / profile / 'channels' / ch / 'catalog.signed.json'
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text('{}')
+            with patch.object(drift, 'PROFILES', root):
+                without_alpha = drift.audited_inputs()
+                self.assertIn(('ubuntu-gnome', 'testing'), without_alpha)
+                self.assertIn(('ubuntu-gnome', 'edge'), without_alpha)
+                self.assertIn(('ubuntu-minimal', 'testing'), without_alpha)
+                self.assertNotIn(('ubuntu-gnome', 'edge-alpha'), without_alpha)
+                self.assertNotIn(('ubuntu-kde', 'testing'), without_alpha)
+                alpha = root / 'ubuntu-gnome/channels/edge-alpha/catalog.signed.json'
+                alpha.parent.mkdir(parents=True, exist_ok=True)
+                alpha.write_text('{}')
+                self.assertIn(('ubuntu-gnome', 'edge-alpha'), drift.audited_inputs())
 
     def test_baseline_failure_produces_relay_summary(self):
         with patch.object(drift, 'fleet_edge', side_effect=subprocess.CalledProcessError(1, ['gh'])):

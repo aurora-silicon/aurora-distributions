@@ -24,7 +24,9 @@ FEEDS = runpy.run_path(str(HERE / 'check-feeds.py'))
 PROFILES = HERE.parent / 'site/installer/Profiles'
 LIVE = FEEDS['SITE'] + '/aurora-distributions/installer/Profiles'
 REPOS = {'nixos': 'nixos-aurora', 'fedora': 'fedora-aurora',
-         'arch': 'alarm-aurora', 'debian': 'debian-aurora'}
+         'arch': 'alarm-aurora', 'debian': 'debian-aurora', 'ubuntu': 'ubuntu-aurora'}
+DESKTOPS = {'ubuntu': ('gnome', 'minimal')}
+DEFAULT_DESKTOPS = ('gnome', 'kde', 'minimal')
 CHANNELS = {'testing': 'testing', 'edge': 'testing', 'edge-alpha': 'edge'}
 MAX_LAG = timedelta(hours=48)
 LINUX = 'https://github.com/aurora-silicon/linux'
@@ -244,6 +246,19 @@ def inspect(profile, path, baseline):
                 boards=len(boards), offered_272=len(qualified), qualified=sorted(qualified), **result)
 
 
+def audited_inputs():
+    inputs = []
+    for dist in REPOS:
+        for desktop in DESKTOPS.get(dist, DEFAULT_DESKTOPS):
+            profile = f'{dist}-{desktop}'
+            for path in CHANNELS:
+                if path == 'edge-alpha' and not (
+                        PROFILES / profile / 'channels' / path / 'catalog.signed.json').is_file():
+                    continue
+                inputs.append((profile, path))
+    return inputs
+
+
 def audit():
     edge, time = kernel(fleet_edge())
     main, _ = kernel('main')
@@ -262,8 +277,7 @@ def audit():
             data = dict(failures=['could not verify image (' + reason + ')'])
         return dict(profile=profile, channel=path, **data)
 
-    inputs = [(f'{dist}-{desktop}', path) for dist in REPOS
-              for desktop in ('gnome', 'kde', 'minimal') for path in CHANNELS]
+    inputs = audited_inputs()
     with ThreadPoolExecutor(max_workers=4) as pool:
         rows = list(pool.map(check, inputs))
     return dict(edge=edge, main=main, merged_gpu=sorted(merged), images=rows)
