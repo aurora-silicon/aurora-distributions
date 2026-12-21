@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "scope": "nightly-adoption",
+  "profiles": {
+    "ubuntu-gnome": {
+      "repository": "aurora-silicon/ubuntu-aurora",
+      "tag": "payload-ubuntu-gnome-50700443945",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J313",
+          "evidence": "Nightly adoption only: image run 50700443945 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-gnome-50700443945 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J473",
+          "evidence": "Nightly adoption only: image run 50700443945 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-gnome-50700443945 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J615",
+          "evidence": "Nightly adoption only: image run 50700443945 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-gnome-50700443945 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J713",
+          "evidence": "Nightly adoption only: image run 50700443945 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-gnome-50700443945 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J704",
+          "evidence": "Nightly adoption only: image run 50700443945 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-gnome-50700443945 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J700",
+          "evidence": "Nightly adoption only: image run 50700443945 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-gnome-50700443945 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J873g",
+          "evidence": "Nightly adoption only: image run 50700443945 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-gnome-50700443945 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        }
+      }
+    },
+    "ubuntu-minimal": {
+      "repository": "aurora-silicon/ubuntu-aurora",
+      "tag": "payload-ubuntu-minimal-50700441209",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J313",
+          "evidence": "Nightly adoption only: image run 50700441209 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-minimal-50700441209 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J473",
+          "evidence": "Nightly adoption only: image run 50700441209 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-minimal-50700441209 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J615",
+          "evidence": "Nightly adoption only: image run 50700441209 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-minimal-50700441209 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J713",
+          "evidence": "Nightly adoption only: image run 50700441209 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-minimal-50700441209 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J704",
+          "evidence": "Nightly adoption only: image run 50700441209 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-minimal-50700441209 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J700",
+          "evidence": "Nightly adoption only: image run 50700441209 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-minimal-50700441209 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J873g",
+          "evidence": "Nightly adoption only: image run 50700441209 on Ubuntu testing-20261221.16 (ubuntu main ff0838d0); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-10-aurora, installer payload preflight); hardware first boot of payload-ubuntu-minimal-50700441209 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        }
+      }
+    }
+  }
+}
