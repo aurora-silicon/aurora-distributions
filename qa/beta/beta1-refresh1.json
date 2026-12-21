@@ -1,0 +1,885 @@
+{
+  "schema": 1,
+  "scope": "beta1-refresh1-promote-rc",
+  "complete": true,
+  "incomplete_profiles": [],
+  "note": "Hardware passes are two-boot rows of the exact payload tag; every other family is a known gap.",
+  "profiles": {
+    "fedora-kde": {
+      "repository": "aurora-silicon/fedora-aurora",
+      "tag": "payload-fedora-kde-50645910319",
+      "families": {
+        "M1": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j316s",
+          "evidence": "j316s two-boot PASS boot1 19.69 s / boot2 14.98 s (traces/installer/20261220-firstboot-qa-hw/safe-j316s-fedora-kde-50645910319/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j413",
+          "evidence": "j413 two-boot PASS boot1 16.44 s / boot2 14.34 s (traces/installer/20261220-firstboot-qa-hw/safe-j413-fedora-kde-50645910319/hw-qa-result.json); j473 two-boot PASS boot1 16.12 s / boot2 17.54 s (traces/installer/20261220-firstboot-qa-hw/safe-j473-fedora-kde-50645910319/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "also_passed": [
+            "j473"
+          ]
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 16.93 s / boot2 14.83 s (traces/installer/20261220-firstboot-qa-hw/safe-j615-fedora-kde-50645910319/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-kde-50645910319 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-kde-50645910319 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-kde-50645910319 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-kde-50645910319 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "fedora-gnome": {
+      "repository": "aurora-silicon/fedora-aurora",
+      "tag": "payload-fedora-gnome-50642176075",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-gnome-50642176075 on an M1 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-gnome-50642176075 on an M2 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this payload."
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 17.03 s / boot2 15.18 s (traces/installer/20261220-firstboot-qa-hw/safe-j615-fedora-gnome-50642176075/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-gnome-50642176075 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-gnome-50642176075 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-gnome-50642176075 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-gnome-50642176075 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "fedora-minimal": {
+      "repository": "aurora-silicon/fedora-aurora",
+      "tag": "payload-fedora-minimal-50642178723",
+      "families": {
+        "M1": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j316s",
+          "evidence": "j316s two-boot PASS boot1 12.80 s / boot2 10.56 s (traces/installer/20261220-firstboot-qa-hw/safe-j316s-fedora-minimal-50642178723/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j473",
+          "evidence": "j473 two-boot PASS boot1 14.80 s / boot2 11.32 s (traces/installer/20261220-firstboot-qa-hw/safe-j473-fedora-minimal-50642178723/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-minimal-50642178723 on an M3 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M3 Mac with this payload."
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-minimal-50642178723 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-minimal-50642178723 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-minimal-50642178723 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-fedora-minimal-50642178723 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "arch-kde": {
+      "repository": "aurora-silicon/alarm-aurora",
+      "tag": "payload-arch-kde-50648933077",
+      "families": {
+        "M1": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j316s",
+          "evidence": "j316s two-boot PASS boot1 12.37 s / boot2 9.74 s (traces/installer/20261220-firstboot-qa-hw/safe-j316s-arch-kde-50648933077/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j413",
+          "evidence": "j413 two-boot PASS boot1 13.27 s / boot2 9.67 s (traces/installer/20261220-firstboot-qa-hw/safe-j413-arch-kde-50648933077/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 11.69 s / boot2 9.42 s (traces/installer/20261220-firstboot-qa-hw/safe-j615-arch-kde-50648933077/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-kde-50648933077 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-kde-50648933077 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-kde-50648933077 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-kde-50648933077 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "arch-gnome": {
+      "repository": "aurora-silicon/alarm-aurora",
+      "tag": "payload-arch-gnome-50648942996",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-gnome-50648942996 on an M1 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-gnome-50648942996 on an M2 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this payload."
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 15.46 s / boot2 12.52 s (traces/installer/20261220-firstboot-qa-hw/safe-j615-arch-gnome-50648942996/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-gnome-50648942996 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-gnome-50648942996 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-gnome-50648942996 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-gnome-50648942996 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "arch-minimal": {
+      "repository": "aurora-silicon/alarm-aurora",
+      "tag": "payload-arch-minimal-50648952638",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-minimal-50648952638 on an M1 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-minimal-50648952638 on an M2 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this payload."
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 11.01 s / boot2 9.38 s (traces/installer/20261220-firstboot-qa-hw/safe-j615-arch-minimal-50648952638/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-minimal-50648952638 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-minimal-50648952638 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-minimal-50648952638 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-arch-minimal-50648952638 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "nixos-gnome": {
+      "repository": "aurora-silicon/nixos-aurora",
+      "tag": "payload-nixos-gnome-50648578450",
+      "families": {
+        "M1": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j316s",
+          "evidence": "j316s two-boot PASS boot1 24.94 s / boot2 23.08 s (traces/installer/20261220-firstboot-qa-hw/safe-j316s-nixos-gnome-50648578450/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j473",
+          "evidence": "j473 two-boot PASS boot1 23.42 s / boot2 22.12 s (traces/installer/20261220-firstboot-qa-hw/safe-j473-nixos-gnome-50648578450/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-gnome-50648578450 on an M3 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M3 Mac with this payload."
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-gnome-50648578450 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-gnome-50648578450 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-gnome-50648578450 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-gnome-50648578450 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "nixos-minimal": {
+      "repository": "aurora-silicon/nixos-aurora",
+      "tag": "payload-nixos-minimal-50648572799",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-minimal-50648572799 on an M1 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-minimal-50648572799 on an M2 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this payload."
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 9.82 s / boot2 9.77 s (traces/installer/20261220-firstboot-qa-hw/safe-j615-nixos-minimal-50648572799-r2/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-minimal-50648572799 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-minimal-50648572799 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-minimal-50648572799 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-minimal-50648572799 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "nixos-kde": {
+      "repository": "aurora-silicon/nixos-aurora",
+      "tag": "payload-nixos-kde-50648575663",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-kde-50648575663 on an M1 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j473",
+          "evidence": "j473 two-boot PASS boot1 11.20 s / boot2 9.04 s (traces/installer/20261220-firstboot-qa-hw/safe-j473-nixos-kde-50648575663/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-kde-50648575663 on an M3 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M3 Mac with this payload."
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-kde-50648575663 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-kde-50648575663 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-kde-50648575663 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-nixos-kde-50648575663 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "ubuntu-gnome": {
+      "repository": "aurora-silicon/ubuntu-aurora",
+      "tag": "payload-ubuntu-gnome-50700443945",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-ubuntu-gnome-50700443945 on an M1 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j473",
+          "evidence": "j473 two-boot PASS boot1 16.18 s / boot2 17.10 s (traces/installer/20261221-firstboot-hw-ubuntu-omarchy/j473-ubuntu-gnome-50700443945-run2/hw-qa-result.json); second clean row 20.27 / 16.72 s (-run3). Watch item: in an earlier row (-hang1) boot 2 never completed (1 of 6 boots, cause unknown). The rows' own 'passed: false' comes only from a withdrawn Plymouth redraw count; safe one-shot, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 14.29 s / boot2 12.77 s (traces/installer/20261221-firstboot-hw-ubuntu-omarchy/j615-ubuntu-gnome-50700443945/hw-qa-result.json); safe one-shot, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-ubuntu-gnome-50700443945 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-ubuntu-gnome-50700443945 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-ubuntu-gnome-50700443945 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-ubuntu-gnome-50700443945 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "ubuntu-minimal": {
+      "repository": "aurora-silicon/ubuntu-aurora",
+      "tag": "payload-ubuntu-minimal-50700441209",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-ubuntu-minimal-50700441209 on an M1 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j473",
+          "evidence": "j473 two-boot PASS boot1 10.44 s / boot2 10.12 s (traces/installer/20261221-firstboot-hw-ubuntu-omarchy/j473-ubuntu-minimal-50700441209/hw-qa-result.json); safe one-shot, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 10.81 s / boot2 10.55 s (traces/installer/20261221-firstboot-hw-ubuntu-omarchy/j615-ubuntu-minimal-50700441209/hw-qa-result.json); safe one-shot, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-ubuntu-minimal-50700441209 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-ubuntu-minimal-50700441209 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-ubuntu-minimal-50700441209 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-ubuntu-minimal-50700441209 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "debian-kde": {
+      "repository": "aurora-silicon/debian-aurora",
+      "tag": "payload-debian-kde-50673156295",
+      "families": {
+        "M1": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j316s",
+          "evidence": "j316s two-boot PASS boot1 12.64 s / boot2 10.10 s (traces/installer/20261220-firstboot-qa-hw/safe-j316s-debian-kde-50673156295/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j413",
+          "evidence": "j413 two-boot PASS boot1 11.32 s / boot2 9.79 s (traces/installer/20261220-firstboot-qa-hw/safe-j413-debian-kde-50673156295/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 11.93 s / boot2 10.34 s (traces/installer/20261220-firstboot-qa-hw/safe-j615-debian-kde-50673156295/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-kde-50673156295 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-kde-50673156295 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-kde-50673156295 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-kde-50673156295 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "debian-gnome": {
+      "repository": "aurora-silicon/debian-aurora",
+      "tag": "payload-debian-gnome-50673159439",
+      "families": {
+        "M1": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j316s",
+          "evidence": "j316s two-boot PASS boot1 24.61 s / boot2 22.09 s (traces/installer/20261220-firstboot-qa-hw/safe-j316s-debian-gnome-50673159439/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j413",
+          "evidence": "j413 two-boot PASS boot1 13.38 s / boot2 11.42 s (traces/installer/20261220-firstboot-qa-hw/safe-j413-debian-gnome-50673159439/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 13.54 s / boot2 12.18 s (traces/installer/20261220-firstboot-qa-hw/safe-j615-debian-gnome-50673159439/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-gnome-50673159439 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-gnome-50673159439 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-gnome-50673159439 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-gnome-50673159439 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "debian-minimal": {
+      "repository": "aurora-silicon/debian-aurora",
+      "tag": "payload-debian-minimal-50673162625",
+      "families": {
+        "M1": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j316s",
+          "evidence": "j316s two-boot PASS boot1 11.62 s / boot2 10.12 s (traces/installer/20261220-firstboot-qa-hw/safe-j316s-debian-minimal-50673162625/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j413",
+          "evidence": "j413 two-boot PASS boot1 10.56 s / boot2 9.63 s (traces/installer/20261220-firstboot-qa-hw/safe-j413-debian-minimal-50673162625/hw-qa-result.json); j473 two-boot PASS boot1 10.09 s / boot2 12.00 s (traces/installer/20261220-firstboot-qa-hw/safe-j473-debian-minimal-50673162625/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "also_passed": [
+            "j473"
+          ]
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 11.11 s / boot2 10.03 s (traces/installer/20261220-firstboot-qa-hw/safe-j615-debian-minimal-50673162625/hw-qa-result.json); safe one-shot, markers spent, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-minimal-50673162625 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-minimal-50673162625 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-minimal-50673162625 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-debian-minimal-50673162625 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    },
+    "omarchy-hyprland": {
+      "repository": "aurora-silicon/omarchy-aurora",
+      "tag": "payload-omarchy-hyprland-50699553378",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50699553378 on an M1 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j473",
+          "evidence": "j473 two-boot PASS boot1 11.96 s / boot2 9.40 s (traces/installer/20261221-firstboot-hw-ubuntu-omarchy/j473-omarchy-hyprland-50699553378/hw-qa-result.json); safe one-shot, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 10.05 s / boot2 9.46 s (traces/installer/20261221-firstboot-hw-ubuntu-omarchy/j615-omarchy-hyprland-50699553378/hw-qa-result.json); safe one-shot, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50699553378 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50699553378 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50699553378 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50699553378 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    }
+  }
+}
