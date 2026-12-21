@@ -9,10 +9,10 @@
         "M1": {
           "status": "known-gap",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50809462085 on an M1 Mac in traces/installer/20261222-omarchy-50809462085",
+          "board": "j316s",
+          "evidence": "j316s booted twice (boot1 28.2 s / boot2 106.2 s) with no failed units (traces/installer/20261222-omarchy-50809462085/j316s/hw-qa-result.json); safe one-shot with an injected test probe, slot unchanged. No screen is on this Mac, so the picture and pointer were not tested",
           "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+          "release_note": "Starts on an M1 Pro Mac with this payload, but the picture and pointer have not been checked there: the test Mac has no screen."
         },
         "M2": {
           "status": "pass",
