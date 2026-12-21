@@ -25,9 +25,13 @@ RUN_RE = re.compile(r'/actions/runs/([0-9]+)$')
 # Payloads that must never be adopted, even when newer than the adopted run.
 # omarchy-aurora images 50676678784 and 50677090612 were built before
 # omarchy-aurora#102: their UKI exceeds the installer's 64 MiB ESP file limit.
+# 50732012260 and 50796421007 carry linux-aurora 7.3.0.aurora1-84, whose
+# linux#7095 leaves Hyprland frozen or black.
 EXCLUDED_PAYLOADS = frozenset({
     'payload-omarchy-hyprland-50676678784',
     'payload-omarchy-hyprland-50677090612',
+    'payload-omarchy-hyprland-50732012260',
+    'payload-omarchy-hyprland-50796421007',
 })
 
 
