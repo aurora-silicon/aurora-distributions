@@ -1,0 +1,84 @@
+name: Withdraw a profile from the Edge channel
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Profile whose Edge catalog becomes empty (for example fedora-kde)
+        required: true
+permissions: {}
+defaults:
+  run:
+    shell: bash
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    # The catalog key lives in the catalog-signing environment (main only).
+    # This job holds no write token.
+    environment: catalog-signing
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: bash scripts/ci-stage1-openssl
+      - run: python3 -m unittest discover -s tests -p test_withdraw_edge.py
+      - name: Sign the empty Edge catalog
+        env:
+          SIGNING_KEY: ${{ secrets.INSTALLER_CATALOG_SIGNING_KEY }}
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/catalog-key.pem"
+          trap 'rm -f "$key"' EXIT
+          [[ -n $SIGNING_KEY ]] || { echo 'catalog signing key is unavailable' >&2; exit 1; }
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          python3 scripts/withdraw-edge.py sign --current site/installer --profile "$PROFILE" \
+            --signing-key "$key" --output "$RUNNER_TEMP/empty-edge.signed.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: empty-edge
+          path: ${{ runner.temp }}/empty-edge.signed.json
+          if-no-files-found: error
+          retention-days: 30
+  adopt:
+    needs: sign
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    # No key here: the catalog is authenticated against the pinned root.
+    permissions:
+      contents: write
+      actions: write
+    concurrency:
+      group: distribution-profile-adoption
+      cancel-in-progress: false
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - run: bash scripts/ci-stage1-openssl
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: empty-edge
+          path: ${{ runner.temp }}/artifact
+      - name: Authenticate and publish the empty Edge catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          set -euo pipefail
+          python3 scripts/withdraw-edge.py apply --current site/installer --profile "$PROFILE" \
+            --signed "$RUNNER_TEMP/artifact/empty-edge.signed.json"
+          bash scripts/verify-catalogs
+          git add -A
+          unexpected=$(git diff --cached --name-only | grep -Ev "^site/installer/(Profiles/$PROFILE/)?channels/edge-alpha/" || true)
+          [[ -z $unexpected ]] || { echo "refusing changes outside the Edge channel: $unexpected" >&2; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Withdraw $PROFILE from Edge"
+          git push
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY"
