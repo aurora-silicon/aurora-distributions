@@ -1,5 +1,9 @@
 import importlib.util
+import json
 from pathlib import Path
+import re
+import sys
+import tempfile
 import unittest
 
 import yaml
@@ -8,56 +12,68 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('nightly_collect', ROOT / 'scripts/nightly-collect.py')
 collector = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(collector)
+sys.path.insert(0, str(ROOT / 'scripts'))
+from firstboot_qa_gate import NEO_REQUIRED_BOOLEANS, REQUIRED_CHIP_FAMILIES  # noqa: E402
 
 
 class NightlyCollectTests(unittest.TestCase):
-    def test_collects_only_profiles_with_a_newer_plain_payload(self):
-        adopted = collector.adopted_runs({'profiles': [
-            {'profile': 'arch-kde', 'run': 'https://github.com/aurora-silicon/alarm-aurora/actions/runs/100'},
-            {'profile': 'debian-kde', 'run': 'https://github.com/aurora-silicon/debian-aurora/actions/runs/200'},
-            {'profile': 'nixos-kde', 'run': ''},
-        ]})
-        releases = {
-            'aurora-silicon/alarm-aurora': [
-                {'tagName': 'payload-arch-kde-150', 'isDraft': False},
-                {'tagName': 'payload-arch-kde-170', 'isDraft': True},
-                {'tagName': 'payload-arch-kde-160-stage1b23', 'isDraft': False},
-                {'tagName': 'payload-arch-kde-90', 'isDraft': False},
-            ],
-            'aurora-silicon/debian-aurora': [{'tagName': 'payload-debian-kde-200', 'isDraft': False}],
-            'aurora-silicon/nixos-aurora': [{'tagName': 'payload-nixos-kde-5', 'isDraft': False}],
-        }
-        self.assertEqual(collector.collect(adopted, releases), [
-            {'repository': 'aurora-silicon/alarm-aurora', 'tag': 'payload-arch-kde-150'},
-            {'repository': 'aurora-silicon/nixos-aurora', 'tag': 'payload-nixos-kde-5'},
-        ])
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
 
-    def test_never_collects_the_pre_102_omarchy_payloads(self):
-        adopted = collector.adopted_runs({'profiles': [
-            {'profile': 'omarchy-hyprland', 'run': 'https://github.com/aurora-silicon/omarchy-aurora/actions/runs/50652176328'},
-        ]})
-        releases = {'aurora-silicon/omarchy-aurora': [
-            {'tagName': 'payload-omarchy-hyprland-50676678784', 'isDraft': False},
-            {'tagName': 'payload-omarchy-hyprland-50677090612', 'isDraft': False},
-        ]}
-        self.assertEqual(collector.collect(adopted, releases), [])
-        releases['aurora-silicon/omarchy-aurora'].append(
-            {'tagName': 'payload-omarchy-hyprland-50679976983', 'isDraft': False})
-        self.assertEqual(collector.collect(adopted, releases), [
-            {'repository': 'aurora-silicon/omarchy-aurora', 'tag': 'payload-omarchy-hyprland-50679976983'},
-        ])
+    def receipt(self, name, *tags, status='pass'):
+        record = {'status': status, 'lab': 'ryan-lab', 'board': 'test', 'evidence': 'test'}
+        neo = dict(record, display_driver='appledrm', **dict.fromkeys(NEO_REQUIRED_BOOLEANS, True))
+        profiles = {}
+        for tag in tags:
+            profile = tag.removeprefix('payload-').rsplit('-', 1)[0]
+            profiles[profile] = {
+                'repository': collector.repository(profile), 'tag': tag,
+                'families': {family: neo if family == 'A18 Pro' else record
+                             for family in REQUIRED_CHIP_FAMILIES}}
+        path = self.root / name
+        path.write_text(json.dumps({'schema': 1, 'profiles': profiles}))
+        return path
 
-    def test_never_collects_omarchy_payloads_with_the_cursor_regression(self):
-        adopted = {'omarchy-hyprland': 50699553378}
-        bad = [{'tagName': f'payload-omarchy-hyprland-{run}', 'isDraft': False}
-               for run in (50732012260, 50796421007)]
-        self.assertEqual(collector.collect(adopted, {'aurora-silicon/omarchy-aurora': bad}), [])
-        fixed = {'tagName': 'payload-omarchy-hyprland-50800000000', 'isDraft': False}
-        self.assertEqual(collector.collect(adopted, {'aurora-silicon/omarchy-aurora': bad + [fixed]}), [
-            {'repository': 'aurora-silicon/omarchy-aurora', 'tag': fixed['tagName']}])
+    def collect(self, adopted, *tags, receipts=(), draft=()):
+        releases = {}
+        for tag in tags:
+            repo = collector.repository(tag.removeprefix('payload-'))
+            releases.setdefault(repo, []).append({'tagName': tag, 'isDraft': tag in draft})
+        groups, untested = collector.collect(adopted, releases, list(receipts))
+        return [(path.name, [item['tag'] for item in items]) for path, items in groups], untested
+
+    def test_collects_only_newer_plain_published_payloads_grouped_by_receipt(self):
+        tags = ('payload-arch-kde-150', 'payload-arch-kde-170', 'payload-arch-kde-160-stage1b23',
+                'payload-arch-kde-90', 'payload-debian-kde-200', 'payload-debian-gnome-210',
+                'payload-debian-kde-210')
+        receipts = [self.receipt('a.json', 'payload-arch-kde-150'),
+                    self.receipt('b.json', 'payload-debian-gnome-210', 'payload-debian-kde-210')]
+        self.assertEqual(
+            self.collect({'arch-kde': 100, 'debian-kde': 200, 'debian-gnome': 200}, *tags,
+                         receipts=receipts, draft=('payload-arch-kde-170',)),
+            ([('a.json', ['payload-arch-kde-150']),
+              ('b.json', ['payload-debian-gnome-210', 'payload-debian-kde-210'])], []))
+
+    def test_untested_payloads_are_reported_and_an_older_tested_one_is_used(self):
+        receipts = [self.receipt('bad.json', 'payload-arch-kde-170', status='fail'),
+                    self.receipt('good.json', 'payload-arch-kde-150')]
+        tags = ('payload-arch-kde-150', 'payload-arch-kde-170')
+        self.assertEqual(self.collect({'arch-kde': 100}, *tags, receipts=receipts),
+                         ([('good.json', ['payload-arch-kde-150'])], ['payload-arch-kde-170']))
+        self.assertEqual(self.collect({'arch-kde': 100}, *tags),
+                         ([], ['payload-arch-kde-170', 'payload-arch-kde-150']))
+
+    def test_excluded_payloads_are_never_collected_even_with_a_receipt(self):
+        fixed = 'payload-omarchy-hyprland-50800000000'
+        tags = sorted(collector.EXCLUDED_PAYLOADS) + [fixed]
+        receipts = [self.receipt(f'{tag}.json', tag) for tag in tags]
+        self.assertEqual(self.collect({'omarchy-hyprland': 1}, *tags[:-1], receipts=receipts), ([], []))
+        self.assertEqual(self.collect({'omarchy-hyprland': 1}, *tags, receipts=receipts),
+                         ([(f'{fixed}.json', [fixed])], []))
 
     def test_every_adopted_profile_maps_to_a_repository(self):
-        import json
         builds = json.loads((ROOT / 'site/installer/profile-builds.json').read_text())
         for profile in collector.adopted_runs(builds):
             self.assertTrue(collector.repository(profile).startswith('aurora-silicon/'))
@@ -68,6 +84,11 @@ class NightlyCollectTests(unittest.TestCase):
         self.assertEqual(len(flow['on']['schedule']), 1)
         self.assertEqual(flow['jobs']['collect']['if'], "github.ref == 'refs/heads/main'")
         self.assertIn('gh workflow run adopt-set.yml', text)
+        adopt = yaml.load((ROOT / '.github/workflows/adopt-set.yml').read_text(), Loader=yaml.BaseLoader)
+        passed = set(re.findall(r'-f ([a-z-]+)=', text))
+        for name, spec in adopt['on']['workflow_dispatch']['inputs'].items():
+            if spec.get('required') == 'true':
+                self.assertIn(name, passed)
 
 
 if __name__ == '__main__':
