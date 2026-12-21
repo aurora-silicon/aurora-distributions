@@ -9,58 +9,54 @@
         "M1": {
           "status": "known-gap",
           "lab": "ryan-lab",
-          "board": "J313",
-          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
-          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
-          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50699553378 on an M1 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
         },
         "M2": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "J473",
-          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
-          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
-          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+          "board": "j473",
+          "evidence": "j473 two-boot PASS boot1 11.96 s / boot2 9.40 s (traces/installer/20261221-firstboot-hw-ubuntu-omarchy/j473-omarchy-hyprland-50699553378/hw-qa-result.json); safe one-shot, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
         },
         "M3": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "J615",
-          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
-          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
-          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 10.05 s / boot2 9.46 s (traces/installer/20261221-firstboot-hw-ubuntu-omarchy/j615-omarchy-hyprland-50699553378/hw-qa-result.json); safe one-shot, slot unchanged; matrix https://github.com/aurora-silicon/hardware-validation/pull/285"
         },
         "M4": {
           "status": "known-gap",
           "lab": "ryan-lab",
-          "board": "J713",
-          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
-          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
-          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50699553378 on an M4 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
         },
         "M5": {
           "status": "known-gap",
           "lab": "ryan-lab",
-          "board": "J704",
-          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
-          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
-          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50699553378 on an M5 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
         },
         "A18 Pro": {
           "status": "known-gap",
           "lab": "ryan-lab",
-          "board": "J700",
-          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
-          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
-          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50699553378 on an A18 Pro Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
         },
         "M6": {
           "status": "known-gap",
           "lab": "ryan-lab",
-          "board": "J873g",
-          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
-          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
-          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50699553378 on an M6 Mac in traces/installer/20261220-firstboot-qa-hw; matrix https://github.com/aurora-silicon/hardware-validation/pull/285",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
         }
       }
     }
