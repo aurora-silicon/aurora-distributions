@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "scope": "nightly-adoption",
+  "profiles": {
+    "omarchy-hyprland": {
+      "repository": "aurora-silicon/omarchy-aurora",
+      "tag": "payload-omarchy-hyprland-50809462085",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50809462085 on an M1 Mac in traces/installer/20261222-omarchy-50809462085",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j413",
+          "evidence": "j413 two-boot PASS boot1 32.9 s / boot2 94.5 s, Hyprland logged in on boot 2, moving pointer, no failed units (traces/installer/20261222-omarchy-50809462085/j413/hw-qa-result.json); safe one-shot with an injected test probe, slot unchanged"
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "j615 two-boot PASS boot1 26.1 s / boot2 92.3 s, Hyprland logged in on boot 2, moving pointer, no failed units (traces/installer/20261222-omarchy-50809462085/j615/hw-qa-result.json); safe one-shot with an injected test probe, slot unchanged"
+        },
+        "M4": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j713",
+          "evidence": "j713 two-boot PASS boot1 30.0 s / boot2 102.9 s, Hyprland logged in on boot 2, moving pointer, no failed units (traces/installer/20261222-omarchy-50809462085/j713/hw-qa-result.json); safe one-shot with an injected test probe, slot unchanged"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50809462085 on an M5 Mac in traces/installer/20261222-omarchy-50809462085",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this payload."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50809462085 on a MacBook Neo (A18 Pro) in traces/installer/20261222-omarchy-50809462085",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50809462085 on an M6 Mac in traces/installer/20261222-omarchy-50809462085",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+        }
+      }
+    }
+  }
+}
