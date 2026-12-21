@@ -41,12 +41,10 @@
           "release_note": "Not yet first-boot tested on an M5 Mac with this payload."
         },
         "A18 Pro": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No two-boot hardware PASS of payload-omarchy-hyprland-50809462085 on a MacBook Neo (A18 Pro) in traces/installer/20261222-omarchy-50809462085",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload."
+          "board": "j700",
+          "evidence": "j700 two-boot PASS boot1 27.6 s / boot2 102.7 s, desktop started on boot 2, no failed units (traces/boot/20261222-neo-images/omarchy-50809462085/hw-qa-result.json); safe one-shot with an injected test probe, slot unchanged. Internal screen only: this kernel's frames are refused by a USB-C monitor (aurora-silicon/linux#7304)"
         },
         "M6": {
           "status": "known-gap",
