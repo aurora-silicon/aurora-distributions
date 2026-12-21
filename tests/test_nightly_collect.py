@@ -47,6 +47,15 @@ class NightlyCollectTests(unittest.TestCase):
             {'repository': 'aurora-silicon/omarchy-aurora', 'tag': 'payload-omarchy-hyprland-50679976983'},
         ])
 
+    def test_never_collects_omarchy_payloads_with_the_cursor_regression(self):
+        adopted = {'omarchy-hyprland': 50699553378}
+        bad = [{'tagName': f'payload-omarchy-hyprland-{run}', 'isDraft': False}
+               for run in (50732012260, 50796421007)]
+        self.assertEqual(collector.collect(adopted, {'aurora-silicon/omarchy-aurora': bad}), [])
+        fixed = {'tagName': 'payload-omarchy-hyprland-50800000000', 'isDraft': False}
+        self.assertEqual(collector.collect(adopted, {'aurora-silicon/omarchy-aurora': bad + [fixed]}), [
+            {'repository': 'aurora-silicon/omarchy-aurora', 'tag': fixed['tagName']}])
+
     def test_every_adopted_profile_maps_to_a_repository(self):
         import json
         builds = json.loads((ROOT / 'site/installer/profile-builds.json').read_text())
