@@ -22,6 +22,10 @@ The installer shows `rc` as **Beta**. Beta carries tagged betas: an exact Testin
 
 The installer displays the friendly name **Edge**. The URL namespace is deliberately different from the old `channels/edge` endpoint. Already released installers defaulted to that old endpoint and ignore additive catalog fields; placing a new Edge payload there would silently opt them in. The old URL remains a development/Testing compatibility alias and must never carry the new Edge track.
 
+## Taking a profile off Edge
+
+`withdraw-edge.yml` (input `profile`) replaces that profile's Edge catalog with a signed empty one, and the root Edge fallback too when it serves the same profile. Installers then offer the profile's other channels. It refuses a profile that is already empty and any profile while an Edge train is adopted; trains use their `withdrawn` list. The withdrawn catalog and its evidence stay in the Git history, and the payload release is not deleted.
+
 ## Signed catalogs and qualification
 
 New catalogs carry a signed top-level `channel` field. A signed empty Edge catalog needs no invented qualification. A nonempty Edge catalog must be native schema 5 and carry `channel: edge` plus `edgeQualification` with:
