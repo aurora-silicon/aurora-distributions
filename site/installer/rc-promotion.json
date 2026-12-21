@@ -1,0 +1,629 @@
+{
+  "schema": 1,
+  "channel": "rc",
+  "label": "beta.1",
+  "source_revision": "ddda8c5157242acf04c41116a0c3520dd95e6f77",
+  "installer_release_tag": "v0.2.0-beta.1",
+  "allow_older": false,
+  "profiles": {
+    "arch-gnome": {
+      "testing_catalog_sha256": "48c1b5919801ff09ed4cb6f2041864855bd8b40f7d1bb3c90b35a8aa3955ace6",
+      "rc_catalog_sha256": "8b41c3f3a5481e34f00aee9069678140a6807053acc3894b723258695b95c32d",
+      "sequence": 1797815032,
+      "testing_sequence": 1797784575,
+      "models": 65
+    },
+    "arch-kde": {
+      "testing_catalog_sha256": "4170a6a8e79bd83b12dc82094703aeb1ae715eabf8f73b58f642a17b0d34f273",
+      "rc_catalog_sha256": "8d9aa73390cd1ee917ab08bba3e3dcd51b3d2cac6dc7e46534f57bb08b8c7785",
+      "sequence": 1797815032,
+      "testing_sequence": 1797784639,
+      "models": 65
+    },
+    "arch-minimal": {
+      "testing_catalog_sha256": "4251c81e667ccc974b0f8e2d5eda8c6abb3b9db42626eea2817630d8b89e6786",
+      "rc_catalog_sha256": "782b2c7fe6188addcb3cabca203a9ccbdc4b3157a3070174d0a61a703db66f46",
+      "sequence": 1797815032,
+      "testing_sequence": 1797785012,
+      "models": 65
+    },
+    "debian-gnome": {
+      "testing_catalog_sha256": "5ce7967d009621bc202e00da88fb263251d9e5978cc3f874f8150c2eb2cd1dd3",
+      "rc_catalog_sha256": "13ef8d82ca8b85edd45ccf690d1c06a41a6b61d801b20e2e693400aceaa19ca1",
+      "sequence": 1797815032,
+      "testing_sequence": 1797799329,
+      "models": 65
+    },
+    "debian-kde": {
+      "testing_catalog_sha256": "9a5faec707e57e4c3da287e23c8282eb1ebaa8dec272c59ff22ffee224280370",
+      "rc_catalog_sha256": "70987422ebd1259bca676d3f57727869b9927d3e9eb9c0293bdbf1cb54eaa70a",
+      "sequence": 1797815032,
+      "testing_sequence": 1797799900,
+      "models": 65
+    },
+    "debian-minimal": {
+      "testing_catalog_sha256": "dbe6ddbd4584ab6043e47840aa5995add9bac26caa7ea6a15b2d96776223edac",
+      "rc_catalog_sha256": "9283781ec8f10123ec4d567cfec251c37b68e01bbfbc80443e6bebd2663ebc3d",
+      "sequence": 1797815032,
+      "testing_sequence": 1797797693,
+      "models": 65
+    },
+    "fedora-gnome": {
+      "testing_catalog_sha256": "9997327fc52494ed1e5b79cdd2ad2af73a060ce14f22d039e2aa6d4472f45dc7",
+      "rc_catalog_sha256": "855d7629dc615744cacc2fa257a21a35eec3e20322e3ace09170a30250fcac9c",
+      "sequence": 1797815032,
+      "testing_sequence": 1797780801,
+      "models": 65
+    },
+    "fedora-kde": {
+      "testing_catalog_sha256": "b1d188365053bde83c560573143d241953bbf1779111d2d66a7a71308972a798",
+      "rc_catalog_sha256": "07609b99158e4363c800fbcd4538d0fae930508cbff5f2183747a2a34b51b0b0",
+      "sequence": 1797815032,
+      "testing_sequence": 1797783013,
+      "models": 65
+    },
+    "fedora-minimal": {
+      "testing_catalog_sha256": "9288fca8047ffd68698b1527722987fbd1759e9b6f40f739f86f8f3a58244aca",
+      "rc_catalog_sha256": "4234e004b43f44043f0d7b40d47691c2f1e72d3843b4365c6f4154b5683d5c2c",
+      "sequence": 1797815032,
+      "testing_sequence": 1797780466,
+      "models": 65
+    },
+    "nixos-gnome": {
+      "testing_catalog_sha256": "9b67ac6ad1a367c7572f5a68630b2a95ef0fd812f82002a9ddc6864b2fba6a15",
+      "rc_catalog_sha256": "895c027240e6b43538954074f275bbfa484df0f12233060e27c94cb4977575c7",
+      "sequence": 1797815032,
+      "testing_sequence": 1797785856,
+      "models": 65
+    },
+    "nixos-kde": {
+      "testing_catalog_sha256": "901fe91cd2e1e18e6a82b7bd673d12dd193fd3ecdb2ac0c73b41a71f32c197e1",
+      "rc_catalog_sha256": "d5b733fb87eed41040451e61e8a2fe0f541628f2eb11c165a1cbfa2d2fa98c21",
+      "sequence": 1797815032,
+      "testing_sequence": 1797795592,
+      "models": 65
+    },
+    "nixos-minimal": {
+      "testing_catalog_sha256": "ca435f083a9598379ec2f6fc7184c4e8052f3370f8d81d3e723a80bb87838be1",
+      "rc_catalog_sha256": "4a25276a367178a64ebef27876e8a66d441d147b5f08028657fb59c12d9ea434",
+      "sequence": 1797815032,
+      "testing_sequence": 1797784683,
+      "models": 65
+    },
+    "ubuntu-gnome": {
+      "testing_catalog_sha256": "463d1b32423676efe6a3da37d33aeeb783fb6390674a8e693b7a1e213033ce8c",
+      "rc_catalog_sha256": "17807bfddad5ee08320be2afd2c5babf0ba1c6a9b5e38cdf26e4f482ae1a7e92",
+      "sequence": 1797815032,
+      "testing_sequence": 1797813538,
+      "models": 65
+    },
+    "ubuntu-minimal": {
+      "testing_catalog_sha256": "6ba17457e97347e2caf124fd1b2a2d4ab5432db921ff2039d6be483e2ec28ed4",
+      "rc_catalog_sha256": "f6f4ed68009516a077ce85fcddf22036c9ef5b8df6b7c9e7588c2792b7be9200",
+      "sequence": 1797815032,
+      "testing_sequence": 1797813406,
+      "models": 65
+    }
+  },
+  "qa_receipt_sha256": "a25b61920b8fd3ccaa95e30005e225af8583afba023799cd4e2c3655e0c942de",
+  "qa_known_gaps": [
+    {
+      "profile": "arch-gnome",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+    },
+    {
+      "profile": "arch-gnome",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M2 Mac with this payload."
+    },
+    {
+      "profile": "arch-gnome",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "arch-gnome",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "arch-gnome",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "arch-gnome",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "arch-kde",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "arch-kde",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "arch-kde",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "arch-kde",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "arch-minimal",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+    },
+    {
+      "profile": "arch-minimal",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M2 Mac with this payload."
+    },
+    {
+      "profile": "arch-minimal",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "arch-minimal",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "arch-minimal",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "arch-minimal",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "debian-gnome",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "debian-gnome",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "debian-gnome",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "debian-gnome",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "debian-kde",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "debian-kde",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "debian-kde",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "debian-kde",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M2 Mac with this payload."
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "fedora-minimal",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M3 Mac with this payload."
+    },
+    {
+      "profile": "fedora-minimal",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "fedora-minimal",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "fedora-minimal",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "fedora-minimal",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "nixos-gnome",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M3 Mac with this payload."
+    },
+    {
+      "profile": "nixos-gnome",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "nixos-gnome",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "nixos-gnome",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "nixos-gnome",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "nixos-kde",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+    },
+    {
+      "profile": "nixos-kde",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M3 Mac with this payload."
+    },
+    {
+      "profile": "nixos-kde",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "nixos-kde",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "nixos-kde",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "nixos-kde",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "nixos-minimal",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+    },
+    {
+      "profile": "nixos-minimal",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M2 Mac with this payload."
+    },
+    {
+      "profile": "nixos-minimal",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "nixos-minimal",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "nixos-minimal",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "nixos-minimal",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M2 Mac with this payload."
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M3 Mac with this payload."
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M1 Mac with this payload."
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M2 Mac with this payload."
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M3 Mac with this payload."
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    }
+  ]
+}
