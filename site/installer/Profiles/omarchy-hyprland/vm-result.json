@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "generic_vm_kernel": "7.3.10-1-aarch64-ARCH",
+  "kernel_override": true,
+  "vm_session_startup_timeout_seconds": 300,
+  "physical_qualification": "not tested",
+  "source_sha256": "ad9a1fbeb164dbb6a7db854d488b51d4451815790cb4e288faa62921faa492dc",
+  "acceleration": "tcg",
+  "boot": true,
+  "owner": true,
+  "sudo": true,
+  "package_trust": true,
+  "encryption": true,
+  "temporary_key_rejected": true,
+  "second_boot": true,
+  "network": true,
+  "desktop": true,
+  "shell": true,
+  "terminal": true,
+  "original_unchanged": true
+}

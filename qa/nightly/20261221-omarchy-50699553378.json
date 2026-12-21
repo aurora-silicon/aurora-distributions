@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "scope": "nightly-adoption",
+  "profiles": {
+    "omarchy-hyprland": {
+      "repository": "aurora-silicon/omarchy-aurora",
+      "tag": "payload-omarchy-hyprland-50699553378",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J313",
+          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J473",
+          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J615",
+          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J713",
+          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J704",
+          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J700",
+          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "J873g",
+          "evidence": "Nightly adoption only: image run 50699553378 (omarchy main 6ade063b); payload gate checked before adoption (U-Boot e03891d1, kernel 7.3.0-1-83-ARCH, UKI 61993984 B under the 64 MiB limit, installer payload preflight); hardware first boot of payload-omarchy-hyprland-50699553378 not yet recorded in this receipt",
+          "issue": "https://github.com/aurora-silicon/aurora-distributions/issues/126",
+          "release_note": "Nightly build: hardware first-boot QA of this payload is pending (Beta uses its own QA receipt)."
+        }
+      }
+    }
+  }
+}
