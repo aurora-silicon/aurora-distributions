@@ -267,5 +267,15 @@ class FirstBootQAGateTests(unittest.TestCase):
         self.assertIn("--qa-receipt", promote_res.stderr)
 
 
+class CommittedNightlyReceiptTests(unittest.TestCase):
+    def test_every_committed_nightly_receipt_passes_the_gate(self):
+        receipts = sorted((ROOT / "qa/nightly").glob("*.json"))
+        self.assertTrue(receipts)
+        for path in receipts:
+            for profile, entry in json.loads(path.read_bytes())["profiles"].items():
+                with self.subTest(receipt=path.name, profile=profile):
+                    gate.validate_adoption_qa(path, [entry])
+
+
 if __name__ == "__main__":
     unittest.main()
