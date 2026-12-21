@@ -1,7 +1,9 @@
 name: Adopt the Nightly delivery set
 # Nightly channel (Ryan, 20 Dec 2026): once a day, after the distributions'
 # scheduled image builds (02:30 AEDT) have published their payloads, adopt the
-# newest signed payload per profile through the normal verified adoption.
+# newest signed payload per profile that has a first-boot QA receipt in
+# qa/nightly, through the normal verified adoption. Payloads without a receipt
+# are listed in the job summary and not adopted.
 on:
   schedule:
     - cron: '30 17 * * *'
@@ -16,21 +18,42 @@ jobs:
   collect:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - name: Collect payloads newer than the adopted set and dispatch adoption
+      - name: Adopt tested payloads newer than the adopted set, one receipt at a time
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          deliveries=$(python3 scripts/nightly-collect.py)
-          if [[ $deliveries == '[]' ]]; then
-            echo "Nightly: every profile already has its newest payload adopted." >> "$GITHUB_STEP_SUMMARY"
+          groups=$(python3 scripts/nightly-collect.py 2> untested.txt) || { cat untested.txt >&2; exit 1; }
+          sed 's/^/Nightly: /' untested.txt >> "$GITHUB_STEP_SUMMARY"
+          if [[ $groups == '[]' ]]; then
+            echo "Nightly: no newer tested payload to adopt." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          gh workflow run adopt-set.yml --repo "$GITHUB_REPOSITORY" --ref main \
-            -f deliveries="$deliveries" -f model-cohort=current
-          echo "Nightly: dispatched adopt-set.yml for $deliveries" >> "$GITHUB_STEP_SUMMARY"
+          active() {
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow adopt-set.yml --limit 20 \
+              --json status --jq '[.[] | select(.status != "completed")] | length'
+          }
+          # adopt-set.yml keeps only one waiting run, so a second dispatch would
+          # cancel the first. Wait for each adoption before starting the next.
+          wait_idle() {
+            local count
+            while :; do
+              count=$(active)
+              [[ $count == 0 ]] && return
+              sleep 30
+            done
+          }
+          while IFS= read -r group; do
+            wait_idle
+            receipt=$(jq -r .receipt <<< "$group")
+            deliveries=$(jq -c .deliveries <<< "$group")
+            gh workflow run adopt-set.yml --repo "$GITHUB_REPOSITORY" --ref main \
+              -f deliveries="$deliveries" -f model-cohort=current -f qa-receipt="$receipt"
+            echo "Nightly: dispatched adopt-set.yml for $deliveries with $receipt" >> "$GITHUB_STEP_SUMMARY"
+            sleep 30
+          done < <(jq -c '.[]' <<< "$groups")
