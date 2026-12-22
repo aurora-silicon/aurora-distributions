@@ -1,0 +1,141 @@
+"""Holding Macs back: only their rows change, in every served Beta and Testing copy."""
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('withhold_models', ROOT/'scripts/withhold-models.py')
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+rc = module.rc
+
+HELD = {'apple,j414s', 'apple,j416s'}
+BOARDS = ('j313', 'j414s', 'j416s')
+
+
+class WithholdModelsTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.key = self.new_key('key.pem')
+        public = subprocess.check_output(['openssl', 'pkey', '-in', str(self.key), '-pubout', '-outform', 'DER'])[-32:]
+        patcher = patch.object(rc, 'pinned_public', return_value=public)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.site = self.root/'installer'
+        self.signed = self.root/'signed.json'
+        testing, beta = self.catalog('testing', 100), self.catalog('rc', 200)
+        profile = self.site/'Profiles/fedora-gnome'
+        self.write(self.site, testing, envelope=False)
+        self.write(profile, testing, envelope=False)
+        for lane in ('testing', 'edge'):
+            self.write(self.site/'channels'/lane, testing, plain=False)
+            self.write(profile/'channels'/lane, testing, plain=False)
+        for directory in (self.site, profile):
+            self.write(directory/'channels/rc', beta)
+            self.write(directory/'channels/stable', {**self.catalog('stable', 5), 'models': []})
+        (profile/'release.json').write_text('{}')
+
+    def new_key(self, name):
+        path = self.root/name
+        subprocess.run(['openssl', 'genpkey', '-algorithm', 'ED25519', '-out', str(path)], check=True)
+        return path
+
+    def catalog(self, channel, sequence):
+        return {'schemaVersion': 5, 'sequence': sequence, 'issuedAt': '2026-12-21T00:00:00Z', 'channel': channel,
+                'models': [{'deviceIdentifier': 'apple,' + board, 'status': 'enabled', 'payloadDigest': board}
+                           for board in BOARDS]}
+
+    def envelope(self, catalog, key=None):
+        raw = (json.dumps(catalog, indent=2) + '\n').encode()
+        plain, detached = self.root/'to-sign', self.root/'sig'
+        plain.write_bytes(raw)
+        subprocess.run(['openssl', 'pkeyutl', '-sign', '-inkey', str(key or self.key), '-rawin',
+                        '-in', str(plain), '-out', str(detached)], check=True)
+        return raw, detached.read_bytes()
+
+    def write(self, directory, catalog, plain=True, envelope=True):
+        directory.mkdir(parents=True, exist_ok=True)
+        raw, signature = self.envelope(catalog)
+        if envelope:
+            (directory/'catalog.signed.json').write_bytes(rc.envelope_bytes(raw, signature))
+        if plain:
+            (directory/'catalog.json').write_bytes(raw)
+            (directory/'catalog.json.sig').write_bytes(signature)
+
+    def tree(self):
+        return {str(path.relative_to(self.site)): path.read_bytes()
+                for path in self.site.rglob('*') if path.is_file()}
+
+    def refused(self, message, function, *arguments):
+        before = self.tree()
+        with self.assertRaisesRegex(ValueError, message):
+            function(*arguments)
+        self.assertEqual(self.tree(), before)
+
+    def test_every_copy_holds_only_the_named_macs(self):
+        before = self.tree()
+        module.sign(self.site, HELD, self.key, self.signed, now=1000)
+        self.assertEqual(self.tree(), before)
+        module.apply(self.site, HELD, self.signed)
+        after = self.tree()
+        self.assertEqual(set(after), set(before))
+        changed = {name for name in after if after[name] != before[name]}
+        self.assertEqual(changed, {name for name in before if 'stable' not in name and 'catalog' in name})
+        served = module.served(self.site, rc.pinned_public())
+        self.assertEqual(sorted(len(paths) for _, paths in served.values()), [4, 6])
+        for catalog, _ in served.values():
+            old = self.catalog(catalog['channel'], 1000)
+            for row in old['models'][1:]:
+                row['status'] = 'disabled'
+            self.assertEqual({**catalog, 'issuedAt': old['issuedAt']}, old)
+
+    def test_an_old_clock_still_advances_and_a_second_run_has_nothing_to_do(self):
+        module.sign(self.site, HELD, self.key, self.signed, now=1)
+        module.apply(self.site, HELD, self.signed)
+        self.assertEqual(sorted(catalog['sequence'] for catalog, _ in
+                                module.served(self.site, rc.pinned_public()).values()), [101, 201])
+        self.refused('no served', module.sign, self.site, HELD, self.key, self.root/'again.json')
+
+    def test_refuses_unknown_macs_every_mac_and_another_key(self):
+        output = self.root/'none.json'
+        self.refused('does not list', module.sign, self.site, {'apple,j414s', 'apple,j999'}, self.key, output)
+        self.refused('every Mac', module.sign, self.site, {'apple,' + board for board in BOARDS}, self.key, output)
+        self.refused('pinned root', module.sign, self.site, HELD, self.new_key('other.pem'), output)
+        self.assertFalse(output.exists())
+        for text in ('', 'j414s', 'apple,j414s apple,j414s', 'apple,../x'):
+            with self.assertRaises(ValueError):
+                module.requested(text)
+
+    def test_apply_refuses_any_other_change(self):
+        module.sign(self.site, HELD, self.key, self.signed, now=1000)
+        good = json.loads(self.signed.read_text())
+        digest = sorted(good)[0]
+        catalog = module.served(self.site, rc.pinned_public())[digest][0]
+        held = module.held(catalog, HELD, 1000, '2026-12-22T00:00:00Z')
+
+        def attempt(message, new, key=None):
+            raw, signature = self.envelope(new, key)
+            self.signed.write_text(json.dumps({**good, digest: json.loads(rc.envelope_bytes(raw, signature))}))
+            self.refused(message, module.apply, self.site, HELD, self.signed)
+
+        attempt('more than the named', {**held, 'models': held['models'][1:]})
+        attempt('more than the named', {**held, 'installer': {}})
+        attempt('does not advance', {**held, 'sequence': catalog['sequence']})
+        self.signed.write_text(json.dumps({digest: good[digest]}))
+        self.refused('other catalogs', module.apply, self.site, HELD, self.signed)
+        raw, signature = self.envelope(held, self.new_key('other.pem'))
+        self.signed.write_text(json.dumps({**good, digest: json.loads(rc.envelope_bytes(raw, signature))}))
+        before = self.tree()
+        with self.assertRaises(subprocess.CalledProcessError):
+            module.apply(self.site, HELD, self.signed)
+        self.assertEqual(self.tree(), before)
+
+
+if __name__ == '__main__':
+    unittest.main()

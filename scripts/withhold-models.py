@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Stop offering the served Beta and Testing images to named Macs.
+
+Every served copy of a Beta or Testing catalog that enables one of the Macs is
+replaced by the same catalog with those rows `disabled`. The installer then
+refuses the Mac before it changes the disk. Nothing else in a catalog changes
+but its sequence and date. Adopting a new delivery set, whose rows are enabled,
+ends the hold; publishing a Beta is refused until then.
+
+`sign` runs in the catalog-signing environment and holds no write token.
+`apply` runs without the key: it authenticates the catalogs against the pinned
+root and accepts only that change to exactly the catalogs being served.
+"""
+
+import argparse
+import datetime
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location('promote_rc', ROOT/'scripts/promote-rc.py')
+rc = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(rc)
+
+MODEL = re.compile(r'apple,[a-z0-9]+')
+
+
+def requested(text):
+    models = text.split()
+    if not models or len(set(models)) != len(models) or any(MODEL.fullmatch(name) is None for name in models):
+        raise ValueError('name each Mac once, as apple,<board>')
+    return set(models)
+
+
+def served(current, public):
+    """Authenticated Beta and Testing catalogs by digest, with every file that serves each."""
+    found = {}
+    for path in sorted(current.rglob('catalog*.json')):
+        if path.name == 'catalog.signed.json':
+            raw, _ = rc.read_envelope(path, public)
+        elif path.name == 'catalog.json':
+            raw = rc._bounded(path)
+            rc.verify(raw, rc._bounded(path.with_name('catalog.json.sig')), public)
+        else:
+            continue
+        catalog = json.loads(raw)
+        if catalog.get('channel') in ('rc', 'testing'):
+            found.setdefault(hashlib.sha256(raw).hexdigest(), (catalog, []))[1].append(path)
+    return found
+
+
+def held(catalog, models, sequence, issued):
+    if not models <= {row['deviceIdentifier'] for row in catalog['models']}:
+        raise ValueError('a served catalog does not list every named Mac')
+    rows = [{**row, 'status': 'disabled'} if row['deviceIdentifier'] in models else row
+            for row in catalog['models']]
+    if all(row['status'] == 'disabled' for row in rows):
+        raise ValueError('refusing to hold every Mac in a catalog')
+    return {**catalog, 'sequence': sequence, 'issuedAt': issued, 'models': rows}
+
+
+def affected(current, models, public):
+    result = {digest: entry for digest, entry in served(current, public).items()
+              if any(row['deviceIdentifier'] in models and row['status'] != 'disabled'
+                     for row in entry[0]['models'])}
+    if not result:
+        raise ValueError('no served Beta or Testing catalog offers these Macs')
+    return result
+
+
+def sign(current, models, signing_key, output, now=None):
+    public = rc.pinned_public()
+    key_der = subprocess.check_output(['openssl', 'pkey', '-in', str(signing_key), '-pubout', '-outform', 'DER'])
+    if key_der != rc.PUBLIC_DER_PREFIX + public:
+        raise ValueError('catalog signing key differs from the pinned root')
+    now = int(time.time()) if now is None else now
+    issued = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    signed = {}
+    with tempfile.TemporaryDirectory(prefix='aurora-hold-') as temporary:
+        plain, detached = Path(temporary)/'catalog', Path(temporary)/'signature'
+        for digest, (catalog, _) in affected(current, models, public).items():
+            sequence = max(now, catalog['sequence'] + 1)
+            raw = (json.dumps(held(catalog, models, sequence, issued), indent=2) + '\n').encode()
+            plain.write_bytes(raw)
+            subprocess.run(['openssl', 'pkeyutl', '-sign', '-inkey', str(signing_key), '-rawin',
+                            '-in', str(plain), '-out', str(detached)], check=True)
+            signature = detached.read_bytes()
+            rc.verify(raw, signature, public)
+            signed[digest] = json.loads(rc.envelope_bytes(raw, signature))
+    with output.open('x') as stream:
+        json.dump(signed, stream)
+    print(f'Signed {len(signed)} catalogs that hold {len(models)} Macs')
+
+
+def apply(current, models, signed):
+    public = rc.pinned_public()
+    targets = affected(current, models, public)
+    envelopes = json.loads(rc._bounded(signed, 64 << 20))
+    if set(envelopes) != set(targets):
+        raise ValueError('the signed set was made for other catalogs than main serves')
+    writes = []
+    with tempfile.TemporaryDirectory(prefix='aurora-hold-') as temporary:
+        for digest, (catalog, paths) in targets.items():
+            envelope = Path(temporary)/digest
+            envelope.write_text(json.dumps(envelopes[digest]))
+            raw, signature = rc.read_envelope(envelope, public)
+            new = json.loads(raw)
+            if new != held(catalog, models, new.get('sequence'), new.get('issuedAt')):
+                raise ValueError('a signed catalog changes more than the named Macs')
+            if type(new['sequence']) is not int or new['sequence'] <= catalog['sequence']:
+                raise ValueError('a signed catalog does not advance above the served sequence')
+            for path in paths:
+                if path.name == 'catalog.json':
+                    writes += [(path, raw), (path.with_name('catalog.json.sig'), signature)]
+                else:
+                    writes.append((path, rc.envelope_bytes(raw, signature)))
+    for path, content in writes:
+        path.write_bytes(content)
+    print(f'Held {len(models)} Macs in {len(targets)} catalogs ({len(writes)} files)')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='command', required=True)
+    for name in ('sign', 'apply'):
+        command = commands.add_parser(name)
+        command.add_argument('--current', type=Path, required=True, help='site/installer on main')
+        command.add_argument('--models', type=requested, required=True, help='for example "apple,j414s apple,j416s"')
+    commands.choices['sign'].add_argument('--signing-key', type=Path, required=True)
+    commands.choices['sign'].add_argument('--output', type=Path, required=True)
+    commands.choices['apply'].add_argument('--signed', type=Path, required=True)
+    arguments = parser.parse_args()
+    if arguments.command == 'sign':
+        sign(arguments.current, arguments.models, arguments.signing_key, arguments.output)
+    else:
+        apply(arguments.current, arguments.models, arguments.signed)
