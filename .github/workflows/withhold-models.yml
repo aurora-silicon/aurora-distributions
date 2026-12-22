@@ -5,6 +5,10 @@ on:
       models:
         description: Macs to stop offering Beta and Testing images to (for example "apple,j414s apple,j416s")
         required: true
+      profiles:
+        description: Only in these profiles, for example "arch-gnome arch-kde" (default all)
+        required: false
+        default: ''
 permissions: {}
 defaults:
   run:
@@ -29,6 +33,7 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.INSTALLER_CATALOG_SIGNING_KEY }}
           MODELS: ${{ inputs.models }}
+          PROFILES: ${{ inputs.profiles }}
         run: |
           set -euo pipefail
           umask 077
@@ -36,7 +41,7 @@ jobs:
           trap 'rm -f "$key"' EXIT
           [[ -n $SIGNING_KEY ]] || { echo 'catalog signing key is unavailable' >&2; exit 1; }
           printf '%s\n' "$SIGNING_KEY" > "$key"
-          python3 scripts/withhold-models.py sign --current site/installer --models "$MODELS" \
+          python3 scripts/withhold-models.py sign --current site/installer --models "$MODELS" --profiles "$PROFILES" \
             --signing-key "$key" --output "$RUNNER_TEMP/held-catalogs.signed.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -69,9 +74,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MODELS: ${{ inputs.models }}
+          PROFILES: ${{ inputs.profiles }}
         run: |
           set -euo pipefail
-          python3 scripts/withhold-models.py apply --current site/installer --models "$MODELS" \
+          python3 scripts/withhold-models.py apply --current site/installer --models "$MODELS" --profiles "$PROFILES" \
             --signed "$RUNNER_TEMP/artifact/held-catalogs.signed.json"
           bash scripts/verify-catalogs
           git add -A
@@ -79,6 +85,6 @@ jobs:
           [[ -z $unexpected ]] || { echo "refusing changes outside the catalogs: $unexpected" >&2; exit 1; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Hold $MODELS back from the served images"
+          git commit -m "Hold $MODELS back from the served ${PROFILES:-images}${PROFILES:+ images}"
           git push
           gh workflow run pages.yml --repo "$GITHUB_REPOSITORY"

@@ -95,6 +95,22 @@ class WithholdModelsTests(unittest.TestCase):
                 row['status'] = 'disabled'
             self.assertEqual({**catalog, 'issuedAt': old['issuedAt']}, old)
 
+    def test_named_profiles_hold_only_their_own_images(self):
+        kde = {**self.catalog('testing', 300)}
+        kde['models'] = [{**row, 'installationProfile': 'arch-kde'} for row in kde['models']]
+        self.write(self.site/'Profiles/arch-kde', kde, envelope=False)
+        self.write(self.site/'Profiles/arch-kde/channels/testing', kde, plain=False)
+        before = self.tree()
+        self.refused('no such served profile: arch-gnome', module.sign, self.site, HELD, self.key,
+                     self.root/'none.json', 1000, ['arch-gnome'])
+        module.sign(self.site, HELD, self.key, self.signed, now=1000, profiles=['arch-kde'])
+        self.refused('other catalogs', module.apply, self.site, HELD, self.signed)
+        module.apply(self.site, HELD, self.signed, profiles=['arch-kde'])
+        after = self.tree()
+        self.assertEqual({name for name in after if after[name] != before[name]},
+                         {'Profiles/arch-kde/catalog.json', 'Profiles/arch-kde/catalog.json.sig',
+                          'Profiles/arch-kde/channels/testing/catalog.signed.json'})
+
     def test_an_old_clock_still_advances_and_a_second_run_has_nothing_to_do(self):
         module.sign(self.site, HELD, self.key, self.signed, now=1)
         module.apply(self.site, HELD, self.signed)

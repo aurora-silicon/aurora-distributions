@@ -5,7 +5,8 @@ Every served copy of a Beta or Testing catalog that enables one of the Macs is
 replaced by the same catalog with those rows `disabled`. The installer then
 refuses the Mac before it changes the disk. Nothing else in a catalog changes
 but its sequence and date. Adopting a new delivery set, whose rows are enabled,
-ends the hold; publishing a Beta is refused until then.
+ends the hold; publishing a Beta is refused until then. `--profiles` limits the
+hold to the images of those profiles, for an image that fails on some Macs only.
 
 `sign` runs in the catalog-signing environment and holds no write token.
 `apply` runs without the key: it authenticates the catalogs against the pinned
@@ -65,16 +66,21 @@ def held(catalog, models, sequence, issued):
     return {**catalog, 'sequence': sequence, 'issuedAt': issued, 'models': rows}
 
 
-def affected(current, models, public):
-    result = {digest: entry for digest, entry in served(current, public).items()
+def affected(current, models, public, profiles=None):
+    catalogs = served(current, public)
+    offered = {row.get('installationProfile') for catalog, _ in catalogs.values() for row in catalog['models']}
+    if profiles and set(profiles) - offered:
+        raise ValueError('no such served profile: ' + ', '.join(sorted(set(profiles) - offered)))
+    result = {digest: entry for digest, entry in catalogs.items()
               if any(row['deviceIdentifier'] in models and row['status'] != 'disabled'
+                     and (not profiles or row.get('installationProfile') in profiles)
                      for row in entry[0]['models'])}
     if not result:
         raise ValueError('no served Beta or Testing catalog offers these Macs')
     return result
 
 
-def sign(current, models, signing_key, output, now=None):
+def sign(current, models, signing_key, output, now=None, profiles=None):
     public = rc.pinned_public()
     key_der = subprocess.check_output(['openssl', 'pkey', '-in', str(signing_key), '-pubout', '-outform', 'DER'])
     if key_der != rc.PUBLIC_DER_PREFIX + public:
@@ -84,7 +90,7 @@ def sign(current, models, signing_key, output, now=None):
     signed = {}
     with tempfile.TemporaryDirectory(prefix='aurora-hold-') as temporary:
         plain, detached = Path(temporary)/'catalog', Path(temporary)/'signature'
-        for digest, (catalog, _) in affected(current, models, public).items():
+        for digest, (catalog, _) in affected(current, models, public, profiles).items():
             sequence = max(now, catalog['sequence'] + 1)
             raw = (json.dumps(held(catalog, models, sequence, issued), indent=2) + '\n').encode()
             plain.write_bytes(raw)
@@ -98,9 +104,9 @@ def sign(current, models, signing_key, output, now=None):
     print(f'Signed {len(signed)} catalogs that hold {len(models)} Macs')
 
 
-def apply(current, models, signed):
+def apply(current, models, signed, profiles=None):
     public = rc.pinned_public()
-    targets = affected(current, models, public)
+    targets = affected(current, models, public, profiles)
     envelopes = json.loads(rc._bounded(signed, 64 << 20))
     if set(envelopes) != set(targets):
         raise ValueError('the signed set was made for other catalogs than main serves')
@@ -131,12 +137,15 @@ if __name__ == '__main__':
     for name in ('sign', 'apply'):
         command = commands.add_parser(name)
         command.add_argument('--current', type=Path, required=True, help='site/installer on main')
+        command.add_argument('--profiles', type=rc.selected_profiles, default=None,
+                             help='hold only in these, for example "arch-gnome arch-kde"')
         command.add_argument('--models', type=requested, required=True, help='for example "apple,j414s apple,j416s"')
     commands.choices['sign'].add_argument('--signing-key', type=Path, required=True)
     commands.choices['sign'].add_argument('--output', type=Path, required=True)
     commands.choices['apply'].add_argument('--signed', type=Path, required=True)
     arguments = parser.parse_args()
     if arguments.command == 'sign':
-        sign(arguments.current, arguments.models, arguments.signing_key, arguments.output)
+        sign(arguments.current, arguments.models, arguments.signing_key, arguments.output,
+             profiles=arguments.profiles)
     else:
-        apply(arguments.current, arguments.models, arguments.signed)
+        apply(arguments.current, arguments.models, arguments.signed, profiles=arguments.profiles)
