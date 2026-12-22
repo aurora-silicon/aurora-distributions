@@ -17,6 +17,10 @@ on:
         description: Promote a Testing set older than main's current Testing (recorded in rc-promotion.json)
         type: boolean
         default: false
+      profiles:
+        description: Publish only these profiles, for example "arch-gnome arch-kde" (default all); the rest of Beta stays as served
+        required: false
+        default: ''
       qa-receipt:
         description: Path in the repo to the 7-family first-boot QA receipt JSON for this Testing set (pass or documented known-gap per family)
         required: true
@@ -75,6 +79,7 @@ jobs:
           INSTALLER_TAG: ${{ inputs.installer-release-tag }}
           ALLOW_OLDER: ${{ inputs.allow-older }}
           QA_RECEIPT: ${{ inputs.qa-receipt }}
+          PROFILES: ${{ inputs.profiles }}
         run: |
           set -euo pipefail
           umask 077
@@ -96,7 +101,7 @@ jobs:
             --models "$RUNNER_TEMP/source/keys/supported-models.json" \
             --current site/installer --signing-key "$key" --output "$RUNNER_TEMP/rc" \
             --label "$LABEL" --source-revision "$SOURCE_REVISION" \
-            --qa-receipt "$QA_RECEIPT" "${tag[@]}"
+            --qa-receipt "$QA_RECEIPT" --profiles "$PROFILES" "${tag[@]}"
           tar -czf "$RUNNER_TEMP/signed-rc.tar.gz" -C "$RUNNER_TEMP/rc" .
           cat "$RUNNER_TEMP/rc/rc-promotion.json" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -136,6 +141,7 @@ jobs:
           INSTALLER_TAG: ${{ inputs.installer-release-tag }}
           ALLOW_OLDER: ${{ inputs.allow-older }}
           QA_RECEIPT: ${{ inputs.qa-receipt }}
+          PROFILES: ${{ inputs.profiles }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/rc" "$RUNNER_TEMP/source"
@@ -144,7 +150,7 @@ jobs:
           [[ $revision =~ ^[0-9a-f]{40}$ ]] || { echo 'invalid source revision' >&2; exit 1; }
           git merge-base --is-ancestor "$revision" HEAD || { echo 'source revision is not on main' >&2; exit 1; }
           git archive "$revision" site/installer keys/supported-models.json | tar -x -C "$RUNNER_TEMP/source"
-          bound=(--label "$LABEL" --source-revision "$revision" --qa-receipt "$QA_RECEIPT")
+          bound=(--label "$LABEL" --source-revision "$revision" --qa-receipt "$QA_RECEIPT" --profiles "$PROFILES")
           [[ -z $INSTALLER_TAG ]] || bound+=(--installer-release-tag "$INSTALLER_TAG")
           [[ $ALLOW_OLDER != true ]] || bound+=(--allow-older)
           python3 scripts/promote-rc.py apply --signed "$RUNNER_TEMP/rc" \
