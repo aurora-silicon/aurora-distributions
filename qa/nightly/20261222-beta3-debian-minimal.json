@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "scope": "nightly-adoption",
+  "profiles": {
+    "debian-minimal": {
+      "repository": "aurora-silicon/debian-aurora",
+      "tag": "payload-debian-minimal-50980516538",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot row of payload-debian-minimal-50980516538 on an M1 Mac",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j413",
+          "evidence": "j413: two boots PASS (traces/installer/20261222-beta3-rows/debian-minimal-50980516538/j413/hw-qa-result.json), not tested: boot 1: speaker protection (speakerguardd inactive when the boot ended); boot 2: speaker protection (speakerguardd inactive when the boot ended)"
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot row of payload-debian-minimal-50980516538 on an M3 Mac",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+        },
+        "M4": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j713",
+          "evidence": "j713: two boots PASS (traces/installer/20261222-beta3-rows/debian-minimal-50980516538/j713/hw-qa-result.json), not tested: boot 1: speaker protection (speakerguardd inactive when the boot ended); boot 2: speaker protection (speakerguardd inactive when the boot ended)"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot row of payload-debian-minimal-50980516538 on an M5 Mac",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot row of payload-debian-minimal-50980516538 on an A18 Pro Mac",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No two-boot row of payload-debian-minimal-50980516538 on an M6 Mac",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    }
+  }
+}
