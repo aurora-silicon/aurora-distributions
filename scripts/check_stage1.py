@@ -1,4 +1,4 @@
-"""Check the Stage 1 versions in newly adopted, authenticated installer payloads."""
+"""Check that newly adopted, authenticated installer payloads can start the Macs they are for."""
 import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
@@ -14,9 +14,12 @@ import threading
 import urllib.request
 import zipfile
 
+from stage2_trees import check_sep_window
+
 RELEASES = 'https://api.github.com/repos/aurora-silicon/aura/releases?per_page=100'
 VERSION = re.compile(r'(\d+)\.(\d+)\.(\d+)(?:(a|b|rc)(\d+)(?:\.(\d+))?)?')
 MARKER = b'##aura_ver##'
+STAGE2 = re.compile(r'esp/m1n1/boot(?:-[a-z0-9-]+)?\.bin')
 B21_ARCHIVE = 'aura-1.0.0b21-stage1.zip'
 B21_SIZE = 877962
 B21_DIGEST = 'sha256:061176f2985d3253ee1c4bd580d99a23840e18553e18ed865667f37293b31930'
@@ -167,6 +170,9 @@ def check_zip(stream, floor):
             actual = label(image)
             if version(actual) < version(floor):
                 raise ValueError(f'{kind} Aura Stage 1 {actual} predates {floor}')
+        for name in archive.namelist():
+            if STAGE2.fullmatch(name):
+                check_sep_window(read_member(archive, name))
 
 
 PAYLOAD_WORKERS = 3

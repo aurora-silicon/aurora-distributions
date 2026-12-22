@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
@@ -53,6 +54,64 @@ def release_zip(version, comment=b''):
         archive.writestr('aura.bin', raw)
         archive.writestr('aura-boot.macho', bytes(65536) + raw)
     return stream.getvalue()
+
+
+def device_tree(compatible, handoff=1, window=(0x4000, 0xffff0000), offset=1 << 40, on_sep=False):
+    names, body = bytearray(), bytearray()
+
+    def prop(name, value):
+        at = len(names)
+        names.extend(name.encode() + b'\0')
+        body.extend(struct.pack('>3I', 3, len(value), at) + value + bytes(-len(value) % 4))
+
+    def begin(name):
+        body.extend(struct.pack('>I', 1) + name.encode() + bytes(4 - len(name) % 4))
+
+    def address_window():
+        if window:
+            prop('apple,dma-range', struct.pack('>2Q', *window))
+        if offset is not None:
+            prop('apple,dma-offset', struct.pack('>Q', offset))
+
+    begin('')
+    prop('compatible', compatible.encode() + b'\0')
+    begin('iommu')
+    prop('phandle', struct.pack('>I', 7))
+    if not on_sep:
+        address_window()
+    body.extend(struct.pack('>I', 2))
+    begin('sep')
+    prop('iommus', struct.pack('>2I', 7, 0))
+    if handoff is not None:
+        prop('aurora,sep-handoff-version', struct.pack('>I', handoff))
+    if on_sep:
+        address_window()
+    body.extend(struct.pack('>3I', 2, 2, 9))
+    size = 40 + len(body) + len(names)
+    return struct.pack('>10I', 0xd00dfeed, size, 40, 40 + len(body), 0, 17, 16, 0, len(names), len(body)) + body + names
+
+
+class SepWindowTests(unittest.TestCase):
+    def payload(self, *trees, name='esp/m1n1/boot-j414s.bin'):
+        stream = io.BytesIO(fixture('1.0.0b23'))
+        with zipfile.ZipFile(stream, 'a') as archive:
+            archive.writestr(name, b'aura\xd0\x0d\xfe\xed code' + b''.join(trees) + b'u-boot')
+        return stream
+
+    def test_a_mac_that_would_stop_before_linux_is_refused(self):
+        good = device_tree('apple,t6020')
+        for name in ('esp/m1n1/boot.bin', 'esp/m1n1/boot-j414s.bin', 'esp/m1n1/boot-ctxr-j414s.bin'):
+            for chip in ('apple,t6020', 'apple,t6021', 'apple,t6022'):
+                for bad in (dict(window=None), dict(offset=None), dict(window=(0, 0xffff0000)), dict(offset=0)):
+                    with self.assertRaisesRegex(ValueError, 'would not start: ' + chip):
+                        check.check_zip(self.payload(good, device_tree(chip, **bad), name=name), '1.0.0b23')
+
+    def test_the_fix_no_handoff_and_other_macs_pass(self):
+        check.check_zip(self.payload(
+            device_tree('apple,t6020'), device_tree('apple,t6021', on_sep=True),
+            device_tree('apple,t6022', handoff=None, window=None, offset=None),
+            device_tree('apple,t6020', handoff=0, window=None, offset=None),
+            device_tree('apple,t8103', window=None, offset=None)), '1.0.0b23')
 
 
 class Stage1Tests(unittest.TestCase):
