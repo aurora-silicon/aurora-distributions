@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "scope": "nightly-adoption",
+  "profiles": {
+    "nixos-gnome": {
+      "repository": "aurora-silicon/nixos-aurora",
+      "tag": "payload-nixos-gnome-50980472252",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-nixos-gnome-50980472252 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "j473",
+          "evidence": "FAIL: Both starts worked (14.3 / 14.3 s) with no failed units and speaker protection active. The automatic check failed because it read an empty extension list: NixOS sets that default through a variable the check doesn't pass on. The saved reports show Aurora's top bar active in the first-start setup, for the user and at the login screen.",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Starts on an M2 Mac with the top bar active. The automatic check of the extension list doesn't work on NixOS yet."
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "FAIL: Both starts worked (15.2 / 13.1 s) with no failed units and speaker protection active. The automatic check failed because it read an empty extension list: NixOS sets that default through a variable the check doesn't pass on. The saved reports show Aurora's top bar active in the first-start setup, for the user and at the login screen.",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Starts on an M3 Mac with the top bar active. The automatic check of the extension list doesn't work on NixOS yet."
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-nixos-gnome-50980472252 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-nixos-gnome-50980472252 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-nixos-gnome-50980472252 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-nixos-gnome-50980472252 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    }
+  }
+}
