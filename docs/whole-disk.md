@@ -1,6 +1,6 @@
 # Using the whole disk (removing macOS)
 
-**Keep macOS installed.** Aurora has disabled Remove macOS and Single Boot while [installer issue #423](https://github.com/aurora-silicon/aurora-installer/issues/423) is open. This applies to existing installations and to new installs. Install Aurora alongside macOS. Do not use an older installer or delete the macOS container manually to reclaim space.
+**Keep macOS installed.** Aurora has disabled Remove macOS while [installer issue #423](https://github.com/aurora-silicon/aurora-installer/issues/423) is open. This applies to existing installations and to new installs. Install Aurora alongside macOS. Do not use an older installer or delete the macOS container manually to reclaim space.
 
 ## Why removal is disabled
 
