@@ -26,6 +26,12 @@ The installer displays the friendly name **Edge**. The URL namespace is delibera
 
 `withdraw-edge.yml` (input `profile`) replaces that profile's Edge catalog with a signed empty one, and the root Edge fallback too when it serves the same profile. Installers then offer the profile's other channels. It refuses a profile that is already empty and any profile while an Edge train is adopted; trains use their `withdrawn` list. The withdrawn catalog and its evidence stay in the Git history, and the payload release is not deleted.
 
+## Holding Macs back
+
+`withhold-models.yml` (input `models`, for example `apple,j414s apple,j416s`) stops offering the served Beta and Testing images to those Macs. It re-signs every catalog that enables one of them with those rows `disabled`; nothing else changes but the sequence and date. The installer then says the Mac isn't supported yet, before it changes the disk. Stable and Edge are left alone.
+
+Adopting a delivery set signed after the hold enables the Macs again, so adopt only images that fix the reason for it. A set signed before the hold is refused as older, and Beta can't be published from a held Testing set.
+
 ## Signed catalogs and qualification
 
 New catalogs carry a signed top-level `channel` field. A signed empty Edge catalog needs no invented qualification. A nonempty Edge catalog must be native schema 5 and carry `channel: edge` plus `edgeQualification` with:
