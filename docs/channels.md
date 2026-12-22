@@ -28,7 +28,7 @@ The installer displays the friendly name **Edge**. The URL namespace is delibera
 
 ## Holding Macs back
 
-`withhold-models.yml` (input `models`, for example `apple,j414s apple,j416s`) stops offering the served Beta and Testing images to those Macs. It re-signs every catalog that enables one of them with those rows `disabled`; nothing else changes but the sequence and date. The installer then says the Mac isn't supported yet, before it changes the disk. Stable and Edge are left alone.
+`withhold-models.yml` (input `models`, for example `apple,j414s apple,j416s`) stops offering the served Beta and Testing images to those Macs, in every profile or only in those named in `profiles`. It re-signs every catalog that enables one of them with those rows `disabled`; nothing else changes but the sequence and date. The installer then says the Mac isn't supported yet, before it changes the disk. Stable and Edge are left alone.
 
 Adopting a delivery set signed after the hold enables the Macs again, so adopt only images that fix the reason for it. A set signed before the hold is refused as older, and Beta can't be published from a held Testing catalog; name the profiles that are free in `profiles`.
 
