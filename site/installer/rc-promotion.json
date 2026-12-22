@@ -1,12 +1,16 @@
 {
   "schema": 1,
   "channel": "rc",
-  "label": "beta.2",
-  "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
-  "installer_release_tag": "v0.2.0-beta.1",
+  "label": "beta.3",
+  "source_revision": "4fa76fa40d522ec50dad04f3f9e3977322821ee1",
+  "installer_release_tag": "v0.2.0-beta.3",
   "allow_older": false,
   "profiles": {
     "arch-gnome": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "48c1b5919801ff09ed4cb6f2041864855bd8b40f7d1bb3c90b35a8aa3955ace6",
       "rc_catalog_sha256": "b97df015c5a3598d047cec45507d536b825da44fdb1550418242581b63a28212",
       "sequence": 1797819938,
@@ -14,6 +18,10 @@
       "models": 65
     },
     "arch-kde": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "4170a6a8e79bd83b12dc82094703aeb1ae715eabf8f73b58f642a17b0d34f273",
       "rc_catalog_sha256": "e14245069d118280f6a206d9ee2acc2ccfa2b11e8b85e0f7bf8200ff83758e49",
       "sequence": 1797819938,
@@ -21,6 +29,10 @@
       "models": 65
     },
     "arch-minimal": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "4251c81e667ccc974b0f8e2d5eda8c6abb3b9db42626eea2817630d8b89e6786",
       "rc_catalog_sha256": "07847cd7908c6dd27a2b0f8b90cd3e64ba01897aa16cb45b44abe2959aa6e72a",
       "sequence": 1797819938,
@@ -28,6 +40,10 @@
       "models": 65
     },
     "debian-gnome": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "5ce7967d009621bc202e00da88fb263251d9e5978cc3f874f8150c2eb2cd1dd3",
       "rc_catalog_sha256": "821705105a273af0de49a297afd4a588d88b7d899aad0285074060c731fabd35",
       "sequence": 1797819938,
@@ -35,6 +51,10 @@
       "models": 65
     },
     "debian-kde": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "9a5faec707e57e4c3da287e23c8282eb1ebaa8dec272c59ff22ffee224280370",
       "rc_catalog_sha256": "831929fd74071eba52e9d0265a4cebaeb02b8dd018e043d7f81484b301bd56ac",
       "sequence": 1797819938,
@@ -42,13 +62,17 @@
       "models": 65
     },
     "debian-minimal": {
-      "testing_catalog_sha256": "dbe6ddbd4584ab6043e47840aa5995add9bac26caa7ea6a15b2d96776223edac",
-      "rc_catalog_sha256": "cd81274e53695b6aeecedaba02e9b22626b32a0e88784fde1d849c3017ddb96a",
-      "sequence": 1797819938,
-      "testing_sequence": 1797797693,
+      "testing_catalog_sha256": "6207f2092c2898c04370a7371d275ac1b7c190b11284f80872a71f4766b897d5",
+      "rc_catalog_sha256": "241760973b2461a616a1df0118c2b57d6040b2e9e95ad5d8187ed8a196e1a1cb",
+      "sequence": 1797918938,
+      "testing_sequence": 1797917702,
       "models": 65
     },
     "fedora-gnome": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "9997327fc52494ed1e5b79cdd2ad2af73a060ce14f22d039e2aa6d4472f45dc7",
       "rc_catalog_sha256": "19ff1bea303f00324ca2e8a58baf99e15939d9d63ed8fcb6964ee5465ceef2d9",
       "sequence": 1797819938,
@@ -56,6 +80,10 @@
       "models": 65
     },
     "fedora-kde": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "b1d188365053bde83c560573143d241953bbf1779111d2d66a7a71308972a798",
       "rc_catalog_sha256": "9bffe6fa875352c0d2824e69b6cb5154ac67a40aca1af1a84ae8f799599b0691",
       "sequence": 1797819938,
@@ -63,6 +91,10 @@
       "models": 65
     },
     "fedora-minimal": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "9288fca8047ffd68698b1527722987fbd1759e9b6f40f739f86f8f3a58244aca",
       "rc_catalog_sha256": "3d1521b4352bf0b1c202ff37f486707c2ad0967e6842ce25dfc6902a40764bb6",
       "sequence": 1797819938,
@@ -70,6 +102,10 @@
       "models": 65
     },
     "nixos-gnome": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "9b67ac6ad1a367c7572f5a68630b2a95ef0fd812f82002a9ddc6864b2fba6a15",
       "rc_catalog_sha256": "abb1224a91ee324a2cebd1c29fd807397c38a624be99d992f69a9397dfe34e3a",
       "sequence": 1797819938,
@@ -77,6 +113,10 @@
       "models": 65
     },
     "nixos-kde": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "901fe91cd2e1e18e6a82b7bd673d12dd193fd3ecdb2ac0c73b41a71f32c197e1",
       "rc_catalog_sha256": "6ad5e3671f16393aac2c949da318a476f28a4ac21f7ef3bb89fdcc35b628539a",
       "sequence": 1797819938,
@@ -84,6 +124,10 @@
       "models": 65
     },
     "nixos-minimal": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "ca435f083a9598379ec2f6fc7184c4e8052f3370f8d81d3e723a80bb87838be1",
       "rc_catalog_sha256": "2aee3559ba92784c24fd48448642dd2f32ccff162309bcde79e0a6dfd8d46d4c",
       "sequence": 1797819938,
@@ -91,6 +135,10 @@
       "models": 65
     },
     "omarchy-hyprland": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "7a911617f9505a6e2895222acfcee8dba471d06247d25b57cc2dbcaee1e29342",
       "rc_catalog_sha256": "c5be3d96e15f32df0eef5c2348d207c57c6787677adb1c53147bb29cdf7a707d",
       "sequence": 1797819938,
@@ -98,6 +146,10 @@
       "models": 65
     },
     "ubuntu-gnome": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "463d1b32423676efe6a3da37d33aeeb783fb6390674a8e693b7a1e213033ce8c",
       "rc_catalog_sha256": "870233442c48b3c988a029418a9d64ec76f717762e652fe961e08425245a592c",
       "sequence": 1797819938,
@@ -105,6 +157,10 @@
       "models": 65
     },
     "ubuntu-minimal": {
+      "label": "beta.2",
+      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
+      "installer_release_tag": "v0.2.0-beta.1",
+      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
       "testing_catalog_sha256": "6ba17457e97347e2caf124fd1b2a2d4ab5432db921ff2039d6be483e2ec28ed4",
       "rc_catalog_sha256": "0081b51f977e23f02ceee4b5241a6a4013acb9864a39a049b2e8d70529de0f92",
       "sequence": 1797819938,
@@ -112,7 +168,7 @@
       "models": 65
     }
   },
-  "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
+  "qa_receipt_sha256": "d1723473ba3eaedd3e0bfd22aa8b831e6cb8d2b45eb0a42472c4d264721d279e",
   "qa_known_gaps": [
     {
       "profile": "arch-gnome",
@@ -283,34 +339,6 @@
       "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
     },
     {
-      "profile": "debian-minimal",
-      "family": "M4",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
-    },
-    {
-      "profile": "debian-minimal",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
-    },
-    {
-      "profile": "debian-minimal",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
-    },
-    {
-      "profile": "debian-minimal",
-      "family": "M6",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
-    },
-    {
       "profile": "fedora-gnome",
       "family": "M1",
       "board": "none",
@@ -638,6 +666,41 @@
       "board": "none",
       "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
       "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this image."
     }
   ]
 }
