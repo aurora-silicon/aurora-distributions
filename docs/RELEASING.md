@@ -13,7 +13,7 @@ Aurora Fedora Remix, Aurora Alarm and Aurora NixOS each have KDE, GNOME and mini
 
 ## Images and packages
 
-Each distribution repository owns its native AArch64 package builds and `images.yml` workflow. Fedora publishes signed RPM snapshots and an authenticated repository at `https://aurorasilicon.org/fedora-aurora/44/testing/aarch64/`. ALARM publishes signed packages and databases at `https://aurorasilicon.org/alarm-aurora/testing/aarch64/`. NixOS publishes signed NARs through `https://aurorasilicon.org/nixos-aurora/cache/`.
+Each distribution repository owns its native AArch64 package builds and `images.yml` workflow. Fedora publishes signed RPM snapshots and an authenticated repository for each supported Fedora release, listed on the [Fedora feed index](https://aurorasilicon.org/fedora-aurora/). ALARM publishes signed packages and databases, listed on the [ALARM feed index](https://aurorasilicon.org/alarm-aurora/). NixOS publishes signed NARs through its binary cache; the [NixOS page](https://aurorasilicon.org/nixos-aurora/) gives the address and key.
 
 Dispatch the distribution's `publish-payload.yml` with its profile and successful image run ID. The reusable workflow verifies that the image came from a successful main-branch build, authenticates the native Recovery template, assembles the payload, signs its schema-5 profile catalog and uploads an immutable GitHub prerelease. No engine archive is built, pinned or uploaded. Large payloads retain a whole-file digest and use separately pinned download parts. Private device calibration and Neo policy inputs are excluded from public deliveries.
 

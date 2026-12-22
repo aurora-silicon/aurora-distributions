@@ -39,7 +39,7 @@ site. Nothing runs outside GitHub.
 |---|---|---|---|
 | Arch Linux ARM | `aurorasilicon.org/alarm-aurora/testing/aarch64` | `…/stable/aarch64` | a copy of one signed snapshot release (`testing-YYYYMMDD.N`) |
 | Fedora | `aurorasilicon.org/fedora-aurora/44/testing/aarch64` | `…/44/stable/aarch64` | the signed metadata of one snapshot; RPMs stay at that release's URLs |
-| NixOS | Git ref `channel-testing` | Git ref `channel-stable` | a nixos-aurora commit whose outputs are in the one signed cache, `aurorasilicon.org/nixos-aurora/cache` |
+| NixOS | Git ref `channel-testing` | Git ref `channel-stable` | a nixos-aurora commit whose outputs are in the one signed cache, `pkgs.aurorasilicon.org/nixos-aurora/cache` |
 | Debian | `aurorasilicon.org/debian-aurora/testing`, suite `aurora` | `…/stable`, suite `aurora-stable` | the signed apt repository of one snapshot release (`testing-YYYYMMDD.N`) |
 
 Today every distribution serves only its Testing channel; Stable (and Edge) appear when their first snapshot
@@ -180,7 +180,7 @@ Before turning on automation, and after any change to these workflows:
    release, add `--signer-workflow aurora-silicon/aurora-distributions/.github/workflows/build-payload.yml`
    (see Provenance).
 5. On an installed system: `pacman -Syu` reports `aurora.db` signature OK; `dnf makecache` succeeds with
-   `repo_gpgcheck=1`; `nix store verify --store https://aurorasilicon.org/nixos-aurora/cache
+   `repo_gpgcheck=1`; `nix store verify --store https://pkgs.aurorasilicon.org/nixos-aurora/cache
    --trusted-public-keys "$(cat keys/cache.pub)" <a kernel path>` passes.
 6. `feeds-health.yml` is green; its issue is closed.
 7. `channels.json` on each repository's `channels` branch names the snapshot the site serves.
