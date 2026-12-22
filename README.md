@@ -12,7 +12,7 @@ The installer is published as prereleases on [aurora-installer releases](https:/
 
 [Flicker-free boot](docs/flicker-free-boot.md) describes how the boot keeps one picture on screen from power-on to the desktop, stage by stage, the branding each distribution configures, and how to verify a machine.
 
-[Using the whole disk](docs/whole-disk.md) explains how to remove macOS so Aurora gets its space: what is kept, what changes, the owner it needs and how to get macOS back.
+[Using the whole disk](docs/whole-disk.md) explains why macOS removal is disabled and how to protect access to Recovery.
 
 ## Installer channels
 
