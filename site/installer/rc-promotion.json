@@ -2,7 +2,7 @@
   "schema": 1,
   "channel": "rc",
   "label": "beta.3",
-  "source_revision": "f619c8a57f8b2dc8a36e5ba7105857072dbee165",
+  "source_revision": "c0e3cb9c0115a93017ab4becdc0cd4f10308fd54",
   "installer_release_tag": "v0.2.0-beta.3",
   "allow_older": false,
   "profiles": {
@@ -18,6 +18,10 @@
       "models": 65
     },
     "arch-kde": {
+      "label": "beta.3",
+      "source_revision": "f619c8a57f8b2dc8a36e5ba7105857072dbee165",
+      "installer_release_tag": "v0.2.0-beta.3",
+      "qa_receipt_sha256": "732e6bc4039e932abfba086fd6615fd47859d061cf05f0b114f09afb3867a76e",
       "testing_catalog_sha256": "f2bbf8342e06fda88b794e0b8e688568acb77f83afc0b70920a9da6505a84382",
       "rc_catalog_sha256": "48d29507fea1d81f79de4bcdbc24f88b8152dbace9428500937496c789bd1597",
       "sequence": 1797921740,
@@ -102,14 +106,10 @@
       "models": 65
     },
     "nixos-gnome": {
-      "label": "beta.2",
-      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
-      "installer_release_tag": "v0.2.0-beta.1",
-      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
-      "testing_catalog_sha256": "9b67ac6ad1a367c7572f5a68630b2a95ef0fd812f82002a9ddc6864b2fba6a15",
-      "rc_catalog_sha256": "abb1224a91ee324a2cebd1c29fd807397c38a624be99d992f69a9397dfe34e3a",
-      "sequence": 1797819938,
-      "testing_sequence": 1797785856,
+      "testing_catalog_sha256": "13208b1ec5d477d60a02301aa8938367ebb1933c98fe7823efcd0d93bff732f5",
+      "rc_catalog_sha256": "3b861eb89137d8567a138ed2b71c965e220bc0f51d1b7039264392145afaa4ce",
+      "sequence": 1797922393,
+      "testing_sequence": 1797919219,
       "models": 65
     },
     "nixos-kde": {
@@ -135,6 +135,10 @@
       "models": 65
     },
     "omarchy-hyprland": {
+      "label": "beta.3",
+      "source_revision": "f619c8a57f8b2dc8a36e5ba7105857072dbee165",
+      "installer_release_tag": "v0.2.0-beta.3",
+      "qa_receipt_sha256": "732e6bc4039e932abfba086fd6615fd47859d061cf05f0b114f09afb3867a76e",
       "testing_catalog_sha256": "9a25d34ead12c0c9df45aa87b97199bcd950a52fd047f671ead5e79f171d6bed",
       "rc_catalog_sha256": "407b9be3b196b1bf19efb3c60962950cbf25685549863cf34b660253f6200b15",
       "sequence": 1797921740,
@@ -164,7 +168,7 @@
       "models": 65
     }
   },
-  "qa_receipt_sha256": "732e6bc4039e932abfba086fd6615fd47859d061cf05f0b114f09afb3867a76e",
+  "qa_receipt_sha256": "1c06b94dfff43dc282a0014b7353a05ea8757827fdf98b0f5d279e71b4fb2857",
   "qa_known_gaps": [
     {
       "profile": "arch-minimal",
@@ -266,41 +270,6 @@
     },
     {
       "profile": "fedora-minimal",
-      "family": "M6",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
-    },
-    {
-      "profile": "nixos-gnome",
-      "family": "M3",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M3 Mac with this payload."
-    },
-    {
-      "profile": "nixos-gnome",
-      "family": "M4",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
-    },
-    {
-      "profile": "nixos-gnome",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
-    },
-    {
-      "profile": "nixos-gnome",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
-    },
-    {
-      "profile": "nixos-gnome",
       "family": "M6",
       "board": "none",
       "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
@@ -721,6 +690,55 @@
     },
     {
       "profile": "omarchy-hyprland",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+    },
+    {
+      "profile": "nixos-gnome",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+    },
+    {
+      "profile": "nixos-gnome",
+      "family": "M2",
+      "board": "j473",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Starts on an M2 Mac with the top bar active. The automatic check of the extension list doesn't work on NixOS yet."
+    },
+    {
+      "profile": "nixos-gnome",
+      "family": "M3",
+      "board": "j615",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Starts on an M3 Mac with the top bar active. The automatic check of the extension list doesn't work on NixOS yet."
+    },
+    {
+      "profile": "nixos-gnome",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+    },
+    {
+      "profile": "nixos-gnome",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+    },
+    {
+      "profile": "nixos-gnome",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+    },
+    {
+      "profile": "nixos-gnome",
       "family": "M6",
       "board": "none",
       "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
