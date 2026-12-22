@@ -2,7 +2,7 @@
   "schema": 1,
   "channel": "rc",
   "label": "beta.3",
-  "source_revision": "c0e3cb9c0115a93017ab4becdc0cd4f10308fd54",
+  "source_revision": "675bbd0414b68295686b9958a87aa507fd754f35",
   "installer_release_tag": "v0.2.0-beta.3",
   "allow_older": false,
   "profiles": {
@@ -84,14 +84,10 @@
       "models": 65
     },
     "fedora-kde": {
-      "label": "beta.2",
-      "source_revision": "e7596d0fd6dafbdabe3880b7248fb65c700fa53d",
-      "installer_release_tag": "v0.2.0-beta.1",
-      "qa_receipt_sha256": "9abe195b2df5222e7bb1ede7420a05f6e2810ab97303c8ba9e6ef37828a47e27",
-      "testing_catalog_sha256": "b1d188365053bde83c560573143d241953bbf1779111d2d66a7a71308972a798",
-      "rc_catalog_sha256": "9bffe6fa875352c0d2824e69b6cb5154ac67a40aca1af1a84ae8f799599b0691",
-      "sequence": 1797819938,
-      "testing_sequence": 1797783013,
+      "testing_catalog_sha256": "e0803d9d13f8a448fd7206f550aa71c8317d8034c044fd88d623dd4b7fe1011e",
+      "rc_catalog_sha256": "83b4e859feafce5d780caea8fd0427bb7387cd4ce04727f7ad53e1c9df2c6154",
+      "sequence": 1797923665,
+      "testing_sequence": 1797922125,
       "models": 65
     },
     "fedora-minimal": {
@@ -106,6 +102,10 @@
       "models": 65
     },
     "nixos-gnome": {
+      "label": "beta.3",
+      "source_revision": "c0e3cb9c0115a93017ab4becdc0cd4f10308fd54",
+      "installer_release_tag": "v0.2.0-beta.3",
+      "qa_receipt_sha256": "1c06b94dfff43dc282a0014b7353a05ea8757827fdf98b0f5d279e71b4fb2857",
       "testing_catalog_sha256": "13208b1ec5d477d60a02301aa8938367ebb1933c98fe7823efcd0d93bff732f5",
       "rc_catalog_sha256": "3b861eb89137d8567a138ed2b71c965e220bc0f51d1b7039264392145afaa4ce",
       "sequence": 1797922393,
@@ -168,7 +168,7 @@
       "models": 65
     }
   },
-  "qa_receipt_sha256": "1c06b94dfff43dc282a0014b7353a05ea8757827fdf98b0f5d279e71b4fb2857",
+  "qa_receipt_sha256": "248d3083fe9281d18bcf1b32131f93fd4302e9a317064bb15072014a68576416",
   "qa_known_gaps": [
     {
       "profile": "arch-minimal",
@@ -207,34 +207,6 @@
     },
     {
       "profile": "arch-minimal",
-      "family": "M6",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M6 Mac with this payload."
-    },
-    {
-      "profile": "fedora-kde",
-      "family": "M4",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M4 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
-    },
-    {
-      "profile": "fedora-kde",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M5 Mac with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there."
-    },
-    {
-      "profile": "fedora-kde",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on a MacBook Neo (A18 Pro) with this payload; automated first-boot QA boots stay off on v2-watchdog Macs (M4, M5, A18 Pro) until the self-returning test boot is re-proven there, and the Neo display, backlight, external DP, Wi-Fi, input and speaker checks are not recorded yet."
-    },
-    {
-      "profile": "fedora-kde",
       "family": "M6",
       "board": "none",
       "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
@@ -739,6 +711,41 @@
     },
     {
       "profile": "nixos-gnome",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+    },
+    {
+      "profile": "fedora-kde",
       "family": "M6",
       "board": "none",
       "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
