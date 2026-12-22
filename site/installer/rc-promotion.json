@@ -2,11 +2,15 @@
   "schema": 1,
   "channel": "rc",
   "label": "beta.3",
-  "source_revision": "6024480aae41c6b9b89a5b87babe32abde95c648",
+  "source_revision": "b182a46fb9c3b9ce4b124c45c5a0a39f5e77386f",
   "installer_release_tag": "v0.2.0-beta.3",
   "allow_older": false,
   "profiles": {
     "arch-gnome": {
+      "label": "beta.3",
+      "source_revision": "6024480aae41c6b9b89a5b87babe32abde95c648",
+      "installer_release_tag": "v0.2.0-beta.3",
+      "qa_receipt_sha256": "039d4802b0b9848418e11f7cb0b0b811401711e92730b8d2e6924942bd9607d8",
       "testing_catalog_sha256": "86c95caba15b3b4b4ed4b997f43d52b48e8a8b21670d7a0498e0e270f88cb906",
       "rc_catalog_sha256": "913c8f45e7ee0a4a0ef75a46dc90db35e674af10c2ddbab265dfa21a4f6505a2",
       "sequence": 1797979385,
@@ -14,6 +18,10 @@
       "models": 65
     },
     "arch-kde": {
+      "label": "beta.3",
+      "source_revision": "6024480aae41c6b9b89a5b87babe32abde95c648",
+      "installer_release_tag": "v0.2.0-beta.3",
+      "qa_receipt_sha256": "039d4802b0b9848418e11f7cb0b0b811401711e92730b8d2e6924942bd9607d8",
       "testing_catalog_sha256": "40106389d8620e596be1b27bd9ea4249a99d5cfd4c3a2bbc21a85d17ec684ab3",
       "rc_catalog_sha256": "50c28a0392c0f1917d7f47899542e2997c170a9b071bc917036bd079b3d75e92",
       "sequence": 1797979385,
@@ -21,6 +29,10 @@
       "models": 65
     },
     "arch-minimal": {
+      "label": "beta.3",
+      "source_revision": "6024480aae41c6b9b89a5b87babe32abde95c648",
+      "installer_release_tag": "v0.2.0-beta.3",
+      "qa_receipt_sha256": "039d4802b0b9848418e11f7cb0b0b811401711e92730b8d2e6924942bd9607d8",
       "testing_catalog_sha256": "67595863999f098927e995de5c11d786ffc17da7af3cd341ca07144b1805a0d0",
       "rc_catalog_sha256": "2ef4e08d3574ee5e7d48623837e36dccfd9612af7aa77733e24e72f40fa89c64",
       "sequence": 1797979385,
@@ -28,36 +40,24 @@
       "models": 65
     },
     "debian-gnome": {
-      "label": "beta.3",
-      "source_revision": "b953a37ddf7d2afabf09326151008d40f930b2e2",
-      "installer_release_tag": "v0.2.0-beta.3",
-      "qa_receipt_sha256": "bf574c325f47010bb15cb90789f7e2aefc0b59bde3c377d2805b8eed8f6166db",
-      "testing_catalog_sha256": "0a32afaffa9e95b6e237f4f04af0b593f90c9d30afd2f008a54e614cdc04de76",
-      "rc_catalog_sha256": "5c01ca47a460c6a6a7bd9919fd2a244de99292d7dadcbcee77cd19c11e966bcc",
-      "sequence": 1797921615,
-      "testing_sequence": 1797918360,
+      "testing_catalog_sha256": "826b3dfa5c1a45e65d4ed48dfc1aecb0d0c71ad4ce96ea6a36b57462e2ef525f",
+      "rc_catalog_sha256": "c8f364f652036a7c17dc6e3d5230e4594a6e97a1460e7831cdf995d08e8ea97f",
+      "sequence": 1797980443,
+      "testing_sequence": 1797978223,
       "models": 65
     },
     "debian-kde": {
-      "label": "beta.3",
-      "source_revision": "b953a37ddf7d2afabf09326151008d40f930b2e2",
-      "installer_release_tag": "v0.2.0-beta.3",
-      "qa_receipt_sha256": "bf574c325f47010bb15cb90789f7e2aefc0b59bde3c377d2805b8eed8f6166db",
-      "testing_catalog_sha256": "7b5c1ef653f44fffd4d0e953c309f40f99c3f715bbfb136b4feae51d8870409d",
-      "rc_catalog_sha256": "39a59d7c3db47b74a459a81e5b3d97c3750cbc2f6a44e655c77bef2a35da45e0",
-      "sequence": 1797921615,
-      "testing_sequence": 1797918679,
+      "testing_catalog_sha256": "34b94c2f27cb87f45f603d84e42ff7cbd1dae7dfb5a8d7903f5f9cc7012cd062",
+      "rc_catalog_sha256": "ba79efe5fd39d8fcddf8ccb520c8ece4d14c7d261ba0f3de10d11226dd20f64a",
+      "sequence": 1797980443,
+      "testing_sequence": 1797978472,
       "models": 65
     },
     "debian-minimal": {
-      "label": "beta.3",
-      "source_revision": "4fa76fa40d522ec50dad04f3f9e3977322821ee1",
-      "installer_release_tag": "v0.2.0-beta.3",
-      "qa_receipt_sha256": "d1723473ba3eaedd3e0bfd22aa8b831e6cb8d2b45eb0a42472c4d264721d279e",
-      "testing_catalog_sha256": "6207f2092c2898c04370a7371d275ac1b7c190b11284f80872a71f4766b897d5",
-      "rc_catalog_sha256": "241760973b2461a616a1df0118c2b57d6040b2e9e95ad5d8187ed8a196e1a1cb",
-      "sequence": 1797918938,
-      "testing_sequence": 1797917702,
+      "testing_catalog_sha256": "4ac7b9628ea6f7c86ce79af238bbcf6e95b98b3c98962ac5cc758fc1e890ac9b",
+      "rc_catalog_sha256": "e8999c88bd8075753c379ff6d6328f919b52271f7f172d95828feba66253fbac",
+      "sequence": 1797980443,
+      "testing_sequence": 1797978323,
       "models": 65
     },
     "fedora-gnome": {
@@ -138,143 +138,23 @@
       "models": 65
     },
     "ubuntu-gnome": {
-      "label": "beta.3",
-      "source_revision": "b953a37ddf7d2afabf09326151008d40f930b2e2",
-      "installer_release_tag": "v0.2.0-beta.3",
-      "qa_receipt_sha256": "bf574c325f47010bb15cb90789f7e2aefc0b59bde3c377d2805b8eed8f6166db",
-      "testing_catalog_sha256": "05ae373366b6eeb5904f66d64d6814b5544c5bc76e70bba28204e61e54f22fb0",
-      "rc_catalog_sha256": "748300c9fa28b1a408f05d52493f2c2fa67fe8076f0d23268b149d4516cd16a2",
-      "sequence": 1797921615,
-      "testing_sequence": 1797918358,
+      "testing_catalog_sha256": "9a44f7c1af5b89aade80d95c1ebd775eb4efa97d89578daccad6c3077b4ae009",
+      "rc_catalog_sha256": "ca60931d60d76f6f38461897ce44dd046f96d33d74f0cb3e7c51204a68108570",
+      "sequence": 1797980443,
+      "testing_sequence": 1797979294,
       "models": 65
     },
     "ubuntu-minimal": {
-      "label": "beta.3",
-      "source_revision": "9af9fbc6a6cdc3e18361d633931edc3858cde029",
-      "installer_release_tag": "v0.2.0-beta.3",
-      "qa_receipt_sha256": "e86104e3f06d91097054ad700fb91478087a72b7df38b850606dbc5085ddcf24",
-      "testing_catalog_sha256": "3cbd9a251c817ce323a168c04740e2351297f798c6b8edb3cf3284a1a96fc40d",
-      "rc_catalog_sha256": "85af6023f368038856d9302f5ded906898827d332091aedcf424d7a5b33f070f",
-      "sequence": 1797923934,
-      "testing_sequence": 1797918276,
+      "testing_catalog_sha256": "f74d1582a0016b1025d1e05afbeb9ff748a7f55e2c7a7698f05e2a7f9c33a617",
+      "rc_catalog_sha256": "1570c905257be0d19ab21d4bfb85f11bc909328b8709481aa46f407bd5fd1117",
+      "sequence": 1797980443,
+      "testing_sequence": 1797979184,
       "models": 65
     }
   },
-  "qa_receipt_sha256": "039d4802b0b9848418e11f7cb0b0b811401711e92730b8d2e6924942bd9607d8",
+  "qa_receipt_sha256": "3cd7c590d929a205c0fc7ac6f7380f4fb18790e6e9ecc19978ae66483cea1145",
   "qa_known_gaps": [
     {
-      "profile": "debian-minimal",
-      "family": "M1",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M1 Mac with this image."
-    },
-    {
-      "profile": "debian-minimal",
-      "family": "M3",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M3 Mac with this image."
-    },
-    {
-      "profile": "debian-minimal",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M5 Mac with this image."
-    },
-    {
-      "profile": "debian-minimal",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
-    },
-    {
-      "profile": "debian-minimal",
-      "family": "M6",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M6 Mac with this image."
-    },
-    {
-      "profile": "debian-gnome",
-      "family": "M1",
-      "board": "j274",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Starts on an M1 Mac (J274), but the picture was not checked: no screen is on that Mac."
-    },
-    {
-      "profile": "debian-gnome",
-      "family": "M4",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M4 Mac with this image."
-    },
-    {
-      "profile": "debian-gnome",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M5 Mac with this image."
-    },
-    {
-      "profile": "debian-gnome",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
-    },
-    {
-      "profile": "debian-gnome",
-      "family": "M6",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M6 Mac with this image."
-    },
-    {
-      "profile": "debian-kde",
-      "family": "M1",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M1 Mac with this image."
-    },
-    {
-      "profile": "debian-kde",
-      "family": "M3",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M3 Mac with this image."
-    },
-    {
-      "profile": "debian-kde",
-      "family": "M4",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M4 Mac with this image."
-    },
-    {
-      "profile": "debian-kde",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M5 Mac with this image."
-    },
-    {
-      "profile": "debian-kde",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
-    },
-    {
-      "profile": "debian-kde",
-      "family": "M6",
-      "board": "j873g",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Starts on an M6 Mac (J873G), but the picture was not checked: no screen is on that Mac."
-    },
-    {
       "profile": "nixos-kde",
       "family": "M1",
       "board": "none",
@@ -304,41 +184,6 @@
     },
     {
       "profile": "nixos-kde",
-      "family": "M6",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M6 Mac with this image."
-    },
-    {
-      "profile": "ubuntu-gnome",
-      "family": "M1",
-      "board": "j316s",
-      "issue": "https://github.com/aurora-silicon/speakerguardd/issues/415",
-      "release_note": "On an M1 Pro the speakers stayed nearly silent in this test, because the speaker self-check refused once and isn't repeated until an update. Everything else worked."
-    },
-    {
-      "profile": "ubuntu-gnome",
-      "family": "M4",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M4 Mac with this image."
-    },
-    {
-      "profile": "ubuntu-gnome",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M5 Mac with this image."
-    },
-    {
-      "profile": "ubuntu-gnome",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
-    },
-    {
-      "profile": "ubuntu-gnome",
       "family": "M6",
       "board": "none",
       "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
@@ -423,41 +268,6 @@
     },
     {
       "profile": "nixos-minimal",
-      "family": "M6",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M6 Mac with this image."
-    },
-    {
-      "profile": "ubuntu-minimal",
-      "family": "M1",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M1 Mac with this image."
-    },
-    {
-      "profile": "ubuntu-minimal",
-      "family": "M3",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M3 Mac with this image."
-    },
-    {
-      "profile": "ubuntu-minimal",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M5 Mac with this image."
-    },
-    {
-      "profile": "ubuntu-minimal",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
-    },
-    {
-      "profile": "ubuntu-minimal",
       "family": "M6",
       "board": "none",
       "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
@@ -773,6 +583,237 @@
     },
     {
       "profile": "arch-minimal",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-gnome",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-gnome",
+      "family": "M2",
+      "board": "j473",
+      "issue": "https://github.com/aurora-silicon/linux/issues/7209",
+      "release_note": "J473 debian-gnome start 1: display firmware crash, linux#7209, 1 of about 100 starts on the M2 mini, also in the images offered until now; 3 of 3 later starts of the same copy fine."
+    },
+    {
+      "profile": "debian-gnome",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-gnome",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-gnome",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-gnome",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-kde",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-kde",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-kde",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-kde",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-kde",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-kde",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "debian-minimal",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M1",
+      "board": "j316s",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "both boots worked on j316s, but the picture was not checked: that Mac has no screen; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-gnome",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-minimal",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "ubuntu-minimal",
       "family": "M6",
       "board": "none",
       "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
