@@ -5,6 +5,7 @@ Beta carries tagged beta releases. A beta is an exact Testing delivery set that
 main already adopted: the same models, payload URLs, digests and metadata. Only
 the signed `channel` becomes `rc`, the sequence advances above the served Beta
 floor, and optionally the installer link names the beta's installer release.
+`--profiles` publishes only the named profiles; the rest of Beta stays as served.
 
 `sign` runs in the catalog-signing environment and holds no write token: it
 authenticates every profile's Testing catalog at the selected main revision and
@@ -103,13 +104,25 @@ def profiles_of(installer):
     return names
 
 
-def testing_set(source, models_manifest, public):
-    """Every profile's authenticated, complete Testing catalog at the source revision."""
+def selected_profiles(text):
+    """The named profiles, or None for every profile."""
+    names = text.split()
+    if len(set(names)) != len(names):
+        raise ValueError('name each profile once')
+    return sorted(names) or None
+
+
+def testing_set(source, models_manifest, public, selected=None):
+    """Each selected profile's authenticated, complete Testing catalog at the source revision."""
     allowed = set(json.loads(_bounded(models_manifest))['supported'])
     if not allowed:
         raise ValueError('empty supported model manifest')
     result = {}
-    for profile in profiles_of(source):
+    available = profiles_of(source)
+    unknown = set(selected or ()) - set(available)
+    if unknown:
+        raise ValueError('no such Testing profile: ' + ', '.join(sorted(unknown)))
+    for profile in selected or available:
         directory = source/'Profiles'/profile
         raw, signature = read_envelope(directory/'channels/testing/catalog.signed.json', public)
         if (_bounded(directory/'catalog.json') != raw or _bounded(directory/'catalog.json.sig') != signature):
@@ -158,14 +171,32 @@ def served_testing_sequence(current, profile, public):
                             'testing', public, profile)
 
 
-def previous_promotion(current):
-    """Per-profile Testing sequences the served Beta was promoted from."""
+def served_receipt(current):
     path = current/RECEIPT
     if not path.exists() and not path.is_symlink():
         return {}
     receipt = json.loads(_bounded(path, 1048576))
     if receipt.get('schema') != 1 or receipt.get('channel') != 'rc':
         raise ValueError('invalid served Beta promotion record')
+    return receipt
+
+
+def with_kept_profiles(receipt, previous):
+    """The new promotion record plus the records of the profiles it leaves as served."""
+    origin = {key: previous[key] for key in ('label', 'source_revision', 'installer_release_tag',
+                                            'qa_receipt_sha256') if key in previous}
+    kept = {profile: {**origin, **record} for profile, record in previous.get('profiles', {}).items()
+            if profile not in receipt['profiles']}
+    gaps = [gap for gap in previous.get('qa_known_gaps', []) if gap['profile'] in kept]
+    merged = {**receipt, 'profiles': dict(sorted({**kept, **receipt['profiles']}.items()))}
+    if gaps:
+        merged['qa_known_gaps'] = gaps + receipt.get('qa_known_gaps', [])
+    return merged
+
+
+def previous_promotion(current):
+    """Per-profile Testing sequences the served Beta was promoted from."""
+    receipt = served_receipt(current)
     floors = {}
     for profile, record in receipt.get('profiles', {}).items():
         sequence = record.get('testing_sequence', 0)
@@ -207,7 +238,7 @@ def check_inputs(label, source_revision, installer_release_tag):
 
 
 def sign(source, models_manifest, current, signing_key, output, label, source_revision,
-         installer_release_tag=None, now=None, allow_older=False, qa_receipt=None):
+         installer_release_tag=None, now=None, allow_older=False, qa_receipt=None, selected=None):
     check_inputs(label, source_revision, installer_release_tag)
     if output.exists():
         raise ValueError('output must be new')
@@ -215,8 +246,8 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
     key_der = subprocess.check_output(['openssl', 'pkey', '-in', str(signing_key), '-pubout', '-outform', 'DER'])
     if key_der != PUBLIC_DER_PREFIX + public:
         raise ValueError('catalog signing key differs from the pinned root')
-    sources = testing_set(source, models_manifest, public)
-    if set(profiles_of(current)) != set(sources):
+    sources = testing_set(source, models_manifest, public, selected)
+    if set(profiles_of(current)) != set(profiles_of(source)):
         raise ValueError('the Testing set at the source revision names other profiles than main serves')
     qa_gaps = []
     qa_digest = validate_promotion_qa(qa_receipt, sources, qa_gaps) if qa_receipt is not None else None
@@ -251,16 +282,17 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
                 'rc_catalog_sha256': hashlib.sha256(raw).hexdigest(),
                 'sequence': sequence, 'testing_sequence': testing['sequence'],
                 'models': len(testing['models'])}
-        root = staged/'channels/rc'
-        root.mkdir(parents=True)
-        for name in ('catalog.json', 'catalog.json.sig', 'catalog.signed.json'):
-            (root/name).write_bytes((staged/'Profiles'/ROOT_PROFILE/'channels/rc'/name).read_bytes())
+        if ROOT_PROFILE in sources:
+            root = staged/'channels/rc'
+            root.mkdir(parents=True)
+            for name in ('catalog.json', 'catalog.json.sig', 'catalog.signed.json'):
+                (root/name).write_bytes((staged/'Profiles'/ROOT_PROFILE/'channels/rc'/name).read_bytes())
         (staged/RECEIPT).write_text(json.dumps(receipt, indent=2) + '\n')
         staged.rename(output)
     print(f'Signed Beta ({label}) catalogs for {len(sources)} profiles from Testing at {source_revision}')
 
 
-def apply(signed, source, models_manifest, current, expected, qa_receipt=None):
+def apply(signed, source, models_manifest, current, expected, qa_receipt=None, selected=None):
     """Authenticate the signed Beta set and write only the rc channel paths into `current`.
 
     `expected` holds the dispatch inputs (label, source_revision,
@@ -273,7 +305,7 @@ def apply(signed, source, models_manifest, current, expected, qa_receipt=None):
     for key in ('label', 'source_revision', 'installer_release_tag', 'allow_older'):
         if receipt.get(key) != expected.get(key):
             raise ValueError(f'the signed Beta set was made for another {key} than this dispatch requested')
-    sources = testing_set(source, models_manifest, public)
+    sources = testing_set(source, models_manifest, public, selected)
     if qa_receipt is not None:
         qa_gaps = []
         qa_digest = validate_promotion_qa(qa_receipt, sources, qa_gaps)
@@ -282,9 +314,10 @@ def apply(signed, source, models_manifest, current, expected, qa_receipt=None):
         if receipt.get('qa_known_gaps', []) != qa_gaps:
             raise ValueError('the signed Beta set notes other first-boot QA known gaps than the receipt')
         report_known_gaps(qa_gaps)
-    profiles = set(profiles_of(current))
-    if receipt.get('channel') != 'rc' or set(receipt.get('profiles', {})) != profiles or set(sources) != profiles:
-        raise ValueError('the signed Beta set does not cover exactly the profiles main serves')
+    served = set(profiles_of(current))
+    profiles = served if selected is None else set(selected)
+    if not profiles <= served or receipt.get('channel') != 'rc' or set(receipt.get('profiles', {})) != profiles or set(sources) != profiles:
+        raise ValueError('the signed Beta set does not cover exactly the requested profiles')
     promoted = previous_promotion(current)
     if any(testing['sequence'] < promoted.get(profile, 0) for profile, (_, testing) in sources.items()):
         raise ValueError('the Testing set is older than the one the served Beta came from')
@@ -319,7 +352,8 @@ def apply(signed, source, models_manifest, current, expected, qa_receipt=None):
             root = current/'channels/rc'
             writes += [(root/'catalog.json', raw), (root/'catalog.json.sig', signature),
                        (root/'catalog.signed.json', envelope_bytes(raw, signature))]
-    writes.append((current/RECEIPT, (json.dumps(receipt, indent=2) + '\n').encode()))
+    record = with_kept_profiles(receipt, served_receipt(current))
+    writes.append((current/RECEIPT, (json.dumps(record, indent=2) + '\n').encode()))
     for path, content in writes:
         if path.is_symlink():
             raise ValueError(f'unsafe target: {path}')
@@ -345,6 +379,8 @@ if __name__ == '__main__':
     for name in ('sign', 'apply'):
         commands.choices[name].add_argument('--installer-release-tag')
         commands.choices[name].add_argument('--allow-older', action='store_true')
+        commands.choices[name].add_argument('--profiles', type=selected_profiles, default=None,
+                                            help='publish only these, for example "arch-gnome arch-kde"')
         commands.choices[name].add_argument('--qa-receipt', type=Path, required=True,
                                             help='7-family first-boot QA receipt JSON for this Testing set '
                                                  '(pass or documented known-gap per family)')
@@ -355,10 +391,10 @@ if __name__ == '__main__':
     if arguments.command == 'sign':
         sign(arguments.source, arguments.models, arguments.current, arguments.signing_key, arguments.output,
              arguments.label, arguments.source_revision, arguments.installer_release_tag or None,
-             allow_older=arguments.allow_older, qa_receipt=arguments.qa_receipt)
+             allow_older=arguments.allow_older, qa_receipt=arguments.qa_receipt, selected=arguments.profiles)
     else:
         apply(arguments.signed, arguments.source, arguments.models, arguments.current,
               {'label': arguments.label, 'source_revision': arguments.source_revision,
                'installer_release_tag': arguments.installer_release_tag or None,
                'allow_older': arguments.allow_older},
-              qa_receipt=arguments.qa_receipt)
+              qa_receipt=arguments.qa_receipt, selected=arguments.profiles)

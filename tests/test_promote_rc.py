@@ -299,6 +299,58 @@ class PromoteRCTests(unittest.TestCase):
             module.sign(older, self.models, self.site, self.key, self.root/'o3', 'beta.2', REVISION,
                         now=1797900000, allow_older=True)
 
+    def test_named_profiles_go_to_beta_and_the_rest_stays_as_served(self):
+        first = self.sign(installer_release_tag='v0.2.0-beta.1', qa_receipt=self.qa_receipt(gap_family='M3'))
+        module.apply(first, self.root/'source', self.models, self.site,
+                     self.expected(installer_release_tag='v0.2.0-beta.1'))
+        served = json.loads((self.site/'rc-promotion.json').read_text())
+        # Fedora GNOME's Testing catalog holds a Mac back, so only Arch KDE can go out.
+        held = self.catalog_for('fedora-gnome')
+        held['models'][0]['status'] = 'disabled'
+        self.write_testing('fedora-gnome', held)
+        self.write_testing('arch-kde', self.catalog_for('arch-kde', sequence=1797700001))
+        shutil.rmtree(self.root/'source')
+        with self.assertRaisesRegex(ValueError, 'fedora-gnome: Testing is not a complete'):
+            self.sign('all', label='beta.2')
+        before = self.snapshot(self.site)
+        shutil.rmtree(self.root/'source')
+        signed = self.sign('one', label='beta.2', selected=['arch-kde'])
+        for selected in (None, ['fedora-gnome'], ['arch-kde', 'fedora-gnome']):
+            with self.subTest(selected), self.assertRaises(ValueError):
+                module.apply(signed, self.root/'source', self.models, self.site,
+                             self.expected(label='beta.2'), selected=selected)
+        self.assertEqual(self.snapshot(self.site), before)
+        module.apply(signed, self.root/'source', self.models, self.site,
+                     self.expected(label='beta.2'), selected=['arch-kde'])
+        after = self.snapshot(self.site)
+        self.assertEqual({str(path) for path in after if before.get(path) != after[path]},
+                         {f'Profiles/arch-kde/channels/rc/{name}' for name in
+                          ('catalog.json', 'catalog.json.sig', 'catalog.signed.json')} | {'rc-promotion.json'})
+        record = json.loads((self.site/'rc-promotion.json').read_text())
+        self.assertEqual(record['label'], 'beta.2')
+        self.assertEqual(record['profiles']['arch-kde']['testing_sequence'], 1797700001)
+        kept = record['profiles']['fedora-gnome']
+        self.assertEqual({**kept, **served['profiles']['fedora-gnome']}, kept)
+        self.assertEqual((kept['label'], kept['installer_release_tag'], kept['qa_receipt_sha256']),
+                         ('beta.1', 'v0.2.0-beta.1', served['qa_receipt_sha256']))
+        self.assertEqual(record['qa_known_gaps'], served['qa_known_gaps'])
+
+    def write_testing(self, profile, catalog):
+        directory = self.site/'Profiles'/profile
+        raw = (json.dumps(catalog, indent=2) + '\n').encode()
+        signature = self.sign_bytes(raw)
+        (directory/'catalog.json').write_bytes(raw)
+        (directory/'catalog.json.sig').write_bytes(signature)
+        (directory/'channels/testing/catalog.signed.json').write_bytes(self.envelope(raw, signature))
+
+    def test_named_profiles_must_exist_once(self):
+        self.assertIsNone(module.selected_profiles(' '))
+        self.assertEqual(module.selected_profiles('b-kde a-kde'), ['a-kde', 'b-kde'])
+        with self.assertRaisesRegex(ValueError, 'once'):
+            module.selected_profiles('a-kde a-kde')
+        with self.assertRaisesRegex(ValueError, 'no such Testing profile: arch-gnome'):
+            self.sign(selected=['arch-gnome'])
+
     def test_workflow_signs_without_write_access_and_adopts_without_the_key(self):
         workflow = yaml.safe_load((ROOT/'.github/workflows/promote-rc.yml').read_text())
         sign, adopt = workflow['jobs']['sign'], workflow['jobs']['adopt']
@@ -318,6 +370,7 @@ class PromoteRCTests(unittest.TestCase):
         self.assertEqual(apply_step['env']['INSTALLER_TAG'], '${{ inputs.installer-release-tag }}')
         self.assertEqual(apply_step['env']['ALLOW_OLDER'], '${{ inputs.allow-older }}')
         self.assertNotIn('source-revision"', apply_step['run'])
+        self.assertEqual(apply_step['env']['PROFILES'], '${{ inputs.profiles }}')
 
 
 if __name__ == '__main__':
