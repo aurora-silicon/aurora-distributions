@@ -2,7 +2,7 @@
   "schema": 1,
   "channel": "rc",
   "label": "beta.3",
-  "source_revision": "2c8f6b6486a23a54502afb26d8ea8e6edaac7628",
+  "source_revision": "bc67a3287960d1af5d7b47666207f7f67c6619d3",
   "installer_release_tag": "v0.2.0-beta.3",
   "allow_older": false,
   "profiles": {
@@ -29,6 +29,10 @@
       "models": 65
     },
     "arch-minimal": {
+      "label": "beta.3",
+      "source_revision": "2c8f6b6486a23a54502afb26d8ea8e6edaac7628",
+      "installer_release_tag": "v0.2.0-beta.3",
+      "qa_receipt_sha256": "d795ffd068657160f8abd80d1a6d744945491e5a00899a76471beb88c9d492a2",
       "testing_catalog_sha256": "6f868604f7433a090a3f65510e86dbd76474d5e4e70ca0152b22457af7ec9a75",
       "rc_catalog_sha256": "ad143fc3a9298a93c26177fcd46f6a57f5f9ebc1a7d5a522ade5e4f22fd4bd5f",
       "sequence": 1797924072,
@@ -135,14 +139,10 @@
       "models": 65
     },
     "omarchy-hyprland": {
-      "label": "beta.3",
-      "source_revision": "f619c8a57f8b2dc8a36e5ba7105857072dbee165",
-      "installer_release_tag": "v0.2.0-beta.3",
-      "qa_receipt_sha256": "732e6bc4039e932abfba086fd6615fd47859d061cf05f0b114f09afb3867a76e",
-      "testing_catalog_sha256": "9a25d34ead12c0c9df45aa87b97199bcd950a52fd047f671ead5e79f171d6bed",
-      "rc_catalog_sha256": "407b9be3b196b1bf19efb3c60962950cbf25685549863cf34b660253f6200b15",
-      "sequence": 1797921740,
-      "testing_sequence": 1797920067,
+      "testing_catalog_sha256": "5aafb583a09a6e6734416b4e8eb7e4fdabcb366253f800fa866988e0527a34f9",
+      "rc_catalog_sha256": "7f7b810a17e1abaf62c824b1ec85843ef812fb75811675f567994d3362007db6",
+      "sequence": 1797968063,
+      "testing_sequence": 1797966809,
       "models": 65
     },
     "ubuntu-gnome": {
@@ -168,7 +168,7 @@
       "models": 65
     }
   },
-  "qa_receipt_sha256": "d795ffd068657160f8abd80d1a6d744945491e5a00899a76471beb88c9d492a2",
+  "qa_receipt_sha256": "3803f0968ff35e25eacadfb3b5ebbbb5a6ffa195db0e6927be28e0e26e6fe302",
   "qa_known_gaps": [
     {
       "profile": "debian-minimal",
@@ -472,48 +472,6 @@
       "release_note": "Starts on an M6 Mac (J873G), but the picture was not checked: no screen is on that Mac."
     },
     {
-      "profile": "omarchy-hyprland",
-      "family": "M1",
-      "board": "j274",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Starts on an M1 Mac (J274), but the picture was not checked: no screen is on that Mac."
-    },
-    {
-      "profile": "omarchy-hyprland",
-      "family": "M2",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M2 Mac with this image."
-    },
-    {
-      "profile": "omarchy-hyprland",
-      "family": "M3",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M3 Mac with this image."
-    },
-    {
-      "profile": "omarchy-hyprland",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M5 Mac with this image."
-    },
-    {
-      "profile": "omarchy-hyprland",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
-    },
-    {
-      "profile": "omarchy-hyprland",
-      "family": "M6",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "Not yet first-boot tested on an M6 Mac with this image."
-    },
-    {
       "profile": "nixos-gnome",
       "family": "M1",
       "board": "none",
@@ -739,6 +697,55 @@
     },
     {
       "profile": "arch-minimal",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+    },
+    {
+      "profile": "omarchy-hyprland",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+    },
+    {
+      "profile": "omarchy-hyprland",
+      "family": "M2",
+      "board": "j473",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "both boots worked on j473, but the picture was not checked: that Mac has no screen"
+    },
+    {
+      "profile": "omarchy-hyprland",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+    },
+    {
+      "profile": "omarchy-hyprland",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+    },
+    {
+      "profile": "omarchy-hyprland",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+    },
+    {
+      "profile": "omarchy-hyprland",
+      "family": "A18 Pro",
+      "board": "j700",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "MacBook Neo display/backlight/DP/Wi-Fi/input/speaker checks are not recorded by first-boot QA yet"
+    },
+    {
+      "profile": "omarchy-hyprland",
       "family": "M6",
       "board": "none",
       "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
