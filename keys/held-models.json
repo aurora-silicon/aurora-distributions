@@ -15,6 +15,54 @@
     "reason": "Mac Studio M3 Ultra: Aurora doesn't start, U-Boot doesn't know its chip yet.",
     "fixed_profiles": []
   },
+  "apple,j604": {
+    "reason": "MacBook Pro 14-inch M4: KDE versions paused while a problem is being looked into.",
+    "fixed_profiles": [
+      "arch-gnome",
+      "arch-minimal",
+      "debian-gnome",
+      "debian-minimal",
+      "fedora-gnome",
+      "fedora-minimal",
+      "nixos-gnome",
+      "nixos-minimal",
+      "omarchy-hyprland",
+      "ubuntu-gnome",
+      "ubuntu-minimal"
+    ]
+  },
+  "apple,j623": {
+    "reason": "iMac M4 (two ports): KDE versions paused while a problem is being looked into.",
+    "fixed_profiles": [
+      "arch-gnome",
+      "arch-minimal",
+      "debian-gnome",
+      "debian-minimal",
+      "fedora-gnome",
+      "fedora-minimal",
+      "nixos-gnome",
+      "nixos-minimal",
+      "omarchy-hyprland",
+      "ubuntu-gnome",
+      "ubuntu-minimal"
+    ]
+  },
+  "apple,j624": {
+    "reason": "iMac M4 (four ports): KDE versions paused while a problem is being looked into.",
+    "fixed_profiles": [
+      "arch-gnome",
+      "arch-minimal",
+      "debian-gnome",
+      "debian-minimal",
+      "fedora-gnome",
+      "fedora-minimal",
+      "nixos-gnome",
+      "nixos-minimal",
+      "omarchy-hyprland",
+      "ubuntu-gnome",
+      "ubuntu-minimal"
+    ]
+  },
   "apple,j713": {
     "reason": "MacBook Air 13-inch M4: KDE versions paused while a problem is being looked into.",
     "fixed_profiles": [
