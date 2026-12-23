@@ -11,6 +11,9 @@ hold to the images of those profiles, for an image that fails on some Macs only.
 `sign` runs in the catalog-signing environment and holds no write token.
 `apply` runs without the key: it authenticates the catalogs against the pinned
 root and accepts only that change to exactly the catalogs being served.
+`check` refuses to publish the site while an image is offered to a Mac that
+keys/held-models.json holds back. `fixed_profiles` names the profiles whose
+images fix the reason and may offer that Mac again.
 """
 
 import argparse
@@ -131,6 +134,27 @@ def apply(current, models, signed, profiles=None):
     print(f'Held {len(models)} Macs in {len(targets)} catalogs ({len(writes)} files)')
 
 
+def check(current, held_file):
+    holds = json.loads(rc._bounded(held_file))
+    for model, hold in holds.items():
+        requested(model)
+        if (set(hold) != {'reason', 'fixed_profiles'} or not isinstance(hold['reason'], str) or not hold['reason']
+                or not isinstance(hold['fixed_profiles'], list)
+                or not all(isinstance(name, str) for name in hold['fixed_profiles'])):
+            raise ValueError(f'{model}: a hold needs a reason and a list of fixed profiles')
+    offered = set()
+    for catalog, _ in served(current, rc.pinned_public()).values():
+        for row in catalog['models']:
+            hold = holds.get(row['deviceIdentifier'])
+            if hold and row['status'] != 'disabled' and row.get('installationProfile') not in hold['fixed_profiles']:
+                offered.add((row['deviceIdentifier'], str(row.get('installationProfile')), catalog['channel']))
+    if offered:
+        raise ValueError('images are offered to Macs held back in keys/held-models.json. Run withhold-models.yml for '
+                         + ' '.join(sorted({model for model, _, _ in offered})) + ': '
+                         + ', '.join('/'.join(entry) for entry in sorted(offered)))
+    print('Held back and not offered: ' + (' '.join(sorted(holds)) or 'no Mac'))
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
@@ -143,8 +167,13 @@ if __name__ == '__main__':
     commands.choices['sign'].add_argument('--signing-key', type=Path, required=True)
     commands.choices['sign'].add_argument('--output', type=Path, required=True)
     commands.choices['apply'].add_argument('--signed', type=Path, required=True)
+    command = commands.add_parser('check')
+    command.add_argument('--current', type=Path, required=True, help='site/installer on main')
+    command.add_argument('--held', type=Path, default=ROOT/'keys/held-models.json')
     arguments = parser.parse_args()
-    if arguments.command == 'sign':
+    if arguments.command == 'check':
+        check(arguments.current, arguments.held)
+    elif arguments.command == 'sign':
         sign(arguments.current, arguments.models, arguments.signing_key, arguments.output,
              profiles=arguments.profiles)
     else:
