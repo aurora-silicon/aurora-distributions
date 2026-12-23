@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "scope": "nightly-adoption",
+  "profiles": {
+    "fedora-gnome": {
+      "repository": "aurora-silicon/fedora-aurora",
+      "tag": "payload-fedora-gnome-51238729842",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "j316s",
+          "evidence": "two starts of this image on this Mac, no failed units (not tested: boot 1: picture on screen (no screen is on this Mac); boot 2: picture on screen (no screen is on this Mac))",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "both boots worked on j316s, but the picture was not checked: that Mac has no screen"
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-gnome-51238729842 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-gnome-51238729842 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-gnome-51238729842 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-gnome-51238729842 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-gnome-51238729842 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-gnome-51238729842 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    },
+    "fedora-kde": {
+      "repository": "aurora-silicon/fedora-aurora",
+      "tag": "payload-fedora-kde-51238734469",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M1 hardware row of payload-fedora-kde-51238734469 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M2 hardware row of payload-fedora-kde-51238734469 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M3 hardware row of payload-fedora-kde-51238734469 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+        },
+        "M4": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac, no failed units (not tested: boot 1: speaker protection (speakerguardd inactive when the boot ended); boot 2: speaker protection (speakerguardd inactive when the boot ended))"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M5 hardware row of payload-fedora-kde-51238734469 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No A18 Pro hardware row of payload-fedora-kde-51238734469 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M6 hardware row of payload-fedora-kde-51238734469 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+        }
+      }
+    },
+    "fedora-minimal": {
+      "repository": "aurora-silicon/fedora-aurora",
+      "tag": "payload-fedora-minimal-51238738802",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M1 hardware row of payload-fedora-minimal-51238738802 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M2 hardware row of payload-fedora-minimal-51238738802 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "two starts of this image on this Mac, no failed units (not tested: boot 1: speaker protection (speakerguardd inactive when the boot ended); boot 2: speaker protection (speakerguardd inactive when the boot ended))"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M4 hardware row of payload-fedora-minimal-51238738802 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M5 hardware row of payload-fedora-minimal-51238738802 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No A18 Pro hardware row of payload-fedora-minimal-51238738802 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M6 hardware row of payload-fedora-minimal-51238738802 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        }
+      }
+    }
+  }
+}
