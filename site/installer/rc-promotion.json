@@ -2,7 +2,7 @@
   "schema": 1,
   "channel": "rc",
   "label": "beta.3",
-  "source_revision": "8d0045b292e82017f6934b50f779835f8d8b5f8e",
+  "source_revision": "79031dced3ca14bb9a51a31619de3ad4e8a4ecdb",
   "installer_release_tag": "v0.2.0-beta.3",
   "allow_older": false,
   "profiles": {
@@ -73,39 +73,31 @@
       "models": 65
     },
     "fedora-gnome": {
-      "label": "beta.3",
-      "source_revision": "f246d28b2bcc21418c7296c93c6208e42dd12dd3",
-      "installer_release_tag": "v0.2.0-beta.3",
-      "qa_receipt_sha256": "6201f4a05d8e0904466e71463bfc8d0994e66594b71de334579a1afae10e6c78",
-      "testing_catalog_sha256": "ad2f603f38d3c6c428813165f770db2a09da7619bfd1db3b634596fe30935041",
-      "rc_catalog_sha256": "d60404a975fad462b8cc9f81290abbf7a38adfe1be1a8bfe6866133f6e76d6eb",
-      "sequence": 1797978666,
-      "testing_sequence": 1797977197,
+      "testing_catalog_sha256": "63eecce19c7cf94d192a3a80da77a1320ae16b9bbdc567b75fbb0bb090996a51",
+      "rc_catalog_sha256": "a962c93cffa3eb747d5303ecc08130703faaf612ab73dedcd24296c4db0bd296",
+      "sequence": 1798003164,
+      "testing_sequence": 1798002628,
       "models": 65
     },
     "fedora-kde": {
-      "label": "beta.3",
-      "source_revision": "f246d28b2bcc21418c7296c93c6208e42dd12dd3",
-      "installer_release_tag": "v0.2.0-beta.3",
-      "qa_receipt_sha256": "6201f4a05d8e0904466e71463bfc8d0994e66594b71de334579a1afae10e6c78",
-      "testing_catalog_sha256": "eee31ea6b7c76ccc6833c5c7acb8f4817e444d57f401b2663d9fe28583399b06",
-      "rc_catalog_sha256": "e631b5b4b78e136c990a6ebfc3c3861cc217054f6aa455325eb39b029e858f13",
-      "sequence": 1797978666,
-      "testing_sequence": 1797977595,
+      "testing_catalog_sha256": "4ecf1f507c9e4a6a426cce793478d847130a166f615731e7a3fa381bab7f700f",
+      "rc_catalog_sha256": "215b5818de824c3e254dc7806210c11d9a2bfab88cbb776ba83e1b18ac765e90",
+      "sequence": 1798003164,
+      "testing_sequence": 1798002771,
       "models": 65
     },
     "fedora-minimal": {
-      "label": "beta.3",
-      "source_revision": "f246d28b2bcc21418c7296c93c6208e42dd12dd3",
-      "installer_release_tag": "v0.2.0-beta.3",
-      "qa_receipt_sha256": "6201f4a05d8e0904466e71463bfc8d0994e66594b71de334579a1afae10e6c78",
-      "testing_catalog_sha256": "51743c707db780e14877e00de89064b75455e0f5a769f52d9369d8139f8b3bc0",
-      "rc_catalog_sha256": "e5970dcad90e0a16146bfdfc05480a48354f098c8f3c162f55b05276833140b1",
-      "sequence": 1797978666,
-      "testing_sequence": 1797977404,
+      "testing_catalog_sha256": "0bd40dc5a945d4decf1bcf2fc87f25f7caab5e449b298246e1c1d002b0410e35",
+      "rc_catalog_sha256": "8d5dddb564a27bba15edff1049ea908c61e1a1d915a06554c0ff6fa3205e9d41",
+      "sequence": 1798003164,
+      "testing_sequence": 1798002597,
       "models": 65
     },
     "nixos-gnome": {
+      "label": "beta.3",
+      "source_revision": "8d0045b292e82017f6934b50f779835f8d8b5f8e",
+      "installer_release_tag": "v0.2.0-beta.3",
+      "qa_receipt_sha256": "77dcd111a4c1aa1b3be361337ebcae33283adc1c74ec5de99f6c86ff6f959fd0",
       "testing_catalog_sha256": "95eff2cd9a4154defbf94d6cfa79e60e860cec111bc43ff3bbcce9972dbbd606",
       "rc_catalog_sha256": "2e13ac759a89d7d9af559483af8f1f2bc21e35fc0192ed1a42b2a7fe658dff47",
       "sequence": 1797986305,
@@ -113,6 +105,10 @@
       "models": 65
     },
     "nixos-kde": {
+      "label": "beta.3",
+      "source_revision": "8d0045b292e82017f6934b50f779835f8d8b5f8e",
+      "installer_release_tag": "v0.2.0-beta.3",
+      "qa_receipt_sha256": "77dcd111a4c1aa1b3be361337ebcae33283adc1c74ec5de99f6c86ff6f959fd0",
       "testing_catalog_sha256": "f665eefee88d19f2aefa36c3479ff66646fd4c3b99f1c2f6c560cb10da06789d",
       "rc_catalog_sha256": "ca5d438f26110661a8266d5e5a0de205da1d88380e2126298e2972f68627729e",
       "sequence": 1797986305,
@@ -120,6 +116,10 @@
       "models": 65
     },
     "nixos-minimal": {
+      "label": "beta.3",
+      "source_revision": "8d0045b292e82017f6934b50f779835f8d8b5f8e",
+      "installer_release_tag": "v0.2.0-beta.3",
+      "qa_receipt_sha256": "77dcd111a4c1aa1b3be361337ebcae33283adc1c74ec5de99f6c86ff6f959fd0",
       "testing_catalog_sha256": "e939813e81fe286d31d0a43cbc396373afc4b69dd1ae0c300997ec07ef3b4ffa",
       "rc_catalog_sha256": "6cd2e905d92d95abc37ebb04284fd36be5e0dc3761e600f070860b44105b1331",
       "sequence": 1797986305,
@@ -160,7 +160,7 @@
       "models": 65
     }
   },
-  "qa_receipt_sha256": "77dcd111a4c1aa1b3be361337ebcae33283adc1c74ec5de99f6c86ff6f959fd0",
+  "qa_receipt_sha256": "361a0aaee75b0f7276ee207a7177dc8265b5492b148e334dc1c7043d9d3b3855",
   "qa_known_gaps": [
     {
       "profile": "omarchy-hyprland",
@@ -210,139 +210,6 @@
       "board": "none",
       "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
       "release_note": "Not yet first-boot tested on an M6 Mac with this image."
-    },
-    {
-      "profile": "fedora-gnome",
-      "family": "M1",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-gnome",
-      "family": "M2",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-gnome",
-      "family": "M4",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-gnome",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-gnome",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-gnome",
-      "family": "M6",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-kde",
-      "family": "M1",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
-    },
-    {
-      "profile": "fedora-kde",
-      "family": "M2",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
-    },
-    {
-      "profile": "fedora-kde",
-      "family": "M4",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
-    },
-    {
-      "profile": "fedora-kde",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
-    },
-    {
-      "profile": "fedora-kde",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
-    },
-    {
-      "profile": "fedora-kde",
-      "family": "M6",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
-    },
-    {
-      "profile": "fedora-minimal",
-      "family": "M1",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-minimal",
-      "family": "M2",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-minimal",
-      "family": "M3",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-minimal",
-      "family": "M4",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-minimal",
-      "family": "M5",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-minimal",
-      "family": "A18 Pro",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
-    },
-    {
-      "profile": "fedora-minimal",
-      "family": "M6",
-      "board": "none",
-      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-      "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
     },
     {
       "profile": "arch-gnome",
@@ -843,6 +710,139 @@
     },
     {
       "profile": "nixos-minimal",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "M1",
+      "board": "j316s",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "both boots worked on j316s, but the picture was not checked: that Mac has no screen"
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+    },
+    {
+      "profile": "fedora-gnome",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "M3",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+    },
+    {
+      "profile": "fedora-kde",
+      "family": "M6",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot; the boot splash spinner was not captured animating in the VM (TCG-only; hardware check pending)"
+    },
+    {
+      "profile": "fedora-minimal",
+      "family": "M1",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "fedora-minimal",
+      "family": "M2",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "fedora-minimal",
+      "family": "M4",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "fedora-minimal",
+      "family": "M5",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "fedora-minimal",
+      "family": "A18 Pro",
+      "board": "none",
+      "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+      "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+    },
+    {
+      "profile": "fedora-minimal",
       "family": "M6",
       "board": "none",
       "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
