@@ -1,0 +1,252 @@
+{
+  "schema": 1,
+  "scope": "nightly-adoption",
+  "profiles": {
+    "arch-gnome": {
+      "repository": "aurora-silicon/alarm-aurora",
+      "tag": "payload-arch-gnome-51435297780",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-gnome-51435297780 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-gnome-51435297780 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-gnome-51435297780 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+        },
+        "M4": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac, no failed units (not tested: boot 1: speaker protection (speakerguardd inactive when the boot ended); boot 2: speaker protection (speakerguardd inactive when the boot ended))"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-gnome-51435297780 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-gnome-51435297780 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-gnome-51435297780 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    },
+    "arch-minimal": {
+      "repository": "aurora-silicon/alarm-aurora",
+      "tag": "payload-arch-minimal-51408762741",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M1 hardware row of payload-arch-minimal-51408762741 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M2 hardware row of payload-arch-minimal-51408762741 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M3 hardware row of payload-arch-minimal-51408762741 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M4 hardware row of payload-arch-minimal-51408762741 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M5 hardware row of payload-arch-minimal-51408762741 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No A18 Pro hardware row of payload-arch-minimal-51408762741 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M6 hardware row of payload-arch-minimal-51408762741 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        }
+      }
+    },
+    "nixos-minimal": {
+      "repository": "aurora-silicon/nixos-aurora",
+      "tag": "payload-nixos-minimal-51416657984",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M1 hardware row of payload-nixos-minimal-51416657984 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M2 hardware row of payload-nixos-minimal-51416657984 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M3 hardware row of payload-nixos-minimal-51416657984 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M4 hardware row of payload-nixos-minimal-51416657984 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M5 hardware row of payload-nixos-minimal-51416657984 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No A18 Pro hardware row of payload-nixos-minimal-51416657984 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M6 hardware row of payload-nixos-minimal-51416657984 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        }
+      }
+    },
+    "ubuntu-minimal": {
+      "repository": "aurora-silicon/ubuntu-aurora",
+      "tag": "payload-ubuntu-minimal-51406500429",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M1 hardware row of payload-ubuntu-minimal-51406500429 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M2 hardware row of payload-ubuntu-minimal-51406500429 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M2 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M3 hardware row of payload-ubuntu-minimal-51406500429 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M4 hardware row of payload-ubuntu-minimal-51406500429 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M4 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M5 hardware row of payload-ubuntu-minimal-51406500429 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No A18 Pro hardware row of payload-ubuntu-minimal-51406500429 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M6 hardware row of payload-ubuntu-minimal-51406500429 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        }
+      }
+    }
+  }
+}
