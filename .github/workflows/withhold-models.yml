@@ -3,12 +3,16 @@ on:
   workflow_dispatch:
     inputs:
       models:
-        description: Macs to stop offering Beta and Testing images to (for example "apple,j414s apple,j416s")
+        description: The Macs, for example "apple,j414s apple,j416s"
         required: true
       profiles:
         description: Only in these profiles, for example "arch-gnome arch-kde" (default all)
         required: false
         default: ''
+      offer:
+        description: Offer the images to these Macs again (first take them off keys/held-models.json)
+        type: boolean
+        default: false
 permissions: {}
 defaults:
   run:
@@ -34,6 +38,7 @@ jobs:
           SIGNING_KEY: ${{ secrets.INSTALLER_CATALOG_SIGNING_KEY }}
           MODELS: ${{ inputs.models }}
           PROFILES: ${{ inputs.profiles }}
+          OFFER: ${{ inputs.offer && '--offer' || '' }}
         run: |
           set -euo pipefail
           umask 077
@@ -41,7 +46,7 @@ jobs:
           trap 'rm -f "$key"' EXIT
           [[ -n $SIGNING_KEY ]] || { echo 'catalog signing key is unavailable' >&2; exit 1; }
           printf '%s\n' "$SIGNING_KEY" > "$key"
-          python3 scripts/withhold-models.py sign --current site/installer --models "$MODELS" --profiles "$PROFILES" \
+          python3 scripts/withhold-models.py sign --current site/installer --models "$MODELS" --profiles "$PROFILES" ${OFFER:+"$OFFER"} \
             --signing-key "$key" --output "$RUNNER_TEMP/held-catalogs.signed.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -75,9 +80,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MODELS: ${{ inputs.models }}
           PROFILES: ${{ inputs.profiles }}
+          OFFER: ${{ inputs.offer && '--offer' || '' }}
         run: |
           set -euo pipefail
-          python3 scripts/withhold-models.py apply --current site/installer --models "$MODELS" --profiles "$PROFILES" \
+          python3 scripts/withhold-models.py apply --current site/installer --models "$MODELS" --profiles "$PROFILES" ${OFFER:+"$OFFER"} \
             --signed "$RUNNER_TEMP/artifact/held-catalogs.signed.json"
           bash scripts/verify-catalogs
           git add -A
@@ -85,6 +91,7 @@ jobs:
           [[ -z $unexpected ]] || { echo "refusing changes outside the catalogs: $unexpected" >&2; exit 1; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Hold $MODELS back from the served ${PROFILES:-images}${PROFILES:+ images}"
+          if [[ -n $OFFER ]]; then what="Offer $MODELS the served"; else what="Hold $MODELS back from the served"; fi
+          git commit -m "$what ${PROFILES:-images}${PROFILES:+ images}"
           git push
           gh workflow run pages.yml --repo "$GITHUB_REPOSITORY"

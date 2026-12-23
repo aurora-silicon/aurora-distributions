@@ -111,6 +111,38 @@ class WithholdModelsTests(unittest.TestCase):
                          {'Profiles/arch-kde/catalog.json', 'Profiles/arch-kde/catalog.json.sig',
                           'Profiles/arch-kde/channels/testing/catalog.signed.json'})
 
+    def test_a_mac_off_the_list_is_offered_the_same_images_again(self):
+        holds = self.root/'held.json'
+        holds.write_text(json.dumps({'apple,j416s': {'reason': 'does not start', 'fixed_profiles': ['arch-kde']}}))
+        original = {digest: catalog for digest, (catalog, _) in
+                    module.served(self.site, rc.pinned_public()).items()}
+        back = {'offer': True, 'held_file': holds}
+        with self.assertRaisesRegex(ValueError, 'holds back these Macs'):
+            module.sign(self.site, HELD, self.key, self.root/'none.json', **back)
+        module.sign(self.site, HELD, self.key, self.signed, now=1000)
+        module.apply(self.site, HELD, self.signed)
+        before = self.tree()
+        # The list still holds one of the two, so neither comes back.
+        with self.assertRaisesRegex(ValueError, 'still holds back apple,j416s/None'):
+            module.sign(self.site, HELD, self.key, self.root/'none.json', **back)
+        self.assertFalse((self.root/'none.json').exists())
+        free, again = {'apple,j414s'}, self.root/'again.json'
+        module.sign(self.site, free, self.key, again, now=2000, **back)
+        # Signed to offer, it can't be applied as a hold, or for another Mac.
+        for models, options in ((free, {}), (HELD, back)):
+            with self.assertRaises(ValueError):
+                module.apply(self.site, models, again, **options)
+        self.assertEqual(self.tree(), before)
+        module.apply(self.site, free, again, **back)
+        served = module.served(self.site, rc.pinned_public())
+        self.assertEqual(len(served), len(original))
+        for catalog, _ in served.values():
+            self.assertEqual({row['deviceIdentifier']: row['status'] for row in catalog['models']},
+                             {'apple,j313': 'enabled', 'apple,j414s': 'enabled', 'apple,j416s': 'disabled'})
+            old = next(value for value in original.values() if value['channel'] == catalog['channel'])
+            self.assertEqual([{**row, 'status': 'enabled'} for row in catalog['models']], old['models'])
+            self.assertGreater(catalog['sequence'], 1000)
+
     def test_an_old_clock_still_advances_and_a_second_run_has_nothing_to_do(self):
         module.sign(self.site, HELD, self.key, self.signed, now=1)
         module.apply(self.site, HELD, self.signed)

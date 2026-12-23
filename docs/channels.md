@@ -32,6 +32,8 @@ The installer displays the friendly name **Edge**. The URL namespace is delibera
 
 Adopting a delivery set signed after the hold enables the Macs again. For a hold that has to outlast new images, list the Mac in `keys/held-models.json`: the site is then not published while any Beta or Testing image is offered to it. Adopt, publish the Beta, then run `withhold-models.yml` again; the public site changes only after that last step. Once a profile's images fix the reason, add the profile to `fixed_profiles`; when all do, remove the entry. A set signed before the hold is refused as older, and Beta can't be published from a held Testing catalog; name the profiles that are free in `profiles`.
 
+If the served image turns out to be fine on a Mac, take the Mac off `keys/held-models.json` first (or add the profile to `fixed_profiles`), then run the workflow with `offer` set. It enables exactly those rows again and refuses any Mac the list still holds back.
+
 ## Signed catalogs and qualification
 
 New catalogs carry a signed top-level `channel` field. A signed empty Edge catalog needs no invented qualification. A nonempty Edge catalog must be native schema 5 and carry `channel: edge` plus `edgeQualification` with:
