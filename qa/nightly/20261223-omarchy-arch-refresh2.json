@@ -1,0 +1,244 @@
+{
+  "schema": 1,
+  "scope": "nightly-adoption",
+  "profiles": {
+    "arch-gnome": {
+      "repository": "aurora-silicon/alarm-aurora",
+      "tag": "payload-arch-gnome-51243433900",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "j316s",
+          "evidence": "two starts of this image on this Mac, no failed units (not tested: boot 1: picture on screen (no screen is on this Mac); boot 2: picture on screen (no screen is on this Mac))",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "both boots worked on j316s, but the picture was not checked: that Mac has no screen"
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-gnome-51243433900 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "two starts of this image on this Mac, no failed units"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-gnome-51243433900 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-gnome-51243433900 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-gnome-51243433900 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-gnome-51243433900 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    },
+    "arch-kde": {
+      "repository": "aurora-silicon/alarm-aurora",
+      "tag": "payload-arch-kde-51243444313",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M1 hardware row of payload-arch-kde-51243444313 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M1 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M2": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j413",
+          "evidence": "two starts of this image on this Mac, no failed units (not tested: boot 1: speaker protection (speakerguardd inactive when the boot ended); boot 2: speaker protection (speakerguardd inactive when the boot ended))"
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M3 hardware row of payload-arch-kde-51243444313 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M3 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M4": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac, no failed units (not tested: boot 1: speaker protection (speakerguardd inactive when the boot ended); boot 2: speaker protection (speakerguardd inactive when the boot ended))"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M5 hardware row of payload-arch-kde-51243444313 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M5 Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No A18 Pro hardware row of payload-arch-kde-51243444313 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no A18 Pro Mac in first-boot QA for this payload; first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No M6 hardware row of payload-arch-kde-51243444313 yet; verified in 16K-page aarch64 VM (2 starts, 0 failed units)",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "no M6 Mac in first-boot QA for this payload (no M6 Mac in either lab); first boot verified in a 16K-page aarch64 VM: install ID change, login screen or setup wizard up, network up, no failed units, second boot"
+        }
+      }
+    },
+    "arch-minimal": {
+      "repository": "aurora-silicon/alarm-aurora",
+      "tag": "payload-arch-minimal-51243449668",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-minimal-51243449668 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-minimal-51243449668 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "two starts of this image on this Mac, no failed units (not tested: boot 1: speaker protection (speakerguardd inactive when the boot ended); boot 2: speaker protection (speakerguardd inactive when the boot ended))"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-minimal-51243449668 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-minimal-51243449668 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-minimal-51243449668 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-minimal-51243449668 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    },
+    "omarchy-hyprland": {
+      "repository": "aurora-silicon/omarchy-aurora",
+      "tag": "payload-omarchy-hyprland-51239239639",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-51239239639 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-51239239639 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "two starts of this image on this Mac, no failed units (not tested: boot 1: speaker protection (speakerguardd inactive when the boot ended))"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-51239239639 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-51239239639 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-51239239639 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-51239239639 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    }
+  }
+}
