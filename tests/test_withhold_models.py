@@ -128,6 +128,35 @@ class WithholdModelsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.requested(text)
 
+    def test_the_site_is_refused_while_a_held_mac_is_offered(self):
+        holds = self.root/'held.json'
+
+        def write(**changes):
+            holds.write_text(json.dumps({'apple,j414s': {'reason': 'does not start', 'fixed_profiles': [], **changes}}))
+
+        write()
+        self.refused(r'withhold-models.yml for apple,j414s: apple,j414s/None/rc, apple,j414s/None/testing',
+                     module.check, self.site, holds)
+        module.sign(self.site, HELD, self.key, self.signed, now=1000)
+        module.apply(self.site, HELD, self.signed)
+        module.check(self.site, holds)
+        # A new image switches the Mac on again; only a fixed profile may.
+        fresh = self.catalog('testing', 2000)
+        fresh['models'] = [{**row, 'installationProfile': 'arch-kde'} for row in fresh['models']]
+        self.write(self.site/'Profiles/arch-kde/channels/testing', fresh, plain=False)
+        self.refused('apple,j414s/arch-kde/testing', module.check, self.site, holds)
+        write(fixed_profiles=['arch-kde'])
+        module.check(self.site, holds)
+        for bad in ({'reason': ''}, {'fixed_profiles': 'arch-kde'}, {'until': 'soon'}):
+            write(**bad)
+            self.refused('a hold needs', module.check, self.site, holds)
+
+    def test_the_committed_holds_are_kept_and_checked_before_publishing(self):
+        supported = json.loads((ROOT/'keys/supported-models.json').read_text())['supported']
+        self.assertLessEqual(set(json.loads((ROOT/'keys/held-models.json').read_text())), set(supported))
+        pages = (ROOT/'.github/workflows/pages.yml').read_text()
+        self.assertLess(pages.index('withhold-models.py check'), pages.index('upload-pages-artifact'))
+
     def test_apply_refuses_any_other_change(self):
         module.sign(self.site, HELD, self.key, self.signed, now=1000)
         good = json.loads(self.signed.read_text())
