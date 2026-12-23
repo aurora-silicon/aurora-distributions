@@ -33,16 +33,6 @@
     "reason": "iMac M6: Linux doesn't know its internal disk yet.",
     "fixed_profiles": []
   },
-  "apple,j873g": {
-    "reason": "Mac mini M6: desktop versions paused, they can start into a black screen.",
-    "fixed_profiles": [
-      "arch-minimal",
-      "debian-minimal",
-      "fedora-minimal",
-      "nixos-minimal",
-      "ubuntu-minimal"
-    ]
-  },
   "apple,j873s": {
     "reason": "Mac mini M5 Pro: the screen stays dark in Linux, paused until the next boot loader update.",
     "fixed_profiles": []

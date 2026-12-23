@@ -8,6 +8,10 @@ but its sequence and date. Adopting a new delivery set, whose rows are enabled,
 ends the hold; publishing a Beta is refused until then. `--profiles` limits the
 hold to the images of those profiles, for an image that fails on some Macs only.
 
+`--offer` is the way back for an image that turned out to be fine: the same
+catalog with those rows `enabled`. It is refused for a Mac and profile that
+keys/held-models.json still holds back, so the list is changed and reviewed first.
+
 `sign` runs in the catalog-signing environment and holds no write token.
 `apply` runs without the key: it authenticates the catalogs against the pinned
 root and accepts only that change to exactly the catalogs being served.
@@ -28,6 +32,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+HELD_LIST = ROOT/'keys/held-models.json'
 _spec = importlib.util.spec_from_file_location('promote_rc', ROOT/'scripts/promote-rc.py')
 rc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rc)
@@ -59,31 +64,44 @@ def served(current, public):
     return found
 
 
-def held(catalog, models, sequence, issued):
+def allowed(models, catalogs, held_file):
+    """Refuse to offer an image to a Mac the committed list still holds back."""
+    holds = json.loads(rc._bounded(held_file))
+    kept = sorted({(row['deviceIdentifier'], str(row.get('installationProfile')))
+                   for catalog, _ in catalogs.values() for row in catalog['models']
+                   if row['deviceIdentifier'] in models & set(holds)
+                   and row.get('installationProfile') not in holds[row['deviceIdentifier']]['fixed_profiles']})
+    if kept:
+        raise ValueError('keys/held-models.json still holds back ' + ', '.join('/'.join(entry) for entry in kept))
+
+
+def held(catalog, models, sequence, issued, offer=False):
     if not models <= {row['deviceIdentifier'] for row in catalog['models']}:
         raise ValueError('a served catalog does not list every named Mac')
-    rows = [{**row, 'status': 'disabled'} if row['deviceIdentifier'] in models else row
+    rows = [{**row, 'status': 'enabled' if offer else 'disabled'} if row['deviceIdentifier'] in models else row
             for row in catalog['models']]
     if all(row['status'] == 'disabled' for row in rows):
         raise ValueError('refusing to hold every Mac in a catalog')
     return {**catalog, 'sequence': sequence, 'issuedAt': issued, 'models': rows}
 
 
-def affected(current, models, public, profiles=None):
+def affected(current, models, public, profiles=None, offer=False, held_file=HELD_LIST):
     catalogs = served(current, public)
     offered = {row.get('installationProfile') for catalog, _ in catalogs.values() for row in catalog['models']}
     if profiles and set(profiles) - offered:
         raise ValueError('no such served profile: ' + ', '.join(sorted(set(profiles) - offered)))
     result = {digest: entry for digest, entry in catalogs.items()
-              if any(row['deviceIdentifier'] in models and row['status'] != 'disabled'
+              if any(row['deviceIdentifier'] in models and (row['status'] == 'disabled') == offer
                      and (not profiles or row.get('installationProfile') in profiles)
                      for row in entry[0]['models'])}
     if not result:
-        raise ValueError('no served Beta or Testing catalog offers these Macs')
+        raise ValueError('no served Beta or Testing catalog ' + ('holds back' if offer else 'offers') + ' these Macs')
+    if offer:
+        allowed(models, result, held_file)
     return result
 
 
-def sign(current, models, signing_key, output, now=None, profiles=None):
+def sign(current, models, signing_key, output, now=None, profiles=None, offer=False, held_file=HELD_LIST):
     public = rc.pinned_public()
     key_der = subprocess.check_output(['openssl', 'pkey', '-in', str(signing_key), '-pubout', '-outform', 'DER'])
     if key_der != rc.PUBLIC_DER_PREFIX + public:
@@ -93,9 +111,9 @@ def sign(current, models, signing_key, output, now=None, profiles=None):
     signed = {}
     with tempfile.TemporaryDirectory(prefix='aurora-hold-') as temporary:
         plain, detached = Path(temporary)/'catalog', Path(temporary)/'signature'
-        for digest, (catalog, _) in affected(current, models, public, profiles).items():
+        for digest, (catalog, _) in affected(current, models, public, profiles, offer, held_file).items():
             sequence = max(now, catalog['sequence'] + 1)
-            raw = (json.dumps(held(catalog, models, sequence, issued), indent=2) + '\n').encode()
+            raw = (json.dumps(held(catalog, models, sequence, issued, offer), indent=2) + '\n').encode()
             plain.write_bytes(raw)
             subprocess.run(['openssl', 'pkeyutl', '-sign', '-inkey', str(signing_key), '-rawin',
                             '-in', str(plain), '-out', str(detached)], check=True)
@@ -104,12 +122,12 @@ def sign(current, models, signing_key, output, now=None, profiles=None):
             signed[digest] = json.loads(rc.envelope_bytes(raw, signature))
     with output.open('x') as stream:
         json.dump(signed, stream)
-    print(f'Signed {len(signed)} catalogs that hold {len(models)} Macs')
+    print(f'Signed {len(signed)} catalogs that {"offer to" if offer else "hold"} {len(models)} Macs')
 
 
-def apply(current, models, signed, profiles=None):
+def apply(current, models, signed, profiles=None, offer=False, held_file=HELD_LIST):
     public = rc.pinned_public()
-    targets = affected(current, models, public, profiles)
+    targets = affected(current, models, public, profiles, offer, held_file)
     envelopes = json.loads(rc._bounded(signed, 64 << 20))
     if set(envelopes) != set(targets):
         raise ValueError('the signed set was made for other catalogs than main serves')
@@ -120,7 +138,7 @@ def apply(current, models, signed, profiles=None):
             envelope.write_text(json.dumps(envelopes[digest]))
             raw, signature = rc.read_envelope(envelope, public)
             new = json.loads(raw)
-            if new != held(catalog, models, new.get('sequence'), new.get('issuedAt')):
+            if new != held(catalog, models, new.get('sequence'), new.get('issuedAt'), offer):
                 raise ValueError('a signed catalog changes more than the named Macs')
             if type(new['sequence']) is not int or new['sequence'] <= catalog['sequence']:
                 raise ValueError('a signed catalog does not advance above the served sequence')
@@ -131,7 +149,7 @@ def apply(current, models, signed, profiles=None):
                     writes.append((path, rc.envelope_bytes(raw, signature)))
     for path, content in writes:
         path.write_bytes(content)
-    print(f'Held {len(models)} Macs in {len(targets)} catalogs ({len(writes)} files)')
+    print(f'{"Offered to" if offer else "Held"} {len(models)} Macs in {len(targets)} catalogs ({len(writes)} files)')
 
 
 def check(current, held_file):
@@ -164,17 +182,19 @@ if __name__ == '__main__':
         command.add_argument('--profiles', type=rc.selected_profiles, default=None,
                              help='hold only in these, for example "arch-gnome arch-kde"')
         command.add_argument('--models', type=requested, required=True, help='for example "apple,j414s apple,j416s"')
+        command.add_argument('--offer', action='store_true', help='offer the images to these Macs again')
     commands.choices['sign'].add_argument('--signing-key', type=Path, required=True)
     commands.choices['sign'].add_argument('--output', type=Path, required=True)
     commands.choices['apply'].add_argument('--signed', type=Path, required=True)
     command = commands.add_parser('check')
     command.add_argument('--current', type=Path, required=True, help='site/installer on main')
-    command.add_argument('--held', type=Path, default=ROOT/'keys/held-models.json')
+    command.add_argument('--held', type=Path, default=HELD_LIST)
     arguments = parser.parse_args()
     if arguments.command == 'check':
         check(arguments.current, arguments.held)
     elif arguments.command == 'sign':
         sign(arguments.current, arguments.models, arguments.signing_key, arguments.output,
-             profiles=arguments.profiles)
+             profiles=arguments.profiles, offer=arguments.offer)
     else:
-        apply(arguments.current, arguments.models, arguments.signed, profiles=arguments.profiles)
+        apply(arguments.current, arguments.models, arguments.signed, profiles=arguments.profiles,
+              offer=arguments.offer)
