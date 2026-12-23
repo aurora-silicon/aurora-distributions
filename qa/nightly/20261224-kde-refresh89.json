@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "scope": "nightly-adoption",
+  "profiles": {
+    "arch-kde": {
+      "repository": "aurora-silicon/alarm-aurora",
+      "tag": "payload-arch-kde-51316446611",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-kde-51316446611 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-kde-51316446611 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-kde-51316446611 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+        },
+        "M4": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac, no failed units"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-kde-51316446611 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-kde-51316446611 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-arch-kde-51316446611 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    },
+    "debian-kde": {
+      "repository": "aurora-silicon/debian-aurora",
+      "tag": "payload-debian-kde-51317962763",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-debian-kde-51317962763 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-debian-kde-51317962763 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-debian-kde-51317962763 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+        },
+        "M4": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac, no failed units"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-debian-kde-51317962763 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-debian-kde-51317962763 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-debian-kde-51317962763 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    },
+    "fedora-kde": {
+      "repository": "aurora-silicon/fedora-aurora",
+      "tag": "payload-fedora-kde-51317073155",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-kde-51317073155 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-kde-51317073155 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-kde-51317073155 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+        },
+        "M4": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac, no failed units"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-kde-51317073155 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-kde-51317073155 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-fedora-kde-51317073155 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    },
+    "nixos-kde": {
+      "repository": "aurora-silicon/nixos-aurora",
+      "tag": "payload-nixos-kde-51325680328",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-nixos-kde-51325680328 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-nixos-kde-51325680328 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+        },
+        "M3": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-nixos-kde-51325680328 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+        },
+        "M4": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac, no failed units"
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-nixos-kde-51325680328 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-nixos-kde-51325680328 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an A18 Pro Mac with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-nixos-kde-51325680328 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    }
+  }
+}
