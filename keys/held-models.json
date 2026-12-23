@@ -53,7 +53,22 @@
   },
   "apple,j775d": {
     "reason": "Mac Studio M5 Ultra: Aurora doesn't start with the U-Boot in these images yet.",
-    "fixed_profiles": []
+    "fixed_profiles": [
+      "arch-gnome",
+      "arch-kde",
+      "arch-minimal",
+      "debian-gnome",
+      "debian-kde",
+      "debian-minimal",
+      "fedora-gnome",
+      "fedora-kde",
+      "fedora-minimal",
+      "nixos-gnome",
+      "nixos-kde",
+      "nixos-minimal",
+      "ubuntu-gnome",
+      "ubuntu-minimal"
+    ]
   },
   "apple,j804": {
     "reason": "MacBook Pro 14-inch M6: desktop versions paused, they can start into a black screen.",
