@@ -1,10 +1,26 @@
 {
+  "apple,j514c": {
+    "reason": "MacBook Pro 14-inch M3 Max (16 CPU cores): paused until the next boot loader update.",
+    "fixed_profiles": []
+  },
+  "apple,j514m": {
+    "reason": "MacBook Pro 14-inch M3 Max (14 CPU cores): paused until the next boot loader update.",
+    "fixed_profiles": []
+  },
+  "apple,j516m": {
+    "reason": "MacBook Pro 16-inch M3 Max (14 CPU cores): paused until the next boot loader update.",
+    "fixed_profiles": []
+  },
   "apple,j575d": {
     "reason": "Mac Studio M3 Ultra: Aurora doesn't start, U-Boot doesn't know its chip yet.",
     "fixed_profiles": []
   },
   "apple,j775d": {
     "reason": "Mac Studio M5 Ultra: Aurora doesn't start with the U-Boot in these images yet.",
+    "fixed_profiles": []
+  },
+  "apple,j833ct": {
+    "reason": "iMac M6: Linux doesn't know its internal disk yet.",
     "fixed_profiles": []
   }
 }
