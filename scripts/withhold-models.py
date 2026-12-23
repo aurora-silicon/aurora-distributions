@@ -7,6 +7,7 @@ refuses the Mac before it changes the disk. Nothing else in a catalog changes
 but its sequence and date. Adopting a new delivery set, whose rows are enabled,
 ends the hold; publishing a Beta is refused until then. `--profiles` limits the
 hold to the images of those profiles, for an image that fails on some Macs only.
+A hold that leaves no Mac in a catalog needs `--whole-image` as well.
 
 `--offer` is the way back for an image that turned out to be fine: the same
 catalog with those rows `enabled`. It is refused for a Mac and profile that
@@ -75,12 +76,12 @@ def allowed(models, catalogs, held_file):
         raise ValueError('keys/held-models.json still holds back ' + ', '.join('/'.join(entry) for entry in kept))
 
 
-def held(catalog, models, sequence, issued, offer=False):
+def held(catalog, models, sequence, issued, offer=False, whole=False):
     if not models <= {row['deviceIdentifier'] for row in catalog['models']}:
         raise ValueError('a served catalog does not list every named Mac')
     rows = [{**row, 'status': 'enabled' if offer else 'disabled'} if row['deviceIdentifier'] in models else row
             for row in catalog['models']]
-    if all(row['status'] == 'disabled' for row in rows):
+    if not whole and all(row['status'] == 'disabled' for row in rows):
         raise ValueError('refusing to hold every Mac in a catalog')
     return {**catalog, 'sequence': sequence, 'issuedAt': issued, 'models': rows}
 
@@ -101,7 +102,13 @@ def affected(current, models, public, profiles=None, offer=False, held_file=HELD
     return result
 
 
-def sign(current, models, signing_key, output, now=None, profiles=None, offer=False, held_file=HELD_LIST):
+def whole_image(whole, profiles, offer):
+    if whole and (offer or not profiles):
+        raise ValueError('holding an image from every Mac needs its profile by name')
+
+
+def sign(current, models, signing_key, output, now=None, profiles=None, offer=False, held_file=HELD_LIST, whole=False):
+    whole_image(whole, profiles, offer)
     public = rc.pinned_public()
     key_der = subprocess.check_output(['openssl', 'pkey', '-in', str(signing_key), '-pubout', '-outform', 'DER'])
     if key_der != rc.PUBLIC_DER_PREFIX + public:
@@ -113,7 +120,7 @@ def sign(current, models, signing_key, output, now=None, profiles=None, offer=Fa
         plain, detached = Path(temporary)/'catalog', Path(temporary)/'signature'
         for digest, (catalog, _) in affected(current, models, public, profiles, offer, held_file).items():
             sequence = max(now, catalog['sequence'] + 1)
-            raw = (json.dumps(held(catalog, models, sequence, issued, offer), indent=2) + '\n').encode()
+            raw = (json.dumps(held(catalog, models, sequence, issued, offer, whole), indent=2) + '\n').encode()
             plain.write_bytes(raw)
             subprocess.run(['openssl', 'pkeyutl', '-sign', '-inkey', str(signing_key), '-rawin',
                             '-in', str(plain), '-out', str(detached)], check=True)
@@ -125,7 +132,8 @@ def sign(current, models, signing_key, output, now=None, profiles=None, offer=Fa
     print(f'Signed {len(signed)} catalogs that {"offer to" if offer else "hold"} {len(models)} Macs')
 
 
-def apply(current, models, signed, profiles=None, offer=False, held_file=HELD_LIST):
+def apply(current, models, signed, profiles=None, offer=False, held_file=HELD_LIST, whole=False):
+    whole_image(whole, profiles, offer)
     public = rc.pinned_public()
     targets = affected(current, models, public, profiles, offer, held_file)
     envelopes = json.loads(rc._bounded(signed, 64 << 20))
@@ -138,7 +146,7 @@ def apply(current, models, signed, profiles=None, offer=False, held_file=HELD_LI
             envelope.write_text(json.dumps(envelopes[digest]))
             raw, signature = rc.read_envelope(envelope, public)
             new = json.loads(raw)
-            if new != held(catalog, models, new.get('sequence'), new.get('issuedAt'), offer):
+            if new != held(catalog, models, new.get('sequence'), new.get('issuedAt'), offer, whole):
                 raise ValueError('a signed catalog changes more than the named Macs')
             if type(new['sequence']) is not int or new['sequence'] <= catalog['sequence']:
                 raise ValueError('a signed catalog does not advance above the served sequence')
@@ -183,6 +191,8 @@ if __name__ == '__main__':
                              help='hold only in these, for example "arch-gnome arch-kde"')
         command.add_argument('--models', type=requested, required=True, help='for example "apple,j414s apple,j416s"')
         command.add_argument('--offer', action='store_true', help='offer the images to these Macs again')
+        command.add_argument('--whole-image', action='store_true',
+                             help='allow a hold that leaves no Mac in the named profiles')
     commands.choices['sign'].add_argument('--signing-key', type=Path, required=True)
     commands.choices['sign'].add_argument('--output', type=Path, required=True)
     commands.choices['apply'].add_argument('--signed', type=Path, required=True)
@@ -194,7 +204,7 @@ if __name__ == '__main__':
         check(arguments.current, arguments.held)
     elif arguments.command == 'sign':
         sign(arguments.current, arguments.models, arguments.signing_key, arguments.output,
-             profiles=arguments.profiles, offer=arguments.offer)
+             profiles=arguments.profiles, offer=arguments.offer, whole=arguments.whole_image)
     else:
         apply(arguments.current, arguments.models, arguments.signed, profiles=arguments.profiles,
-              offer=arguments.offer)
+              offer=arguments.offer, whole=arguments.whole_image)

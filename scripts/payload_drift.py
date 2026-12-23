@@ -146,7 +146,8 @@ def envelope(data, key, lane):
 def delivery(profile, lane, catalog):
     models = [m for m in catalog['models'] if m['status'] == 'enabled']
     if not models:
-        require(lane == 'edge', 'empty Testing channel')
+        # Rows that are all disabled: the image is held back from every Mac.
+        require(lane == 'edge' or catalog['models'], 'empty Testing channel')
         return None
     # All boards of a profile are served by one image. Reject a mixed delivery
     # rather than silently reporting the first board for the whole profile.

@@ -13,6 +13,10 @@ on:
         description: Offer the images to these Macs again (first take them off keys/held-models.json)
         type: boolean
         default: false
+      whole_image:
+        description: Allow a hold that leaves no Mac in the named profiles (a broken image)
+        type: boolean
+        default: false
 permissions: {}
 defaults:
   run:
@@ -39,6 +43,7 @@ jobs:
           MODELS: ${{ inputs.models }}
           PROFILES: ${{ inputs.profiles }}
           OFFER: ${{ inputs.offer && '--offer' || '' }}
+          WHOLE: ${{ inputs.whole_image && '--whole-image' || '' }}
         run: |
           set -euo pipefail
           umask 077
@@ -46,7 +51,7 @@ jobs:
           trap 'rm -f "$key"' EXIT
           [[ -n $SIGNING_KEY ]] || { echo 'catalog signing key is unavailable' >&2; exit 1; }
           printf '%s\n' "$SIGNING_KEY" > "$key"
-          python3 scripts/withhold-models.py sign --current site/installer --models "$MODELS" --profiles "$PROFILES" ${OFFER:+"$OFFER"} \
+          python3 scripts/withhold-models.py sign --current site/installer --models "$MODELS" --profiles "$PROFILES" ${OFFER:+"$OFFER"} ${WHOLE:+"$WHOLE"} \
             --signing-key "$key" --output "$RUNNER_TEMP/held-catalogs.signed.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -81,9 +86,10 @@ jobs:
           MODELS: ${{ inputs.models }}
           PROFILES: ${{ inputs.profiles }}
           OFFER: ${{ inputs.offer && '--offer' || '' }}
+          WHOLE: ${{ inputs.whole_image && '--whole-image' || '' }}
         run: |
           set -euo pipefail
-          python3 scripts/withhold-models.py apply --current site/installer --models "$MODELS" --profiles "$PROFILES" ${OFFER:+"$OFFER"} \
+          python3 scripts/withhold-models.py apply --current site/installer --models "$MODELS" --profiles "$PROFILES" ${OFFER:+"$OFFER"} ${WHOLE:+"$WHOLE"} \
             --signed "$RUNNER_TEMP/artifact/held-catalogs.signed.json"
           bash scripts/verify-catalogs
           git add -A
