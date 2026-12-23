@@ -19,9 +19,47 @@
     "reason": "Mac Studio M5 Ultra: Aurora doesn't start with the U-Boot in these images yet.",
     "fixed_profiles": []
   },
+  "apple,j804": {
+    "reason": "MacBook Pro 14-inch M6: Omarchy paused, it can start into a black screen.",
+    "fixed_profiles": [
+      "arch-gnome",
+      "arch-kde",
+      "arch-minimal",
+      "debian-gnome",
+      "debian-kde",
+      "debian-minimal",
+      "fedora-gnome",
+      "fedora-kde",
+      "fedora-minimal",
+      "nixos-gnome",
+      "nixos-kde",
+      "nixos-minimal",
+      "ubuntu-gnome",
+      "ubuntu-minimal"
+    ]
+  },
   "apple,j833ct": {
     "reason": "iMac M6: Linux doesn't know its internal disk yet.",
     "fixed_profiles": []
+  },
+  "apple,j873g": {
+    "reason": "Mac mini M6: Omarchy paused, it can start into a black screen.",
+    "fixed_profiles": [
+      "arch-gnome",
+      "arch-kde",
+      "arch-minimal",
+      "debian-gnome",
+      "debian-kde",
+      "debian-minimal",
+      "fedora-gnome",
+      "fedora-kde",
+      "fedora-minimal",
+      "nixos-gnome",
+      "nixos-kde",
+      "nixos-minimal",
+      "ubuntu-gnome",
+      "ubuntu-minimal"
+    ]
   },
   "apple,j873s": {
     "reason": "Mac mini M5 Pro: the screen stays dark in Linux, paused until the next boot loader update.",
