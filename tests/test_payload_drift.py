@@ -192,6 +192,11 @@ class Drift(unittest.TestCase):
             with self.assertRaises(ValueError):
                 drift.delivery(PROFILE, 'testing', dict(models=models))
 
+    def test_an_image_held_back_from_every_mac_counts_as_empty(self):
+        catalog = dict(models=[dict(MODEL, status='disabled')])
+        for lane in ('testing', 'edge'):
+            self.assertIsNone(drift.delivery(PROFILE, lane, catalog))
+
     def test_signature_and_channel(self):
         body = json.dumps(dict(channel='testing')).encode()
         wire = json.dumps(dict(schema_version=1, catalog=base64.b64encode(body).decode(),

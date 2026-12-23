@@ -189,6 +189,31 @@ class WithholdModelsTests(unittest.TestCase):
         pages = (ROOT/'.github/workflows/pages.yml').read_text()
         self.assertLess(pages.index('withhold-models.py check'), pages.index('upload-pages-artifact'))
 
+    def test_a_whole_image_is_held_only_when_asked_for_by_name(self):
+        kde = self.catalog('testing', 300)
+        kde['models'] = [{**row, 'installationProfile': 'arch-kde'} for row in kde['models']]
+        self.write(self.site/'Profiles/arch-kde', kde, envelope=False)
+        everyone, before = {'apple,' + board for board in BOARDS}, self.tree()
+        for options in ({}, {'profiles': ['arch-kde'], 'offer': True}):
+            with self.assertRaisesRegex(ValueError, 'needs its profile by name'):
+                module.sign(self.site, everyone, self.key, self.root/'none.json', whole=True, **options)
+        with self.assertRaisesRegex(ValueError, 'every Mac'):
+            module.sign(self.site, everyone, self.key, self.root/'none.json', profiles=['arch-kde'])
+        module.sign(self.site, everyone, self.key, self.signed, now=1000, profiles=['arch-kde'], whole=True)
+        with self.assertRaisesRegex(ValueError, 'every Mac'):
+            module.apply(self.site, everyone, self.signed, profiles=['arch-kde'])
+        self.assertEqual(self.tree(), before)
+        module.apply(self.site, everyone, self.signed, profiles=['arch-kde'], whole=True)
+        after = self.tree()
+        self.assertEqual({name for name in after if after[name] != before[name]},
+                         {'Profiles/arch-kde/catalog.json', 'Profiles/arch-kde/catalog.json.sig'})
+        held = json.loads(after['Profiles/arch-kde/catalog.json'])
+        self.assertEqual({row['status'] for row in held['models']}, {'disabled'})
+        module.sign(self.site, everyone, self.key, self.root/'back.json', now=2000, profiles=['arch-kde'], offer=True)
+        module.apply(self.site, everyone, self.root/'back.json', profiles=['arch-kde'], offer=True)
+        back = json.loads((self.site/'Profiles/arch-kde/catalog.json').read_text())
+        self.assertEqual(back['models'], kde['models'])
+
     def test_apply_refuses_any_other_change(self):
         module.sign(self.site, HELD, self.key, self.signed, now=1000)
         good = json.loads(self.signed.read_text())
