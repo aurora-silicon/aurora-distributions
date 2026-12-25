@@ -104,8 +104,17 @@ class RestoreImagesTests(unittest.TestCase):
         served = module.by_path(self.site, [ARCH], rc.pinned_public())
         self.assertEqual({catalog['sequence'] for _, catalog in served.values()}, {501, 502})
 
+    def test_a_rehearsal_changes_only_sequence_and_date(self):
+        shutil.rmtree(self.earlier)
+        shutil.copytree(self.site, self.earlier)
+        module.sign(self.site, self.earlier, [ARCH], self.key, self.signed, now=1000)
+        module.apply(self.site, self.earlier, [ARCH], self.signed)
+        now, then = (module.by_path(tree, [ARCH], rc.pinned_public()) for tree in (self.site, self.earlier))
+        self.assertEqual({path: {**catalog, 'sequence': 0, 'issuedAt': ''} for path, (_, catalog) in now.items()},
+                         {path: {**catalog, 'sequence': 0, 'issuedAt': ''} for path, (_, catalog) in then.items()})
+        self.assertEqual({catalog['sequence'] for _, catalog in now.values()}, {1000})
+
     def test_nothing_to_restore_is_refused(self):
-        self.refused('already serves', module.sign, self.site, self.site, [ARCH], self.key, self.signed)
         self.refused('no Beta images at main', module.sign, self.site, self.earlier, ['nixos-kde'], self.key, self.signed)
         shutil.rmtree(self.earlier/'Profiles'/ARCH)
         self.refused('no Beta images at the earlier', module.sign, self.site, self.earlier, [ARCH], self.key, self.signed)

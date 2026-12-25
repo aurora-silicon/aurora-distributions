@@ -9,7 +9,8 @@ and date are new, because installers refuse a sequence below one they have seen.
 `sign` runs in the catalog-signing environment and holds no write token.
 `apply` runs without the key: it authenticates the catalogs against the pinned
 root and accepts only that change. rc-promotion.json stays as it is, so the next
-Beta still has to be newer than the images that were taken off.
+Beta still has to be newer than the images that were taken off. Naming the
+commit main is at only signs the served catalogs again: a rehearsal.
 """
 
 import argparse
@@ -37,7 +38,7 @@ def by_path(tree, profiles, public):
 
 
 def plan(current, source, profiles, public):
-    """{earlier digest: (earlier catalog, served sequence, paths)} for every copy that differs."""
+    """{earlier digest: (earlier catalog, served sequence, paths)} for every copy."""
     now, then = by_path(current, profiles, public), by_path(source, profiles, public)
     for profile in profiles:
         for name, copies in (('main', now), ('the earlier commit', then)):
@@ -52,8 +53,6 @@ def plan(current, source, profiles, public):
             raise ValueError(f'{path}: another channel at the earlier commit')
         old, sequence, paths = result.get(digest, (catalog, 0, []))
         result[digest] = (old, max(sequence, served['sequence'], catalog['sequence']), paths + [path])
-    if all(now[path][1]['models'] == catalog['models'] for path, (_, catalog) in then.items()):
-        raise ValueError('main already serves these images')
     return result
 
 
