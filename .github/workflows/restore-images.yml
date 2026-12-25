@@ -1,0 +1,99 @@
+name: Offer earlier images again
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: The main commit whose served images come back (full hash)
+        required: true
+      profiles:
+        description: The images, for example "arch-gnome arch-kde"
+        required: true
+permissions: {}
+defaults:
+  run:
+    shell: bash
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    # The catalog key lives in the catalog-signing environment (main only).
+    # This job holds no write token.
+    environment: catalog-signing
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: bash scripts/ci-stage1-openssl
+      - run: python3 -m unittest discover -s tests -p test_restore_images.py
+      - name: Sign the earlier catalogs again
+        env:
+          SIGNING_KEY: ${{ secrets.INSTALLER_CATALOG_SIGNING_KEY }}
+          REVISION: ${{ inputs.revision }}
+          PROFILES: ${{ inputs.profiles }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ $REVISION =~ ^[0-9a-f]{40}$ ]] || { echo 'revision must be a full commit hash' >&2; exit 1; }
+          git merge-base --is-ancestor "$REVISION" HEAD || { echo 'revision must be on main' >&2; exit 1; }
+          mkdir "$RUNNER_TEMP/earlier"
+          git archive "$REVISION" site/installer | tar -x -C "$RUNNER_TEMP/earlier"
+          key="$RUNNER_TEMP/catalog-key.pem"
+          trap 'rm -f "$key"' EXIT
+          [[ -n $SIGNING_KEY ]] || { echo 'catalog signing key is unavailable' >&2; exit 1; }
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          python3 scripts/restore-images.py sign --current site/installer --source "$RUNNER_TEMP/earlier/site/installer" --profiles "$PROFILES" \
+            --signing-key "$key" --output "$RUNNER_TEMP/restored-catalogs.signed.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: restored-catalogs
+          path: ${{ runner.temp }}/restored-catalogs.signed.json
+          if-no-files-found: error
+          retention-days: 30
+  adopt:
+    needs: sign
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    # No key here: the catalog is authenticated against the pinned root.
+    permissions:
+      contents: write
+      actions: write
+    concurrency:
+      group: distribution-profile-adoption
+      cancel-in-progress: false
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: bash scripts/ci-stage1-openssl
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: restored-catalogs
+          path: ${{ runner.temp }}/artifact
+      - name: Authenticate and publish the catalogs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+          PROFILES: ${{ inputs.profiles }}
+        run: |
+          set -euo pipefail
+          [[ $REVISION =~ ^[0-9a-f]{40}$ ]] || { echo 'revision must be a full commit hash' >&2; exit 1; }
+          git merge-base --is-ancestor "$REVISION" HEAD || { echo 'revision must be on main' >&2; exit 1; }
+          mkdir "$RUNNER_TEMP/earlier"
+          git archive "$REVISION" site/installer | tar -x -C "$RUNNER_TEMP/earlier"
+          python3 scripts/restore-images.py apply --current site/installer --source "$RUNNER_TEMP/earlier/site/installer" --profiles "$PROFILES" \
+            --signed "$RUNNER_TEMP/artifact/restored-catalogs.signed.json"
+          bash scripts/verify-catalogs
+          git add -A
+          unexpected=$(git diff --cached --name-only | grep -Ev '^site/installer/(.*/)?catalog(\.signed)?\.json(\.sig)?$' || true)
+          [[ -z $unexpected ]] || { echo "refusing changes outside the catalogs: $unexpected" >&2; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Offer the $PROFILES images of ${REVISION:0:12} again"
+          git push
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY"
