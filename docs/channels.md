@@ -34,6 +34,10 @@ Adopting a delivery set signed after the hold enables the Macs again. For a hold
 
 If the served image turns out to be fine on a Mac, take the Mac off `keys/held-models.json` first (or add the profile to `fixed_profiles`), then run the workflow with `offer` set. It enables exactly those rows again and refuses any Mac the list still holds back.
 
+## Going back to earlier images
+
+`restore-images.yml` (inputs `revision` and `profiles`) offers the images again that main served at that commit, for new images that have to go. It re-signs the Beta and Testing catalogs of the named profiles exactly as they were, Macs held back then included, with a new sequence so that installers accept them. Take the last commit on main before the new images were adopted. With main's current commit it only signs the served catalogs again, which makes a safe rehearsal. If a Mac has been added to `keys/held-models.json` since, the site isn't published until `withhold-models.yml` has run for it. To stop a broken image faster, or when there is nothing to go back to, hold it with `whole_image`. Neither changes systems that are already installed.
+
 ## Signed catalogs and qualification
 
 New catalogs carry a signed top-level `channel` field. A signed empty Edge catalog needs no invented qualification. A nonempty Edge catalog must be native schema 5 and carry `channel: edge` plus `edgeQualification` with:
