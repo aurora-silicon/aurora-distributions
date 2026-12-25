@@ -106,6 +106,7 @@ GPU UAPI (`updatelib.uapi_report`: any constant, record size or field offset bot
 |---|---|---|---|
 | ALARM package key `A33623FB…` | packages, pacman databases | `alarm-aurora` environment `testing-signing` | `publish.yml` job `sign` |
 | Fedora RPM key (`fedora-aurora/keys/fingerprint.txt`) | RPMs, `repomd.xml`, metadata archive | `fedora-aurora` environment `testing-signing` | `publish.yml` job `sign` |
+| APT archive key `EC1D8379…` | `Release` files of Debian and Ubuntu | `debian-aurora` and `ubuntu-aurora`, environment `testing-signing` in each | `packages.yml` and `deploy-pages.yml` |
 | Nix cache key `aurora-nixos-1` | narinfo files | `nixos-aurora` environment `testing-signing` | `publish-cache.yml` job `sign` |
 | Installer catalog key (`keys/catalog.ed25519.pub`) | catalogs, download manifests | `catalog-signing` environment in all four repositories | `build-payload.yml` job `sign`, `native-only-catalogs.yml` |
 
@@ -187,30 +188,48 @@ Before turning on automation, and after any change to these workflows:
 
 ## Key rotation and revocation
 
-The rule for every distribution: ship the new public key to installed systems, signed by the old key, and
-wait for adoption before the new key signs anything; revoke the old one afterwards.
+An installed system accepts a new key only from an update it can still verify with the old one. One that
+does not have the new key when the old one stops signing can no longer update by itself. So the order is
+the same for every distribution, and each step is published before the next one starts:
 
-- **ALARM.** Add the new public key to `packages/aurora-keyring/aurora.key` and its fingerprint as a new
-  line in `aurora-fingerprint`; bump `pkgrel`; publish. The package's install script now runs
-  `pacman-key --populate aurora`, so upgrades import and trust the new key (it did nothing on upgrade
-  before). Update `keys/aurora-alarm.asc` and `keys/fingerprint.txt`, move the new secret into
-  `testing-signing`, publish. Later list the old fingerprint in `aurora-revoked` and drop it from
+1. **Ship the new public key.** The old key keeps signing everything, this update included.
+2. **Wait.** Publish images that carry both keys and adopt them in every installer channel: a system installed
+   from an older image trusts only the old key until its first update. Then give installed systems months to
+   update, and announce the date of the switch.
+3. **Switch.** The new key signs; the old one stays trusted, because packages and snapshots it signed are
+   still served.
+4. **Remove the old key** from installed systems, once nothing that only it signed is served any more. Then
+   delete its private half.
+
+A system that missed the switch needs its owner: install the current keyring package by hand, after comparing
+its fingerprint with the one in the distribution's repository.
+
+- **ALARM.** Step 1: add the new public key to `packages/aurora-keyring/aurora.key` and its fingerprint as a
+  new line in `aurora-fingerprint`, update the checksums, bump `pkgrel` and publish; the package's install
+  script runs `pacman-key --populate aurora`. Step 3: change `keys/aurora-alarm.asc` and
+  `keys/fingerprint.txt`, here and in omarchy-aurora, whose repository the same key signs, and the secret in
+  both `testing-signing` environments. Step 4: list the old fingerprint in `aurora-revoked` and drop it from
   `aurora-fingerprint`.
-- **Fedora.** dnf trusts the keys listed in `gpgkey=`; today that file is written by the image and owned
-  by no package, so a new key cannot reach installed systems. Needed first: an `aurora-repos` package that
-  owns `/etc/yum.repos.d/aurora.repo` and the key files, byte-identical to what images write today, so the
-  first update adopts them without an `.rpmnew`. Then rotation is: ship the second key and list both in
-  `gpgkey=`; switch signing; drop the old key. `assemble-repository.py` rejects base snapshots signed by
-  another key, so the first snapshot after a switch must be complete (no carried packages).
-- **NixOS.** Systems trust `extra-trusted-public-keys` from the flake. Add the new key next to the old
-  one (both trusted), have users rebuild, then sign with both keys: narinfo files carry several `Sig:`
-  lines, and `sign-cache-metadata.py` keeps signatures it does not replace. Finally drop the old key.
-- **Installer catalogs.** The trust root is compiled into the installer (`trust-root.ed25519.pub`); a
-  new key needs a new installer release.
+- **Debian and Ubuntu.** They share one archive key, so every step happens in both repositories. The files and
+  the exact order are in `packages/aurora-archive-keyring/keys/README.md` of
+  [debian-aurora](https://github.com/aurora-silicon/debian-aurora/blob/main/packages/aurora-archive-keyring/keys/README.md)
+  and [ubuntu-aurora](https://github.com/aurora-silicon/ubuntu-aurora/blob/main/packages/aurora-archive-keyring/keys/README.md).
+- **Fedora.** `aurora-repos` owns the repository file, the key file and the list of retired keys. The files and
+  the exact order are in fedora-aurora's
+  [docs/updates.md](https://github.com/aurora-silicon/fedora-aurora/blob/main/docs/updates.md#replacing-the-signing-key).
+- **NixOS.** Systems trust `extra-trusted-public-keys` from the flake. Step 1: add the new key next to the old
+  one. Step 3: sign with both keys, not only the new one: a narinfo carries several `Sig:` lines, and
+  `sign-cache-metadata.py` keeps signatures it does not replace, so systems that have not rebuilt keep working.
+  Step 4: drop the old key and its signatures.
+- **Installer catalogs.** The trust root is compiled into the installer (`trust-root.ed25519.pub`) and a catalog
+  has one signature, so an installer that is already downloaded stops working at the switch. Release the
+  installer with the new key first, and switch the catalogs when it is the one offered for download.
 
-If a key leaks: delete the secret, publish a snapshot signed with the replacement as above, mark the old
-fingerprint revoked (ALARM `aurora-revoked`, Fedora key removal, NixOS key removal), and rotate the
-installer only if the catalog key leaked.
+If a key leaks, waiting is worse than cutting systems off: delete the secret, publish the new key and a
+snapshot signed with it at once, retire the old key in the same update (ALARM `aurora-revoked`, Fedora
+`retired-keys`, Debian, Ubuntu and NixOS by dropping it), and announce the manual step above. Whoever holds the
+leaked key can sign that update too, so owners must compare the fingerprint. Rotate the installer only if the
+catalog key leaked.
 
 ## Robustness
 
