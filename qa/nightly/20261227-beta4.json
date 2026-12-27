@@ -42,7 +42,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "k114s",
-          "evidence": "two starts of this image on this Mac, no failed units"
+          "evidence": "two starts of this image on this Mac, no failed units; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "A18 Pro": {
           "status": "known-gap",
@@ -94,7 +94,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j713",
-          "evidence": "two starts of this image on this Mac, no failed units"
+          "evidence": "two starts of this image on this Mac, no failed units; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M5": {
           "status": "known-gap",
@@ -130,7 +130,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j316s",
-          "evidence": "two starts of this image on this Mac, no failed units; not covered: its deep sleep ended after 6 s because of a cable to another Mac, so a full deep sleep is not proven for this image"
+          "evidence": "two starts of this image on this Mac, no failed units; not covered: its deep sleep ended after 6 s because of a cable to another Mac, so a full deep sleep is not proven for this image; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M2": {
           "status": "known-gap",
@@ -206,7 +206,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j615",
-          "evidence": "two starts of this image on this Mac, no failed units"
+          "evidence": "two starts of this image on this Mac, no failed units; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M4": {
           "status": "known-gap",
@@ -266,7 +266,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j615",
-          "evidence": "two starts of this image on this Mac, no failed units"
+          "evidence": "two starts of this image on this Mac, no failed units; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M4": {
           "status": "known-gap",
@@ -310,7 +310,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j316s",
-          "evidence": "two starts of this image on this Mac, no failed units"
+          "evidence": "two starts of this image on this Mac, no failed units; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M2": {
           "status": "known-gap",
@@ -402,7 +402,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "k114s",
-          "evidence": "two starts of this image on this Mac, no failed units"
+          "evidence": "two starts of this image on this Mac, no failed units; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "A18 Pro": {
           "status": "known-gap",
@@ -454,7 +454,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j713",
-          "evidence": "two starts of this image on this Mac, no failed units"
+          "evidence": "two starts of this image on this Mac, no failed units; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M5": {
           "status": "known-gap",
@@ -498,19 +498,19 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j473",
-          "evidence": "two starts of this image on this Mac, no failed units; an earlier test failed: Fedora minimal on J713, 27 Dec 12:55: the Mac restarted once in deep sleep, cause unknown. The same image then came back from 29 of 29 deep sleeps on J713, 33 of 33 on J615 and 30 of 30 on J473. Fedora minimal on J615, 27 Dec 13:26: all 15 deep sleeps came back, but the test took 781 s and the test tool allows 700 s."
+          "evidence": "two starts of this image on this Mac, no failed units; an earlier test failed: Fedora minimal on J713, 27 Dec 12:55: the Mac restarted once in deep sleep, cause unknown. The same image then came back from 29 of 29 deep sleeps on J713, 33 of 33 on J615 and 30 of 30 on J473. Fedora minimal on J615, 27 Dec 13:26: all 15 deep sleeps came back, but the test took 781 s and the test tool allows 700 s.; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M3": {
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j615",
-          "evidence": "two starts of this image on this Mac, no failed units; an earlier test failed: Fedora minimal on J713, 27 Dec 12:55: the Mac restarted once in deep sleep, cause unknown. The same image then came back from 29 of 29 deep sleeps on J713, 33 of 33 on J615 and 30 of 30 on J473. Fedora minimal on J615, 27 Dec 13:26: all 15 deep sleeps came back, but the test took 781 s and the test tool allows 700 s."
+          "evidence": "two starts of this image on this Mac, no failed units; an earlier test failed: Fedora minimal on J713, 27 Dec 12:55: the Mac restarted once in deep sleep, cause unknown. The same image then came back from 29 of 29 deep sleeps on J713, 33 of 33 on J615 and 30 of 30 on J473. Fedora minimal on J615, 27 Dec 13:26: all 15 deep sleeps came back, but the test took 781 s and the test tool allows 700 s.; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M4": {
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j713",
-          "evidence": "two starts of this image on this Mac, no failed units; an earlier test failed: Fedora minimal on J713, 27 Dec 12:55: the Mac restarted once in deep sleep, cause unknown. The same image then came back from 29 of 29 deep sleeps on J713, 33 of 33 on J615 and 30 of 30 on J473. Fedora minimal on J615, 27 Dec 13:26: all 15 deep sleeps came back, but the test took 781 s and the test tool allows 700 s."
+          "evidence": "two starts of this image on this Mac, no failed units; an earlier test failed: Fedora minimal on J713, 27 Dec 12:55: the Mac restarted once in deep sleep, cause unknown. The same image then came back from 29 of 29 deep sleeps on J713, 33 of 33 on J615 and 30 of 30 on J473. Fedora minimal on J615, 27 Dec 13:26: all 15 deep sleeps came back, but the test took 781 s and the test tool allows 700 s.; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M5": {
           "status": "known-gap",
@@ -562,7 +562,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j615",
-          "evidence": "two starts of this image on this Mac, no failed units"
+          "evidence": "two starts of this image on this Mac, no failed units; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M4": {
           "status": "known-gap",
@@ -638,7 +638,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "k114s",
-          "evidence": "two starts of this image on this Mac, no failed units"
+          "evidence": "two starts of this image on this Mac, no failed units; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "A18 Pro": {
           "status": "known-gap",
@@ -674,7 +674,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j473",
-          "evidence": "two starts of this image on this Mac, no failed units (not tested: boot 1: speaker protection (speakerguardd inactive when the boot ended); boot 2: speaker protection (speakerguardd inactive when the boot ended)); not covered: speaker protection not checked, this test never logs in as a user"
+          "evidence": "two starts of this image on this Mac, no failed units (not tested: boot 1: speaker protection (speakerguardd inactive when the boot ended); boot 2: speaker protection (speakerguardd inactive when the boot ended)); not covered: speaker protection not checked, this test never logs in as a user; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M3": {
           "status": "known-gap",
@@ -758,7 +758,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "k114s",
-          "evidence": "two starts of this image on this Mac, no failed units"
+          "evidence": "two starts of this image on this Mac, no failed units; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "A18 Pro": {
           "status": "known-gap",
@@ -794,7 +794,7 @@
           "status": "pass",
           "lab": "ryan-lab",
           "board": "j473",
-          "evidence": "two starts of this image on this Mac, no failed units"
+          "evidence": "two starts of this image on this Mac, no failed units; started through the Mac's own Stage 2, U-Boot and boot menu, so the image's own loader and its first start from the internal SSD are not covered"
         },
         "M3": {
           "status": "known-gap",
