@@ -61,13 +61,13 @@ Before promoting hardware support, complete the installation, owner setup, encry
 - `status: "pass"`. For A18 Pro (MacBook Neo) the record must also show `display_driver: "appledrm"` and true `backlight_sysfs`, `external_dp`, `wifi`, `input` and `speakers_granted`.
 - `status: "known-gap"` with a GitHub `issue` URL and a `release_note`. Known gaps are printed to the job summary and `promote-rc` signs them into `rc-promotion.json` as `qa_known_gaps`, next to `qa_receipt_sha256`; copy them into the release notes.
 
-**Both halves of the MacBook Neo.** Apple builds the Neo with one of two video encoders, and an image that starts on one can hang on the other. The receipt therefore needs a top-level `neo` map with `encoder-0` (macOS shows `ave` under arm-io) and `encoder-1` (`ave1`). Each half records a fresh installation of one of the set's own images with the shipping installer, on the system firmware new installations get:
+**Both halves of the MacBook Neo.** Apple builds the Neo with one of two video encoders, and an image that starts on one can hang on the other. The receipt for `promote-rc` therefore needs a top-level `neo` map with `encoder-0` (macOS shows `ave` under arm-io) and `encoder-1` (`ave1`). Each half records a fresh installation of one of the set's own images with the shipping installer, on the system firmware new installations get:
 
 - `status: "pass"`, `lab`, `system_firmware`, `loader`, `kernel`, `time` and `evidence`;
-- `payload_tag` and `payload_sha256` of the installed image. For promotion this must be the image the Neo's catalog row names;
+- `payload_tag` and `payload_sha256` of the installed image. It must be the image the Neo's catalog row names;
 - true `update`, `fresh_install`, `first_setup`, `second_start`, `sleep`, `wifi`, `sound` and `picture`.
 
-`promote-rc` always needs both, and a known gap is not accepted. `adopt-set` needs both unless `keys/held-models.json` holds the Neo back from every profile in the set; the site then refuses to publish those images for the Neo.
+`promote-rc` always needs both, and a known gap is not accepted. `adopt-set` doesn't ask for them: both Neos install the set from Testing first, then it is promoted. Say with the Testing set that it is being tested and not released.
 
 `fail`, a missing family, another lab, an unbound tag or catalog, and a Neo `simpledrm` fallback (even as a known gap) are refused.
 

@@ -17,8 +17,9 @@ refused even as a known gap.
 
 The MacBook Neo (J700) comes with one of two video encoders, and an image that
 starts on one half can hang on the other. `require_both_neos` therefore refuses
-a set until its receipt holds a passed fresh installation of one of its own
-images on BOTH halves. This one can't be a known gap.
+to promote a set until its receipt holds a passed fresh installation of one of
+its own images on BOTH halves. This one can't be a known gap. Adoption into
+Testing doesn't ask for it: that is where the two Macs get the images from.
 """
 
 from __future__ import annotations
@@ -248,12 +249,11 @@ def _neo_payload_digest(catalog: Mapping[str, Any]) -> str | None:
 
 def require_both_neos(
     receipt_path: Path | str,
-    sources: Mapping[str, tuple[bytes, Mapping[str, Any]]] | None = None,
+    sources: Mapping[str, tuple[bytes, Mapping[str, Any]]],
 ) -> None:
-    """Refuse a set unless both halves of the MacBook Neo passed with its files.
+    """Refuse a promotion unless both halves of the MacBook Neo passed with its files.
 
-    Without `sources` (adoption) the installed image must be one the receipt
-    covers. With `sources` (promotion) it must also be one of the promoted
+    The installed image must be one the receipt covers and one of the promoted
     profiles, with the exact payload digest the Neo's catalog row names.
     """
     data, _ = load_qa_receipt(receipt_path)
@@ -287,23 +287,13 @@ def require_both_neos(
         profile = tags.get(tag) if isinstance(tag, str) else None
         if profile is None:
             problems.append(f"{half}: installed image {tag!r} is not in this set")
-        elif sources is not None:
-            if profile not in sources:
-                problems.append(f"{half}: installed image {tag!r} is not being promoted")
-            elif _neo_payload_digest(sources[profile][1]) != digest:
-                problems.append(f"{half}: 'payload_sha256' is not the image {profile} offers the Neo")
+        elif profile not in sources:
+            problems.append(f"{half}: installed image {tag!r} is not being promoted")
+        elif _neo_payload_digest(sources[profile][1]) != digest:
+            problems.append(f"{half}: 'payload_sha256' is not the image {profile} offers the Neo")
     if problems:
         raise ValueError("both halves of the MacBook Neo must pass before anything goes public: "
                          + "; ".join(problems))
-
-
-def neo_is_held(profile: str, held_file: Path) -> bool:
-    """True while keys/held-models.json keeps the Neo away from this profile.
-
-    The site refuses to publish an image that is offered to a held Mac.
-    """
-    hold = json.loads(_read_bounded_bytes(held_file)).get(NEO_MODEL)
-    return hold is not None and profile not in hold["fixed_profiles"]
 
 
 def report_known_gaps(gaps: Sequence[Mapping[str, str]], stream=None) -> None:

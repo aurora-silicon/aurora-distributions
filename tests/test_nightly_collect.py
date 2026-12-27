@@ -5,7 +5,6 @@ import re
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 import yaml
 
@@ -14,7 +13,7 @@ SPEC = importlib.util.spec_from_file_location('nightly_collect', ROOT / 'scripts
 collector = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(collector)
 sys.path.insert(0, str(ROOT / 'scripts'))
-from firstboot_qa_gate import NEO_HALF_CHECKS, NEO_HALF_FACTS, NEO_HALVES, NEO_REQUIRED_BOOLEANS, REQUIRED_CHIP_FAMILIES  # noqa: E402
+from firstboot_qa_gate import NEO_REQUIRED_BOOLEANS, REQUIRED_CHIP_FAMILIES  # noqa: E402
 
 
 class NightlyCollectTests(unittest.TestCase):
@@ -23,7 +22,7 @@ class NightlyCollectTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
 
-    def receipt(self, name, *tags, status='pass', neo_halves=2):
+    def receipt(self, name, *tags, status='pass'):
         record = {'status': status, 'lab': 'ryan-lab', 'board': 'test', 'evidence': 'test'}
         neo = dict(record, display_driver='appledrm', **dict.fromkeys(NEO_REQUIRED_BOOLEANS, True))
         profiles = {}
@@ -34,10 +33,7 @@ class NightlyCollectTests(unittest.TestCase):
                 'families': {family: neo if family == 'A18 Pro' else record
                              for family in REQUIRED_CHIP_FAMILIES}}
         path = self.root / name
-        half = {'status': 'pass', 'lab': 'dj-lab', 'payload_tag': tags[0], 'payload_sha256': '2'*64,
-                **dict.fromkeys(NEO_HALF_FACTS, 'test'), **dict.fromkeys(NEO_HALF_CHECKS, True)}
-        path.write_text(json.dumps({'schema': 1, 'profiles': profiles,
-                                    'neo': dict.fromkeys(NEO_HALVES[:neo_halves], half)}))
+        path.write_text(json.dumps({'schema': 1, 'profiles': profiles}))
         return path
 
     def collect(self, adopted, *tags, receipts=(), draft=()):
@@ -68,17 +64,6 @@ class NightlyCollectTests(unittest.TestCase):
                          ([('good.json', ['payload-arch-kde-150'])], ['payload-arch-kde-170']))
         self.assertEqual(self.collect({'arch-kde': 100}, *tags),
                          ([], ['payload-arch-kde-170', 'payload-arch-kde-150']))
-
-    def test_a_payload_is_untested_until_both_neo_halves_passed(self):
-        tag = 'payload-arch-kde-150'
-        receipts = [self.receipt('one.json', tag, neo_halves=1)]
-        held = self.root/'held.json'
-        for holds, expected in (({}, ([], [tag])),
-                                ({'apple,j700': {'reason': 'x', 'fixed_profiles': ['arch-kde']}}, ([], [tag])),
-                                ({'apple,j700': {'reason': 'x', 'fixed_profiles': []}}, ([('one.json', [tag])], []))):
-            held.write_text(json.dumps(holds))
-            with self.subTest(holds=holds), patch.object(collector, 'HELD_LIST', held):
-                self.assertEqual(self.collect({'arch-kde': 100}, tag, receipts=receipts), expected)
 
     def test_excluded_payloads_are_never_collected_even_with_a_receipt(self):
         fixed = 'payload-omarchy-hyprland-50800000000'

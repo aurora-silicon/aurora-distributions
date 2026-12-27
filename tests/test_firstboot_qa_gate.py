@@ -134,31 +134,12 @@ class FirstBootQAGateTests(unittest.TestCase):
             adopter.adopt_set(self.items, "current", self.tmp, lambda *a, **k: called.append(a), qa_receipt=path)
         self.assertEqual(called, [])
 
-    def test_adoption_needs_both_neo_halves_unless_the_neo_is_held(self):
-        root = self.tmp / "root"
-        (root / "keys").mkdir(parents=True)
-        held = root / "keys/held-models.json"
-        half = {"status": "pass", "lab": "dj-lab", "payload_tag": self.items[0]["tag"], "payload_sha256": "2" * 64,
-                **dict.fromkeys(gate.NEO_HALF_FACTS, "x"), **dict.fromkeys(gate.NEO_HALF_CHECKS, True)}
-        both = dict.fromkeys(gate.NEO_HALVES, half)
-        one = {"encoder-0": half}
-        hold = {"apple,j700": {"reason": "x", "fixed_profiles": []}}
-        half_hold = {"apple,j700": {"reason": "x", "fixed_profiles": ["arch-kde"]}}
-        for holds, halves, allowed in ((hold, {}, True), ({}, both, True), (half_hold, both, True),
-                                       ({}, {}, False), ({}, one, False), (half_hold, one, False),
-                                       ({}, {**both, "encoder-2": half}, False)):
-            held.write_text(json.dumps(holds))
-            path = self._write_receipt({**self.receipt_data, "neo": halves})
-            called = []
-            with self.subTest(holds=holds, halves=sorted(halves)):
-                if allowed:
-                    adopter.adopt_set(self.items, "current", root, lambda *a, **k: called.append(a), qa_receipt=path)
-                    self.assertEqual(len(called), len(self.items) + 1)
-                else:
-                    with self.assertRaisesRegex(ValueError, "MacBook Neo"):
-                        adopter.adopt_set(self.items, "current", root,
-                                          lambda *a, **k: called.append(a), qa_receipt=path)
-                    self.assertEqual(called, [])
+    def test_testing_takes_a_set_before_the_neo_halves_are_tested(self):
+        path = self._write_receipt(self.receipt_data)
+        self.assertNotIn("neo", self.receipt_data)
+        called = []
+        adopter.adopt_set(self.items, "current", self.tmp, lambda *a, **k: called.append(a), qa_receipt=path)
+        self.assertEqual(len(called), len(self.items) + 1)
 
     def test_promotion_qa_binds_tag_and_catalog_sha(self):
         catalog = {

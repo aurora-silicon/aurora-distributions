@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from firstboot_qa_gate import neo_is_held, report_known_gaps, require_both_neos, validate_adoption_qa  # noqa: E402
+from firstboot_qa_gate import report_known_gaps, validate_adoption_qa  # noqa: E402
 MAX_DELIVERY_SET = 15
 TAG_PROFILE_RE = re.compile(r'payload-(.+)-[0-9]+(?:-models(?:58|65)|-stage1b23|-edge-alpha\.[1-9][0-9]*)?')
 
@@ -88,9 +88,6 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run, qa_receipt=None):
         if qa_receipt is not None:
             gaps = []
             validate_adoption_qa(qa_receipt, items, gaps)
-            held = root / 'keys/held-models.json'
-            if not all(neo_is_held(TAG_PROFILE_RE.fullmatch(item['tag'])[1], held) for item in items):
-                require_both_neos(qa_receipt)
             report_known_gaps(gaps)
         backup = None
         if site_dir.is_dir():
