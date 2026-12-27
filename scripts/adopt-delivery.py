@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from channel_policy import (CHANNELS, descriptor as channel_descriptor, validate_catalog,
                             verify_edge_delivery, verify_edge_source_refs)
 
-from firstboot_qa_gate import validate_adoption_qa
+from firstboot_qa_gate import report_known_gaps, validate_adoption_qa
 import neo_edge
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -217,7 +217,7 @@ def _write_atomic_batch(writes):
         raise
 
 
-def adopt(repository, tag, site, channel='testing', qa_receipt=None):
+def adopt(repository, tag, site, channel='testing', qa_receipt=None, *, report_gaps=True):
     match = re.fullmatch(r'payload-(.+)-([0-9]+)(-models(?:58|65)|-stage1b23|-edge-alpha\.[1-9][0-9]*)?', tag)
     edge = channel == 'edge'
     if channel not in ('testing', 'edge') or edge != bool(match and match[3] and match[3].startswith('-edge-alpha.')):
@@ -369,8 +369,11 @@ def adopt(repository, tag, site, channel='testing', qa_receipt=None):
                     record.update(vm_qualification='passed',
                                   vm_qualification_evidence=base + '/vm-result.json')
         writes.append((status_path, (json.dumps(status, indent=2) + '\n').encode()))
+    gaps = []
     validate_adoption_qa(qa_receipt, [{'repository': repository, 'tag': tag}],
-                         catalogs={profile: catalog})
+                         gaps, catalogs={profile: catalog})
+    if report_gaps:
+        report_known_gaps(gaps)
     _write_atomic_batch(writes)
     if edge:
         print('Adopted qualified Edge profile:', profile)
@@ -385,5 +388,7 @@ if __name__ == '__main__':
     parser.add_argument('--site',type=Path,default=ROOT/'site')
     parser.add_argument('--channel', choices=['testing', 'edge'], default='testing')
     parser.add_argument('--qa-receipt', type=Path, required=True)
+    parser.add_argument('--quiet-gaps', action='store_true')
     args = parser.parse_args()
-    adopt(args.repository, args.tag, args.site, args.channel, args.qa_receipt)
+    adopt(args.repository, args.tag, args.site, args.channel, args.qa_receipt,
+          report_gaps=not args.quiet_gaps)

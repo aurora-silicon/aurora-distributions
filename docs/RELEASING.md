@@ -56,7 +56,7 @@ Before promoting hardware support, complete the installation, owner setup, encry
 
 ### First-boot QA receipt
 
-`adopt-set`, `adopt-delivery`, `adopt-edge-set` and both steps of `promote-rc` require `--qa-receipt`. Supply a schema-1 JSON file with one entry per profile, bound to the delivery tag (adoption) or to the Testing catalog by tag or `testing_catalog_sha256` (promotion). Each entry has a record for every chip family (M1, M2, M3, M4, M5, A18 Pro, M6) from `ryan-lab` or `dj-lab`, with `board` and `evidence`. Two outcomes qualify.
+`adopt-set`, `adopt-delivery`, `adopt-edge-set`, `native-only-catalogs`, and both steps of `promote-rc` require `--qa-receipt` (`qa-receipt`). When `native-only-catalogs.yml` prepares a Stable baseline (`stable-source-revision`), it also requires `--stable-qa` (`stable-qa`), with both Neo halves passed if Stable enables the MacBook Neo. Supply a schema-1 JSON file with one entry per profile, bound to the delivery tag (adoption) or to the Testing catalog by tag or `testing_catalog_sha256` (promotion). Each entry has a record for every chip family (M1, M2, M3, M4, M5, A18 Pro, M6) from `ryan-lab` or `dj-lab`, with `board` and `evidence`. Two outcomes qualify.
 
 - `status: "pass"`. For A18 Pro (MacBook Neo) the record must also show `display_driver: "appledrm"` and true `backlight_sysfs`, `external_dp`, `wifi`, `input` and `speakers_granted`.
 - `status: "known-gap"` with a GitHub `issue` URL and a `release_note`. Known gaps are printed to the job summary and `promote-rc` signs them into `rc-promotion.json` as `qa_known_gaps`, next to `qa_receipt_sha256`. Copy them into the release notes.

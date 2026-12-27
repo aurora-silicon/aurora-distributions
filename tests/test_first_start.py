@@ -446,7 +446,14 @@ class FirstStartTests(unittest.TestCase):
         retry = body.split('git fetch origin main', 1)[1].split('git rebase origin/main', 1)[0]
         self.assertIn('git --literal-pathspecs diff --quiet "$GITHUB_SHA" origin/main -- "$QA_RECEIPT"', retry)
         self.assertIn('firstboot_qa_gate', retry)
+        self.assertIn('channel_policy', retry)
+        self.assertIn('neo_edge', retry)
         self.assertIn('exit 1', retry)
+        adopt_step, = [step for step in flow['jobs']['adopt']['steps'] if 'adopt-delivery.py' in step.get('run', '')]
+        self.assertLess(
+            adopt_step['run'].index('git --literal-pathspecs ls-files --error-unmatch -- "$QA_RECEIPT"'),
+            adopt_step['run'].index('scripts/adopt-delivery.py'),
+        )
 
     def test_single_and_edge_dispatches_pass_the_required_receipt(self):
         for name in ('adopt-delivery', 'adopt-edge-set'):

@@ -85,6 +85,10 @@ def _unique_fields(pairs):
     return record
 
 
+def _reject_constant(token: str) -> None:
+    raise ValueError(f"non-standard JSON constant in QA receipt: {token}")
+
+
 def load_qa_receipt(receipt_path: Path | str) -> tuple[dict[str, Any], str]:
     """Load and structurally validate a schema-1 first-boot QA receipt."""
     if receipt_path is None:
@@ -92,7 +96,7 @@ def load_qa_receipt(receipt_path: Path | str) -> tuple[dict[str, Any], str]:
     path = Path(receipt_path)
     raw = _read_bounded_bytes(path)
     try:
-        data = json.loads(raw, object_pairs_hook=_unique_fields)
+        data = json.loads(raw, object_pairs_hook=_unique_fields, parse_constant=_reject_constant)
     except json.JSONDecodeError as exc:
         raise ValueError(f"invalid JSON in first-boot QA receipt {path}: {exc}") from exc
     if not isinstance(data, dict) or type(data.get("schema")) is not int or data["schema"] != 1:
@@ -316,7 +320,7 @@ def require_both_neos(
         if record.get("status") != "pass":
             problems.append(f"{half}: status is {record.get('status')!r}, only 'pass' counts")
             continue
-        if record.get("lab") not in ALLOWED_LABS:
+        if not isinstance(record.get("lab"), str) or record["lab"] not in ALLOWED_LABS:
             problems.append(f"{half}: invalid lab {record.get('lab')!r}")
         problems += [f"{half}: missing {fact!r}" for fact in NEO_HALF_FACTS
                      if not isinstance(record.get(fact), str) or not record[fact].strip()]

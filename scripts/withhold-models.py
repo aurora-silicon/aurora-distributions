@@ -42,7 +42,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 import first_start  # noqa: E402
-from firstboot_qa_gate import ALLOWED_LABS, load_qa_receipt, require_both_neos  # noqa: E402
+from firstboot_qa_gate import ALLOWED_LABS, _validate_profile_families, load_qa_receipt, require_both_neos  # noqa: E402
 
 HELD_LIST = ROOT/'keys/held-models.json'
 _spec = importlib.util.spec_from_file_location('promote_rc', ROOT/'scripts/promote-rc.py')
@@ -119,6 +119,7 @@ def check_offer_qa(catalogs, testing_qa, rc_qa):
         entry = receipts[channel].get(profile)
         if not isinstance(entry, dict):
             raise ValueError(f'{channel}/{profile}: missing from first-boot QA receipt')
+        _validate_profile_families(profile, entry)
         first_start.validate_first_start(profile, entry, ALLOWED_LABS, catalog, log_payloads=log_payloads)
 
 
@@ -166,6 +167,7 @@ def affected(current, models, public, profiles=None, offer=False, held_file=HELD
         if not beta:
             raise ValueError('no served Beta catalog holds back the MacBook Neo')
         require_both_neos(qa_receipt, beta)
+        neo_record(current, (catalog for catalog, _ in result.values()))
     return result
 
 

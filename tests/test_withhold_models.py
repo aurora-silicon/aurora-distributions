@@ -468,6 +468,52 @@ class WithholdModelsTests(unittest.TestCase):
         back = json.loads((self.site/'Profiles/arch-kde/catalog.json').read_text())
         self.assertEqual(back['models'], kde['models'])
 
+    def test_offer_refuses_failed_family_and_sign_prevalidates_neo_record(self):
+        module.sign(self.site, HELD, self.key, self.signed, now=1000)
+        module.apply(self.site, HELD, self.signed)
+        bad_testing = self.receipt('testing', 'fedora-gnome')
+        data = json.loads(bad_testing.read_text())
+        data['profiles']['fedora-gnome']['families']['M2']['status'] = 'fail'
+        bad_testing.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, 'first-boot QA did not pass'):
+            module.sign(self.site, HELD, self.key, self.root/'bad-offer.json', now=2000, offer=True,
+                        testing_qa=bad_testing, rc_qa=self.receipt('rc', 'fedora-gnome'))
+
+        # Holding and re-offering Neo in Beta must fail at sign() if rc-promotion.json lacks the profile.
+        holds = self.root/'held.json'
+        holds.write_text('{}')
+        for lane, sequence in (('testing', 300), ('rc', 400)):
+            catalog = self.catalog(lane, sequence)
+            catalog['models'] = [{**row, 'installationProfile': 'fedora-gnome', 'payloadDigest': 'sha256:' + PAYLOAD[lane]}
+                                 for row in catalog['models'] + [{'deviceIdentifier': 'apple,j700', 'status': 'enabled'}]]
+            for directory in (self.site, self.site/'Profiles/fedora-gnome'):
+                self.write(directory/'channels'/lane, catalog)
+                if lane == 'testing':
+                    self.write(directory, catalog, envelope=False)
+                    self.write(directory/'channels/edge', catalog, plain=False)
+        (self.site / rc.RECEIPT).write_text(json.dumps({'schema': 1, 'channel': 'rc', 'profiles': {}}))
+        neo_hold = self.root/'neo-hold.json'
+        module.sign(self.site, {module.NEO}, self.key, neo_hold, now=3000)
+        module.apply(self.site, {module.NEO}, neo_hold)
+        neo_qa = self.receipt('rc', 'fedora-gnome')
+        neo_data = json.loads(neo_qa.read_text())
+        neo_data['neo'] = {
+            half: {
+                'status': 'pass', 'lab': 'ryan-lab', 'system_firmware': '27.2', 'stub_firmware': '27.2',
+                'loader': '1.0.0b23.2', 'kernel': '7.4-test', 'time': '2026-12-28T00:00:00Z',
+                'evidence': 'fixture', 'payload_tag': neo_data['profiles']['fedora-gnome']['tag'],
+                'payload_sha256': neo_data['profiles']['fedora-gnome']['first_start']['payload_sha256'],
+                'update': True, 'fresh_install': True, 'first_setup': True, 'second_start': True,
+                'sleep': True, 'wifi': True, 'sound': True, 'picture': True,
+            }
+            for half in ('encoder-0', 'encoder-1')
+        }
+        neo_qa.write_text(json.dumps(neo_data))
+        with self.assertRaisesRegex(ValueError, 'missing Beta promotion record'):
+            module.sign(self.site, {module.NEO}, self.key, self.root/'neo-offer.json', now=4000, offer=True,
+                        held_file=holds, qa_receipt=neo_qa, testing_qa=self.receipt('testing', 'fedora-gnome'), rc_qa=neo_qa)
+        self.assertFalse((self.root/'neo-offer.json').exists())
+
     def test_apply_refuses_any_other_change(self):
         module.sign(self.site, HELD, self.key, self.signed, now=1000)
         good = json.loads(self.signed.read_text())

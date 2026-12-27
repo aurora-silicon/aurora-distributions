@@ -100,7 +100,7 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run, qa_receipt=None):
         site_backup = backup
         for item in items:
             run(['python3', str(root / 'scripts/adopt-delivery.py'), '--qa-receipt', str(qa_receipt),
-                 '--repository', item['repository'],
+                 '--quiet-gaps', '--repository', item['repository'],
                  '--tag', item['tag']], check=True)
         if testing_root_profile is not None:
             source = installer / 'Profiles' / testing_root_profile

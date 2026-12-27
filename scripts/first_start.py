@@ -77,9 +77,12 @@ def _release(url):
     """Return the repository and tag from a signed GitHub release asset URL."""
     if isinstance(url, str):
         match = re.fullmatch(
-            r"https://github\.com/([\w.-]+/[\w.-]+)/releases/download/([^/?#]+)/[^/?#]+", url)
+            r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/releases/download/([^/?#]+)/[^/?#]+", url)
         if match:
-            return match.groups()
+            repo, tag = match.groups()
+            owner, name = repo.split("/", 1)
+            if owner not in (".", "..") and name not in (".", "..") and tag not in (".", ".."):
+                return repo, tag
     return None
 
 

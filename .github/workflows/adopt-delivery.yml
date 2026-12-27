@@ -43,6 +43,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release-tag }}
           RELEASE_CHANNEL: ${{ inputs.channel || 'testing' }}
         run: |
+          git --literal-pathspecs ls-files --error-unmatch -- "$QA_RECEIPT" >/dev/null
           python3 scripts/adopt-delivery.py --qa-receipt "$QA_RECEIPT" --repository "$REPOSITORY" --tag "$RELEASE_TAG" --channel "$RELEASE_CHANNEL"
           bash scripts/verify-catalogs
       - id: record
@@ -69,7 +70,7 @@ jobs:
               # A retry can rebase unrelated work. A changed receipt or gate
               # needs a new adoption using those inputs before publication.
               git --literal-pathspecs diff --quiet "$GITHUB_SHA" origin/main -- "$QA_RECEIPT" \
-                scripts/{first_start,firstboot_qa_gate,adopt-delivery}.py keys/supported-models.json \
+                scripts/{first_start,firstboot_qa_gate,adopt-delivery,channel_policy,neo_edge}.py keys/supported-models.json \
                 || { echo 'First-start QA inputs changed on main. Run adoption again.' >&2; exit 1; }
               git rebase origin/main
               bash scripts/verify-catalogs

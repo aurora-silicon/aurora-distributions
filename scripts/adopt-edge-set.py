@@ -22,7 +22,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import edge_train  # noqa: E402
-from firstboot_qa_gate import validate_adoption_qa  # noqa: E402
+from firstboot_qa_gate import report_known_gaps, validate_adoption_qa  # noqa: E402
 from channel_policy import (CHANNELS, descriptor as channel_descriptor, validate_catalog,  # noqa: E402
                             verify_edge_delivery, verify_edge_source_refs)
 
@@ -151,8 +151,10 @@ def adopt_train(items, cohort, train, site, evidence, manifests, qa_receipt=None
             raise ValueError('the train would remove %s from Edge %s' % (', '.join(sorted(dropped)), profile))
         verified[profile] = (item, data, catalog)
 
-    validate_adoption_qa(qa_receipt, ordered,
+    gaps = []
+    validate_adoption_qa(qa_receipt, ordered, gaps,
                          catalogs={profile: entry[2] for profile, entry in verified.items()})
+    report_known_gaps(gaps)
     record = {
         'schema_version': train['schema_version'], 'release': train['release'],
         'trainDigest': edge_train.train_digest(train),

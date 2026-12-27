@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from channel_policy import descriptor as channel_descriptor, validate_catalog, legacy_development_catalog
 import edge_train
 import first_start
-from firstboot_qa_gate import ALLOWED_LABS, load_qa_receipt, require_both_neos
+from firstboot_qa_gate import ALLOWED_LABS, _validate_profile_families, load_qa_receipt, require_both_neos
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE_PROFILES = tuple(f'{distribution}-{desktop}' for distribution in ('fedora', 'arch', 'nixos')
@@ -195,10 +195,10 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
                 or INSTALLER_RELEASE_TAG.fullmatch(stable_release_tag or '') is None
                 or not re.fullmatch(r'[0-9a-f]{40}', stable_source_revision or '')):
             raise ValueError('Stable baseline requires a source directory, revision and immutable installer tag')
-    if qa_receipt is not None and stable_source is not None and stable_qa is None:
-        raise ValueError('Stable baseline requires --stable-qa when first-start verification is enabled')
-    testing_qa_profiles = load_qa_receipt(qa_receipt)[0]['profiles'] if qa_receipt is not None else None
-    stable_qa_profiles = load_qa_receipt(stable_qa)[0]['profiles'] if stable_qa is not None else None
+    if stable_source is not None and stable_qa is None:
+        raise ValueError('Stable baseline requires --stable-qa')
+    testing_qa_profiles = load_qa_receipt(qa_receipt)[0]['profiles']
+    stable_qa_profiles = load_qa_receipt(stable_qa)[0]['profiles'] if stable_source is not None else None
     log_payloads = {}
     stable_neo = {}
     version = match.group(1)
@@ -272,16 +272,16 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
                 if existing is not None and json.loads(existing[0])['sequence'] >= now:
                     raise ValueError(f'Stable baseline sequence does not advance: {profile}')
                 raw, source_digest = baseline
-                if stable_qa_profiles is not None:
-                    stable_catalog = json.loads(raw)
-                    entry = stable_qa_profiles.get(profile)
-                    if not isinstance(entry, dict):
-                        raise ValueError(f'stable/{profile}: missing from first-boot QA receipt')
-                    first_start.validate_first_start(
-                        profile, entry, ALLOWED_LABS, stable_catalog, log_payloads=log_payloads)
-                    if any(row.get('deviceIdentifier') == 'apple,j700' and row.get('status') != 'disabled'
-                           for row in stable_catalog['models']):
-                        stable_neo[profile] = (b'', stable_catalog)
+                stable_catalog = json.loads(raw)
+                entry = stable_qa_profiles.get(profile)
+                if not isinstance(entry, dict):
+                    raise ValueError(f'stable/{profile}: missing from first-boot QA receipt')
+                _validate_profile_families(profile, entry)
+                first_start.validate_first_start(
+                    profile, entry, ALLOWED_LABS, stable_catalog, log_payloads=log_payloads)
+                if any(row.get('deviceIdentifier') == 'apple,j700' and row.get('status') != 'disabled'
+                       for row in stable_catalog['models']):
+                    stable_neo[profile] = (b'', stable_catalog)
                 stable_catalogs[profile] = (raw, None, None)
                 stable_inputs[profile] = {'source_catalog_sha256': source_digest,
                                           'catalog_sha256': hashlib.sha256(raw).hexdigest()}
@@ -407,12 +407,12 @@ def prepare(source, output, signing_key, release_tag, source_revision, fetch=fet
         for model in models:
             for field in EXECUTION_FIELDS:
                 model.pop(field, None)
-        if testing_qa_profiles is not None:
-            entry = testing_qa_profiles.get(profile)
-            if not isinstance(entry, dict):
-                raise ValueError(f'testing/{profile}: missing from first-boot QA receipt')
-            first_start.validate_first_start(
-                profile, entry, ALLOWED_LABS, catalog, log_payloads=log_payloads)
+        entry = testing_qa_profiles.get(profile)
+        if not isinstance(entry, dict):
+            raise ValueError(f'testing/{profile}: missing from first-boot QA receipt')
+        _validate_profile_families(profile, entry)
+        first_start.validate_first_start(
+            profile, entry, ALLOWED_LABS, catalog, log_payloads=log_payloads)
         data['catalog.json'] = (json.dumps(catalog, indent=2) + '\n').encode()
         data['release.json'] = channel_descriptor(data['release.json'])
         prepared[profile] = data

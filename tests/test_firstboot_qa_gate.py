@@ -301,6 +301,21 @@ class CommittedNightlyReceiptTests(unittest.TestCase):
                 with self.subTest(receipt=path.name):
                     gate.validate_adoption_qa(path, list(profiles.values()))
 
+    def test_rejects_nonstandard_json_constants_and_unhashable_neo_lab(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            nan_path = Path(tmp) / "nan.json"
+            nan_path.write_text('{"schema": 1, "profiles": {"x": NaN}}')
+            with self.assertRaisesRegex(ValueError, "non-standard JSON constant"):
+                gate.load_qa_receipt(nan_path)
+            bad_lab = Path(tmp) / "lab.json"
+            bad_lab.write_text(json.dumps({
+                "schema": 1,
+                "profiles": {"fedora-gnome": {"tag": "payload-fedora-gnome-1"}},
+                "neo": {"encoder-0": {"status": "pass", "lab": ["ryan-lab"]}},
+            }))
+            with self.assertRaisesRegex(ValueError, "invalid lab"):
+                gate.require_both_neos(bad_lab, {})
+
 
 if __name__ == "__main__":
     unittest.main()
