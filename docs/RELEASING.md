@@ -229,7 +229,12 @@ Use `restore-images.yml` with `revision` and `profiles`. Supply `testing_qa` or
 re-enables a Mac. Both signing and application check the earlier signed ZIP against
 the reviewed receipts. A restored Beta offer to the Neo also needs both Neo halves
 in `rc_qa`. A passing record for the image being withdrawn cannot qualify a
-different ZIP. Restoring or re-offering a verified Beta image to the Neo updates
+different ZIP. Pre-first-start public images recorded in
+`keys/legacy-rollback-images.json` may be restored without a `first_start`
+receipt for their exact recorded payload/metadata digests and originally offered
+models; signature, sequence and `keys/held-models.json` checks remain enforced.
+Images released after the gate always require their reviewed receipts.
+Restoring or re-offering a verified Beta image to the Neo updates
 `neo_tested` and `neo_payload_digest` for the affected profiles in
 `rc-promotion.json`. The publication check compares that digest to the served
 Neo image. The Testing sequence floor stays at the latest promotion.

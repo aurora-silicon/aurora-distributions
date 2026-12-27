@@ -265,6 +265,157 @@ class RestoreImagesTests(unittest.TestCase):
             module.apply(self.site, self.earlier, [ARCH], self.signed, **self.qa)
         self.assertEqual(self.tree(), before)
 
+    def _write_legacy(self, entries, held=None):
+        legacy = self.root/'legacy.json'
+        legacy.write_text(json.dumps({'schema': 1, 'profiles': entries}, indent=2) + '\n')
+        held_path = self.root/'held.json'
+        held_path.write_text(json.dumps(held if held is not None else {}, indent=2) + '\n')
+        return legacy, held_path
+
+    def test_legacy_rollback_accepts_listed_image_and_refuses_unlisted(self):
+        legacy, held_path = self._write_legacy({
+            ARCH: [{
+                'commit': '1' * 40,
+                'payload_digest': 'sha256:' + OLD,
+                'channels': ['testing', 'rc'],
+                'offered_models': ['apple,j313'],
+            }],
+        }, held={'apple,j514c': {'reason': 'held', 'fixed_profiles': []}})
+        # Listed ARCH restores cleanly without receipts while keeping apple,j514c disabled.
+        module.sign(self.site, self.earlier, [ARCH], self.key, self.signed, now=1000,
+                    held_file=held_path, legacy_file=legacy)
+        module.apply(self.site, self.earlier, [ARCH], self.signed,
+                     held_file=held_path, legacy_file=legacy)
+        restored = module.by_path(self.site, [ARCH], rc.pinned_public())
+        self.assertEqual({cat['sequence'] for _, cat in restored.values()}, {1000})
+        # Unlisted FEDORA (not in legacy allowlist) is refused without receipts.
+        other = self.root/'other.json'
+        self.refused('--rc-qa', module.sign, self.site, self.earlier, [FEDORA], self.key, other,
+                     held_file=held_path, legacy_file=legacy)
+        self.assertFalse(other.exists())
+
+    def test_legacy_rollback_refuses_currently_held_or_unrecorded_models_or_changed_metadata(self):
+        legacy, held_path = self._write_legacy({
+            ARCH: [{
+                'commit': '1' * 40,
+                'payload_digest': 'sha256:' + OLD,
+                'channels': ['testing', 'rc'],
+                'offered_models': ['apple,j313'],
+            }],
+        }, held={'apple,j313': {'reason': 'newly held', 'fixed_profiles': []}})
+        # Currently held model is refused even when listed in the legacy file.
+        self.refused('keys/held-models.json still holds back apple,j313',
+                     module.sign, self.site, self.earlier, [ARCH], self.key, self.signed,
+                     held_file=held_path, legacy_file=legacy)
+        # Model enabled in earlier catalog but not listed in offered_models is refused.
+        held_path.write_text('{}')
+        path = self.earlier/'Profiles'/ARCH/'channels/rc'
+        cat = json.loads((path/'catalog.json').read_bytes())
+        for row in cat['models']:
+            row['status'] = 'enabled'
+        self.write(path, cat)
+        self.refused('unrecorded models: apple,j514c',
+                     module.sign, self.site, self.earlier, [ARCH], self.key, self.signed,
+                     held_file=held_path, legacy_file=legacy)
+        # Changed metadataDigest breaks the legacy match and requires receipts.
+        cat = json.loads((path/'catalog.json').read_bytes())
+        for row in cat['models']:
+            row['status'] = 'disabled' if row['deviceIdentifier'] == 'apple,j514c' else 'enabled'
+            row['metadataDigest'] = 'sha256:' + 'e' * 64
+        self.write(path, cat)
+        self.refused('--rc-qa',
+                     module.sign, self.site, self.earlier, [ARCH], self.key, self.signed,
+                     held_file=held_path, legacy_file=legacy)
+
+    def test_legacy_rollback_with_pre_gate_neo_updates_promotion_and_passes_site_check(self):
+        promotion = self.site/'rc-promotion.json'
+        promotion.write_text(json.dumps({
+            'schema': 1, 'channel': 'rc',
+            'profiles': {ARCH: {'neo_tested': True, 'neo_payload_digest': 'sha256:' + NEW, 'testing_sequence': 500}},
+        }))
+        path = self.earlier/'Profiles'/ARCH/'channels/rc'
+        cat = json.loads((path/'catalog.json').read_bytes())
+        cat['models'].append(dict(cat['models'][0], deviceIdentifier='apple,j700', status='enabled'))
+        self.write(path, cat)
+        legacy, held_path = self._write_legacy({
+            ARCH: [{
+                'commit': '1' * 40,
+                'payload_digest': 'sha256:' + OLD,
+                'channels': ['testing', 'rc'],
+                'neo_pre_gate': True,
+                'offered_models': ['apple,j313', 'apple,j700'],
+            }],
+        })
+        module.sign(self.site, self.earlier, [ARCH], self.key, self.signed, now=1000,
+                    held_file=held_path, legacy_file=legacy)
+        module.apply(self.site, self.earlier, [ARCH], self.signed,
+                     held_file=held_path, legacy_file=legacy)
+        module.hold.check(self.site, held_path)
+        updated = json.loads(promotion.read_bytes())
+        self.assertEqual(updated['profiles'][ARCH]['neo_payload_digest'], 'sha256:' + OLD)
+        self.assertEqual(updated['profiles'][ARCH]['testing_sequence'], 500)
+
+    def test_committed_legacy_rollback_allowlist_is_valid_and_matches_main_catalogs(self):
+        entries = module.load_legacy_rollback(module.LEGACY_ROLLBACK)
+        self.assertEqual(len(entries), 14)
+        self.assertNotIn('omarchy-hyprland', entries)
+        # Verify real pinned public key matches every listed profile at main.
+        real_pub = (ROOT/'keys/catalog.ed25519.pub').read_bytes()
+        served = module.hold.served(ROOT/'site/installer', real_pub)
+        matched = set()
+        for catalog, _ in served.values():
+            rows = catalog['models']
+            if not rows or all(r['status'] == 'disabled' for r in rows):
+                continue
+            entry = module.match_legacy(catalog, entries, module.hold.HELD_LIST)
+            self.assertIsNotNone(entry, f"unmatched main catalog: {rows[0]['installationProfile']}/{catalog['channel']}")
+            matched.add((rows[0]['installationProfile'], catalog['channel']))
+        self.assertEqual(len(matched), 28)
+
+    def test_legacy_rollback_still_enforces_signature_sequence_and_schema(self):
+        legacy, held_path = self._write_legacy({
+            ARCH: [{
+                'commit': '1' * 40,
+                'payload_digest': 'sha256:' + OLD,
+                'channels': ['testing', 'rc'],
+                'offered_models': ['apple,j313'],
+            }],
+        })
+        module.sign(self.site, self.earlier, [ARCH], self.key, self.signed, now=1000,
+                    held_file=held_path, legacy_file=legacy)
+        good = json.loads(self.signed.read_text())
+        digest = next(iter(good))
+        targets, _ = module.plan(self.site, self.earlier, [ARCH], rc.pinned_public(),
+                                 held_file=held_path, legacy_file=legacy)
+        catalog = targets[digest][0]
+        # Non-advancing sequence refused on legacy rollback.
+        self.write(self.root/'forged-seq', {**catalog, 'sequence': 400}, plain=False)
+        forged_seq = json.loads((self.root/'forged-seq/catalog.signed.json').read_text())
+        self.signed.write_text(json.dumps({**good, digest: forged_seq}))
+        self.refused('does not advance', module.apply, self.site, self.earlier, [ARCH], self.signed,
+                     held_file=held_path, legacy_file=legacy)
+        # Wrong signature refused on legacy rollback.
+        self.write(self.root/'forged-sig', {**catalog, 'sequence': 1000}, plain=False, key=self.new_key('other2.pem'))
+        forged_sig = json.loads((self.root/'forged-sig/catalog.signed.json').read_text())
+        self.signed.write_text(json.dumps({**good, digest: forged_sig}))
+        with self.assertRaises((ValueError, subprocess.CalledProcessError)):
+            module.apply(self.site, self.earlier, [ARCH], self.signed,
+                         held_file=held_path, legacy_file=legacy)
+        # Duplicate keys and invalid neo_pre_gate refused in legacy allowlist.
+        bad = self.root/'bad-legacy.json'
+        bad.write_text('{"schema": 1, "schema": 1, "profiles": {}}')
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            module.load_legacy_rollback(bad)
+        bad.write_text(json.dumps({
+            'schema': 1,
+            'profiles': {ARCH: [{
+                'commit': '1' * 40, 'payload_digest': 'sha256:' + OLD,
+                'channels': ['testing'], 'neo_pre_gate': True, 'offered_models': ['apple,j313'],
+            }]},
+        }))
+        with self.assertRaisesRegex(ValueError, 'neo_pre_gate'):
+            module.load_legacy_rollback(bad)
+
 
 if __name__ == '__main__':
     unittest.main()
