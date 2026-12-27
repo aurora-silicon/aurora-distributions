@@ -9,10 +9,10 @@
         "M1": {
           "status": "known-gap",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-arch-gnome-52066564117 on this family yet",
+          "board": "j316s",
+          "evidence": "Two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4, seen in the running system both times, but setup or sign-in did not finish: setup FAILED: stuck on this page; login FAILED: no desktop of testperson after typing the password, on the screen: ('greeter', 'gnome-initial-setup'). Start 1: setup FAILED: stuck on this page; sudo FAIL: runuser: user  does not exist or the user entry does not contain all the required fields; Apple partitions hidden: PASS (5 of 5); failed units: none. Start 2: login FAILED: no desktop of testperson after typing the password, on the screen: ('greeter', 'gnome-initial-setup'); sleeps PASS; Apple partitions hidden: PASS (5 of 5); failed units: none. System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test",
           "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+          "release_note": "Started on an M1 Mac with this image, but the first setup was not completed in that test."
         },
         "M2": {
           "status": "known-gap",
@@ -31,12 +31,10 @@
           "release_note": "Not yet first-boot tested on an M3 Mac with this image."
         },
         "M4": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-arch-gnome-52066564117 on this family yet",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: setup OK; sudo PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: PASS; failed units: none. Start 2: login OK; sleeps PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: FAIL: speakers ready 2 s after the desktop; failed units: none. System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
         },
         "M5": {
           "status": "known-gap",
@@ -93,12 +91,10 @@
           "release_note": "Not yet first-boot tested on an M3 Mac with this image."
         },
         "M4": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-arch-kde-52066594743 on this family yet",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: setup OK; sudo PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: PASS; failed units: none. Start 2: login OK; sleeps PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: PASS; failed units: none. System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
         },
         "M5": {
           "status": "known-gap",
@@ -155,12 +151,10 @@
           "release_note": "Not yet first-boot tested on an M3 Mac with this image."
         },
         "M4": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-arch-minimal-52066624318 on this family yet",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: failed units: none; stopped at the first page of the setup, the setup itself was not run. Start 2: failed units: none; stopped at the first page of the setup, the setup itself was not run; s2idle sleep ok; deep sleep ok; Apple partitions hidden: PASS (4 of 4). System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
         },
         "M5": {
           "status": "known-gap",
@@ -209,12 +203,10 @@
           "release_note": "Not yet first-boot tested on an M2 Mac with this image."
         },
         "M3": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-debian-gnome-52071374216 on this family yet",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+          "board": "j615",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: setup OK; sudo PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: FAIL: speakers ready 11 s after the desktop; failed units: none. Start 2: login OK; sleeps PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: FAIL: speakers ready 2 s after the desktop; failed units: none. System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
         },
         "M4": {
           "status": "known-gap",
@@ -287,12 +279,10 @@
           "release_note": "Not yet first-boot tested on an M4 Mac with this image."
         },
         "M5": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-debian-kde-52071404622 on this family yet",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+          "board": "k114s",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: setup OK; sudo PASS; Apple partitions hidden: PASS (5 of 5); speakers at the first desktop: PASS; failed units: none. Start 2: login OK; sleeps PASS; Apple partitions hidden: PASS (5 of 5); speakers at the first desktop: PASS; failed units: none. System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
         },
         "A18 Pro": {
           "status": "known-gap",
@@ -325,12 +315,10 @@
           "release_note": "Not yet first-boot tested on an M1 Mac with this image."
         },
         "M2": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-debian-minimal-52071432839 on this family yet",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+          "board": "j473",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: failed units: none; stopped at the first page of the setup, the setup itself was not run. Start 2: failed units: none; stopped at the first page of the setup, the setup itself was not run; s2idle sleep ok; deep sleep ok; Apple partitions hidden: PASS (4 of 4). System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
         },
         "M3": {
           "status": "known-gap",
@@ -403,12 +391,10 @@
           "release_note": "Not yet first-boot tested on an M3 Mac with this image."
         },
         "M4": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-fedora-gnome-52070643109 on this family yet",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: setup OK; sudo PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: PASS; failed units: none. Start 2: login OK; sleeps PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: FAIL: speakers ready 2 s after the desktop; failed units: none. System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
         },
         "M5": {
           "status": "known-gap",
@@ -457,12 +443,10 @@
           "release_note": "Not yet first-boot tested on an M2 Mac with this image."
         },
         "M3": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-fedora-kde-52070673077 on this family yet",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+          "board": "j615",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: setup OK; sudo PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: PASS; failed units: none. Start 2: login OK; sleeps PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: FAIL: speakers ready 1 s after the desktop; failed units: none. System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
         },
         "M4": {
           "status": "known-gap",
@@ -699,12 +683,10 @@
           "release_note": "Not yet first-boot tested on an M2 Mac with this image."
         },
         "M3": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-nixos-minimal-52066132562 on this family yet",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M3 Mac with this image."
+          "board": "j615",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: failed units: none; stopped at the first page of the setup, the setup itself was not run. Start 2: failed units: none; stopped at the first page of the setup, the setup itself was not run; s2idle sleep ok; deep sleep ok; Apple partitions hidden: PASS (4 of 4). System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
         },
         "M4": {
           "status": "known-gap",
@@ -740,6 +722,66 @@
         }
       }
     },
+    "omarchy-hyprland": {
+      "repository": "aurora-silicon/omarchy-aurora",
+      "tag": "payload-omarchy-hyprland-52071080880",
+      "families": {
+        "M1": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-52071080880 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M1 Mac with this image."
+        },
+        "M2": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-52071080880 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+        },
+        "M3": {
+          "status": "pass",
+          "lab": "ryan-lab",
+          "board": "j615",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: failed units: none; the setup by its owner was not run, the test created the user itself. Start 2: sleeps PASS; failed units: none. System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
+        },
+        "M4": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-52071080880 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+        },
+        "M5": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-52071080880 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M5 Mac with this image."
+        },
+        "A18 Pro": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-52071080880 on this family yet. The loader in this image ran on one MacBook Neo as an ordinary update of an installed system, not from this image; no fresh installation on a Neo yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet installed fresh on a MacBook Neo with this image."
+        },
+        "M6": {
+          "status": "known-gap",
+          "lab": "ryan-lab",
+          "board": "none",
+          "evidence": "No row of payload-omarchy-hyprland-52071080880 on this family yet",
+          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
+          "release_note": "Not yet first-boot tested on an M6 Mac with this image."
+        }
+      }
+    },
     "ubuntu-gnome": {
       "repository": "aurora-silicon/ubuntu-aurora",
       "tag": "payload-ubuntu-gnome-52071663286",
@@ -769,12 +811,10 @@
           "release_note": "Not yet first-boot tested on an M3 Mac with this image."
         },
         "M4": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-ubuntu-gnome-52071663286 on this family yet",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M4 Mac with this image."
+          "board": "j713",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: setup OK; sudo PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: PASS; failed units: none. Start 2: login OK; sleeps PASS; Apple partitions hidden: PASS (4 of 4); speakers at the first desktop: FAIL: speakers ready 2 s after the desktop; failed units: none. System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
         },
         "M5": {
           "status": "known-gap",
@@ -815,12 +855,10 @@
           "release_note": "Not yet first-boot tested on an M1 Mac with this image."
         },
         "M2": {
-          "status": "known-gap",
+          "status": "pass",
           "lab": "ryan-lab",
-          "board": "none",
-          "evidence": "No row of payload-ubuntu-minimal-52071693774 on this family yet",
-          "issue": "https://github.com/aurora-silicon/aurora-platform/issues/133",
-          "release_note": "Not yet first-boot tested on an M2 Mac with this image."
+          "board": "j473",
+          "evidence": "two starts of this image on this Mac with the image's own loader file 1.0.0b23.2-2-gf9939cd4 as a one-time copy, seen in the running system both times. Start 1: failed units: none; stopped at the first page of the setup, the setup itself was not run. Start 2: failed units: none; stopped at the first page of the setup, the setup itself was not run; s2idle sleep ok; deep sleep ok; Apple partitions hidden: PASS (4 of 4). System firmware 27.2 (mBoot-20457.41.3), stub 27.2 (mBoot-20457.41.3), read on the Mac before the test. Not covered: installation by the installer and a start from the internal SSD"
         },
         "M3": {
           "status": "known-gap",
