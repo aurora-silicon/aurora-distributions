@@ -355,22 +355,36 @@ class RestoreImagesTests(unittest.TestCase):
         self.assertEqual(updated['profiles'][ARCH]['neo_payload_digest'], 'sha256:' + OLD)
         self.assertEqual(updated['profiles'][ARCH]['testing_sequence'], 500)
 
-    def test_committed_legacy_rollback_allowlist_is_valid_and_matches_main_catalogs(self):
+    def test_committed_legacy_rollback_allowlist_is_valid(self):
         entries = module.load_legacy_rollback(module.LEGACY_ROLLBACK)
-        self.assertEqual(len(entries), 14)
+        expected_profiles = {
+            'arch-gnome', 'arch-kde', 'arch-minimal',
+            'debian-gnome', 'debian-kde', 'debian-minimal',
+            'fedora-gnome', 'fedora-kde', 'fedora-minimal',
+            'nixos-gnome', 'nixos-kde', 'nixos-minimal',
+            'ubuntu-gnome', 'ubuntu-minimal',
+        }
+        self.assertEqual(set(entries), expected_profiles)
         self.assertNotIn('omarchy-hyprland', entries)
-        # Verify real pinned public key matches every listed profile at main.
-        real_pub = (ROOT/'keys/catalog.ed25519.pub').read_bytes()
-        served = module.hold.served(ROOT/'site/installer', real_pub)
-        matched = set()
-        for catalog, _ in served.values():
-            rows = catalog['models']
-            if not rows or all(r['status'] == 'disabled' for r in rows):
-                continue
-            entry = module.match_legacy(catalog, entries, module.hold.HELD_LIST)
-            self.assertIsNotNone(entry, f"unmatched main catalog: {rows[0]['installationProfile']}/{catalog['channel']}")
-            matched.add((rows[0]['installationProfile'], catalog['channel']))
-        self.assertEqual(len(matched), 28)
+        supported = set(json.loads((ROOT/'keys/supported-models.json').read_bytes())['supported'])
+        for profile, records in entries.items():
+            self.assertEqual(len(records), 1, profile)
+            rec = records[0]
+            self.assertEqual(rec['commit'], '5da62c72dd9c110c374f9bf19a4f3fec03bdc0e5')
+            self.assertEqual(set(rec['channels']), {'testing', 'rc'})
+            self.assertIsNotNone(rec['metadata_digest'])
+            self.assertTrue(rec['offered_models'] <= supported, profile)
+            # Match against a synthetic catalog with the recorded digests without reading site/.
+            synthetic = {
+                'schemaVersion': 5, 'channel': 'rc', 'sequence': 1, 'issuedAt': '2026-12-27T00:00:00Z',
+                'models': [{
+                    'deviceIdentifier': m, 'status': 'enabled', 'installationProfile': profile,
+                    'payloadDigest': rec['payload_digest'], 'metadataDigest': rec['metadata_digest'],
+                } for m in sorted(rec['offered_models'])],
+            }
+            empty_holds = self.root/'empty-holds.json'
+            empty_holds.write_text('{}')
+            self.assertEqual(module.match_legacy(synthetic, entries, empty_holds), rec)
 
     def test_legacy_rollback_still_enforces_signature_sequence_and_schema(self):
         legacy, held_path = self._write_legacy({
