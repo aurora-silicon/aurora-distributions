@@ -18,7 +18,7 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 PROFILES = ('fedora-gnome', 'arch-kde')
-MODELS = ['apple,j274', 'apple,j616s']
+MODELS = ['apple,j274', 'apple,j616s', 'apple,j700']
 REVISION = 'a'*40
 
 
@@ -190,7 +190,7 @@ class PromoteRCTests(unittest.TestCase):
                 module.sign(self.root/'source', self.models, self.site, self.key, self.root/'o2', label,
                             revision, tag)
 
-    def qa_receipt(self, name='qa.json', gap_family=None):
+    def qa_receipt(self, name='qa.json', gap_family=None, **neo):
         boards = {'M1': 'j316s', 'M2': 'j473', 'M3': 'j615', 'M4': 'j713', 'M5': 'k114s',
                   'A18 Pro': 'j700', 'M6': 'k114x'}
         profiles = {}
@@ -207,10 +207,38 @@ class PromoteRCTests(unittest.TestCase):
                     'status': 'known-gap', 'release_note': 'first boot reports one failed unit',
                     'issue': 'https://github.com/aurora-silicon/aurora-platform/issues/999'})
             profiles[profile] = {'testing_catalog_sha256': hashlib.sha256(raw).hexdigest(),
+                                 'tag': f'payload-{profile}-1',
                                  'families': families}
         path = self.root/name
-        path.write_text(json.dumps({'schema': 1, 'profiles': profiles}))
+        half = {'status': 'pass', 'lab': 'dj-lab', 'payload_tag': f'payload-{PROFILES[0]}-1',
+                'payload_sha256': '2'*64, 'system_firmware': '27.2', 'loader': '1.0.0b23.3',
+                'kernel': '7.4.0', 'time': '2026-12-27 16:00 AEDT', 'evidence': 'https://example.invalid/neo',
+                **dict.fromkeys(('update', 'fresh_install', 'first_setup', 'second_start', 'sleep',
+                                 'wifi', 'sound', 'picture'), True)}
+        halves = {'encoder-0': half, 'encoder-1': {**half, **neo}}
+        path.write_text(json.dumps({'schema': 1, 'profiles': profiles, 'neo': halves}))
         return path
+
+    def test_both_neo_halves_must_have_installed_a_promoted_image(self):
+        for change, message in (({'status': 'known-gap'}, "only 'pass' counts"),
+                                ({'status': 'fail'}, "only 'pass' counts"),
+                                ({'fresh_install': False}, "'fresh_install' must be true"),
+                                ({'system_firmware': ' '}, "missing 'system_firmware'"),
+                                ({'payload_tag': 'payload-fedora-gnome-2'}, 'is not in this set'),
+                                ({'payload_sha256': '3'*64}, 'is not the image fedora-gnome offers the Neo')):
+            with self.subTest(change), self.assertRaisesRegex(ValueError, 'encoder-1: .*' + message):
+                self.sign(qa_receipt=self.qa_receipt(**change))
+        qa = self.qa_receipt()
+        with self.assertRaisesRegex(ValueError, 'encoder-1: installed image .* is not being promoted'):
+            self.sign(qa_receipt=qa, selected=['arch-kde'])
+        signed = self.sign(qa_receipt=qa)
+        data = json.loads(qa.read_text())
+        del data['neo']
+        qa.write_text(json.dumps(data))
+        before = self.snapshot(self.site)
+        with self.assertRaisesRegex(ValueError, 'encoder-0: not tested; encoder-1: not tested'):
+            module.apply(signed, self.root/'source', self.models, self.site, self.expected(), qa_receipt=qa)
+        self.assertEqual(self.snapshot(self.site), before)
 
     def test_known_gaps_are_signed_into_the_promotion_receipt(self):
         qa = self.qa_receipt(gap_family='M3')

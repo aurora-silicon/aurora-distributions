@@ -16,6 +16,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+HELD_LIST = ROOT / 'keys/held-models.json'
 REPOSITORIES = {
     'arch': 'aurora-silicon/alarm-aurora',
     'debian': 'aurora-silicon/debian-aurora',
@@ -25,7 +26,7 @@ REPOSITORIES = {
     'ubuntu': 'aurora-silicon/ubuntu-aurora',
 }
 sys.path.insert(0, str(ROOT / 'scripts'))
-from firstboot_qa_gate import validate_adoption_qa  # noqa: E402
+from firstboot_qa_gate import TAG_PROFILE_RE, neo_is_held, require_both_neos, validate_adoption_qa  # noqa: E402
 
 RUN_RE = re.compile(r'/actions/runs/([0-9]+)$')
 # Payloads that must never be adopted, even when newer than the adopted run.
@@ -70,6 +71,8 @@ def find_receipt(item, receipts):
     for receipt in receipts:
         try:
             validate_adoption_qa(receipt, [item])
+            if not neo_is_held(TAG_PROFILE_RE.fullmatch(item['tag'])[1], HELD_LIST):
+                require_both_neos(receipt)
         except ValueError:
             continue
         return receipt
