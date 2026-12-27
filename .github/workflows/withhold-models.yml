@@ -17,6 +17,10 @@ on:
         description: Allow a hold that leaves no Mac in the named profiles (a broken image)
         type: boolean
         default: false
+      qa-receipt:
+        description: Only with offer for apple,j700 - path in the repo to the receipt that shows both halves passed; without it only Testing offers the MacBook Neo
+        required: false
+        default: ''
 permissions: {}
 defaults:
   run:
@@ -44,6 +48,7 @@ jobs:
           PROFILES: ${{ inputs.profiles }}
           OFFER: ${{ inputs.offer && '--offer' || '' }}
           WHOLE: ${{ inputs.whole_image && '--whole-image' || '' }}
+          QA_RECEIPT: ${{ inputs.qa-receipt }}
         run: |
           set -euo pipefail
           umask 077
@@ -51,7 +56,7 @@ jobs:
           trap 'rm -f "$key"' EXIT
           [[ -n $SIGNING_KEY ]] || { echo 'catalog signing key is unavailable' >&2; exit 1; }
           printf '%s\n' "$SIGNING_KEY" > "$key"
-          python3 scripts/withhold-models.py sign --current site/installer --models "$MODELS" --profiles "$PROFILES" ${OFFER:+"$OFFER"} ${WHOLE:+"$WHOLE"} \
+          python3 scripts/withhold-models.py sign --current site/installer --models "$MODELS" --profiles "$PROFILES" ${OFFER:+"$OFFER"} ${WHOLE:+"$WHOLE"} ${QA_RECEIPT:+--qa-receipt "$QA_RECEIPT"} \
             --signing-key "$key" --output "$RUNNER_TEMP/held-catalogs.signed.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -87,13 +92,14 @@ jobs:
           PROFILES: ${{ inputs.profiles }}
           OFFER: ${{ inputs.offer && '--offer' || '' }}
           WHOLE: ${{ inputs.whole_image && '--whole-image' || '' }}
+          QA_RECEIPT: ${{ inputs.qa-receipt }}
         run: |
           set -euo pipefail
-          python3 scripts/withhold-models.py apply --current site/installer --models "$MODELS" --profiles "$PROFILES" ${OFFER:+"$OFFER"} ${WHOLE:+"$WHOLE"} \
+          python3 scripts/withhold-models.py apply --current site/installer --models "$MODELS" --profiles "$PROFILES" ${OFFER:+"$OFFER"} ${WHOLE:+"$WHOLE"} ${QA_RECEIPT:+--qa-receipt "$QA_RECEIPT"} \
             --signed "$RUNNER_TEMP/artifact/held-catalogs.signed.json"
           bash scripts/verify-catalogs
           git add -A
-          unexpected=$(git diff --cached --name-only | grep -Ev '^site/installer/(.*/)?catalog(\.signed)?\.json(\.sig)?$' || true)
+          unexpected=$(git diff --cached --name-only | grep -Ev '^site/installer/((.*/)?catalog(\.signed)?\.json(\.sig)?|rc-promotion\.json)$' || true)
           [[ -z $unexpected ]] || { echo "refusing changes outside the catalogs: $unexpected" >&2; exit 1; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

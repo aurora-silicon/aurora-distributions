@@ -20,6 +20,8 @@ starts on one half can hang on the other. `require_both_neos` therefore refuses
 to promote a set until its receipt holds a passed fresh installation of one of
 its own images on BOTH halves. This one can't be a known gap. Adoption into
 Testing doesn't ask for it: that is where the two Macs get the images from.
+A set can also go to all other Macs first, while keys/held-models.json holds the
+Neo back.
 """
 
 from __future__ import annotations
@@ -294,6 +296,23 @@ def require_both_neos(
     if problems:
         raise ValueError("both halves of the MacBook Neo must pass before anything goes public: "
                          + "; ".join(problems))
+
+
+def neo_tested(
+    receipt_path: Path | str,
+    sources: Mapping[str, tuple[bytes, Mapping[str, Any]]],
+    held_file: Path,
+) -> bool:
+    """False while the committed holds keep the Neo away from every one of these profiles.
+
+    Otherwise both halves must have passed. The answer is kept in the promotion
+    record, and the site refuses a Beta that offers the Neo without a True there.
+    """
+    hold = json.loads(_read_bounded_bytes(held_file)).get(NEO_MODEL)
+    if hold is not None and not set(sources) & set(hold["fixed_profiles"]):
+        return False
+    require_both_neos(receipt_path, sources)
+    return True
 
 
 def report_known_gaps(gaps: Sequence[Mapping[str, str]], stream=None) -> None:

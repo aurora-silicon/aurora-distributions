@@ -67,7 +67,13 @@ Before promoting hardware support, complete the installation, owner setup, encry
 - `payload_tag` and `payload_sha256` of the installed image. It must be the image the Neo's catalog row names;
 - true `update`, `fresh_install`, `first_setup`, `second_start`, `sleep`, `wifi`, `sound` and `picture`.
 
-`promote-rc` always needs both, and a known gap is not accepted. `adopt-set` doesn't ask for them: both Neos install the set from Testing first, then it is promoted. Say with the Testing set that it is being tested and not released.
+A known gap is not accepted for either half. `adopt-set` doesn't ask for them. The other Macs don't have to wait, in this order:
+
+1. With `apple,j700` in `keys/held-models.json`: `adopt-set`, `promote-rc`, then `withhold-models.yml` for every held Mac. Beta serves the images, but not to the Neo. `promote-rc` records `neo_tested: false`.
+2. Take `apple,j700` off the list and run `withhold-models.yml` for it with `offer`. Only Testing offers the Neo now. Say there that it is being tested and not released; both Neos install from it.
+3. Run it again with `offer` and `qa-receipt`. It needs both halves, then Beta offers the Neo too.
+
+If the Neo isn't held, `promote-rc` itself needs both halves. The site is not published while Beta offers the Neo an image without `neo_tested: true` in `rc-promotion.json`.
 
 `fail`, a missing family, another lab, an unbound tag or catalog, and a Neo `simpledrm` fallback (even as a known gap) are refused.
 

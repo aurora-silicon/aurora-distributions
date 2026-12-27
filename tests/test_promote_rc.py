@@ -34,6 +34,11 @@ class PromoteRCTests(unittest.TestCase):
         patcher = patch.object(module, 'pinned_public', return_value=self.public)
         patcher.start()
         self.addCleanup(patcher.stop)
+        held = self.root/'held-models.json'
+        held.write_text('{}')
+        patcher = patch.object(module, 'HELD_LIST', held)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.models = self.root/'supported-models.json'
         self.models.write_text(json.dumps({'supported': MODELS}))
         self.site = self.root/'site'
@@ -239,6 +244,26 @@ class PromoteRCTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'encoder-0: not tested; encoder-1: not tested'):
             module.apply(signed, self.root/'source', self.models, self.site, self.expected(), qa_receipt=qa)
         self.assertEqual(self.snapshot(self.site), before)
+
+    def test_the_other_macs_get_a_set_while_the_neo_is_held(self):
+        qa = self.qa_receipt()
+        data = json.loads(qa.read_text())
+        del data['neo']
+        qa.write_text(json.dumps(data))
+        held = self.root/'held.json'
+        with patch.object(module, 'HELD_LIST', held):
+            held.write_text(json.dumps({'apple,j700': {'reason': 'x', 'fixed_profiles': [PROFILES[1]]}}))
+            with self.assertRaisesRegex(ValueError, 'encoder-0: not tested'):
+                self.sign(qa_receipt=qa)
+            held.write_text(json.dumps({'apple,j700': {'reason': 'x', 'fixed_profiles': []}}))
+            signed = self.sign(qa_receipt=qa)
+            module.apply(signed, self.root/'source', self.models, self.site, self.expected(), qa_receipt=qa)
+        record = json.loads((self.site/'rc-promotion.json').read_text())
+        self.assertEqual({entry['neo_tested'] for entry in record['profiles'].values()}, {False})
+        # Taken off the list after signing: the unsigned step asks for both halves again.
+        held.write_text('{}')
+        with patch.object(module, 'HELD_LIST', held), self.assertRaisesRegex(ValueError, 'encoder-0: not tested'):
+            module.apply(signed, self.root/'source', self.models, self.site, self.expected(), qa_receipt=qa)
 
     def test_known_gaps_are_signed_into_the_promotion_receipt(self):
         qa = self.qa_receipt(gap_family='M3')
