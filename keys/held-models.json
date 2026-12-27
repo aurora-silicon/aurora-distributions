@@ -51,6 +51,22 @@
     "reason": "Mac Studio M3 Ultra: Aurora doesn't start, U-Boot doesn't know its chip yet.",
     "fixed_profiles": []
   },
+  "apple,j700": {
+    "reason": "MacBook Neo: Arch and Omarchy can hang at the Aurora logo during startup, paused until that's understood.",
+    "fixed_profiles": [
+      "debian-gnome",
+      "debian-kde",
+      "debian-minimal",
+      "fedora-gnome",
+      "fedora-kde",
+      "fedora-minimal",
+      "nixos-gnome",
+      "nixos-kde",
+      "nixos-minimal",
+      "ubuntu-gnome",
+      "ubuntu-minimal"
+    ]
+  },
   "apple,j773s": {
     "reason": "Mac mini M4 Pro: a fix for the picture is on its way, paused until the next boot loader update.",
     "fixed_profiles": []
