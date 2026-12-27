@@ -8,6 +8,14 @@ on:
       profiles:
         description: The images, for example "arch-gnome arch-kde"
         required: true
+      testing_qa:
+        description: Reviewed first-start receipt for the earlier Testing images being offered
+        required: false
+        default: ''
+      rc_qa:
+        description: Reviewed first-start receipt for the earlier Beta images, including both Neo halves if offered
+        required: false
+        default: ''
 permissions: {}
 defaults:
   run:
@@ -34,6 +42,8 @@ jobs:
           SIGNING_KEY: ${{ secrets.INSTALLER_CATALOG_SIGNING_KEY }}
           REVISION: ${{ inputs.revision }}
           PROFILES: ${{ inputs.profiles }}
+          TESTING_QA: ${{ inputs.testing_qa }}
+          RC_QA: ${{ inputs.rc_qa }}
         run: |
           set -euo pipefail
           umask 077
@@ -45,7 +55,13 @@ jobs:
           trap 'rm -f "$key"' EXIT
           [[ -n $SIGNING_KEY ]] || { echo 'catalog signing key is unavailable' >&2; exit 1; }
           printf '%s\n' "$SIGNING_KEY" > "$key"
-          python3 scripts/restore-images.py sign --current site/installer --source "$RUNNER_TEMP/earlier/site/installer" --profiles "$PROFILES" \
+          qa=()
+          for receipt in "$TESTING_QA" "$RC_QA"; do
+            if [[ -n $receipt ]]; then git --literal-pathspecs ls-files --error-unmatch -- "$receipt" >/dev/null; fi
+          done
+          if [[ -n $TESTING_QA ]]; then qa+=(--testing-qa "$TESTING_QA"); fi
+          if [[ -n $RC_QA ]]; then qa+=(--rc-qa "$RC_QA"); fi
+          python3 scripts/restore-images.py sign --current site/installer --source "$RUNNER_TEMP/earlier/site/installer" --profiles "$PROFILES" "${qa[@]}" \
             --signing-key "$key" --output "$RUNNER_TEMP/restored-catalogs.signed.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -80,18 +96,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REVISION: ${{ inputs.revision }}
           PROFILES: ${{ inputs.profiles }}
+          TESTING_QA: ${{ inputs.testing_qa }}
+          RC_QA: ${{ inputs.rc_qa }}
         run: |
           set -euo pipefail
           [[ $REVISION =~ ^[0-9a-f]{40}$ ]] || { echo 'revision must be a full commit hash' >&2; exit 1; }
           git merge-base --is-ancestor "$REVISION" HEAD || { echo 'revision must be on main' >&2; exit 1; }
           mkdir "$RUNNER_TEMP/earlier"
           git archive "$REVISION" site/installer | tar -x -C "$RUNNER_TEMP/earlier"
-          python3 scripts/restore-images.py apply --current site/installer --source "$RUNNER_TEMP/earlier/site/installer" --profiles "$PROFILES" \
+          qa=()
+          for receipt in "$TESTING_QA" "$RC_QA"; do
+            if [[ -n $receipt ]]; then git --literal-pathspecs ls-files --error-unmatch -- "$receipt" >/dev/null; fi
+          done
+          if [[ -n $TESTING_QA ]]; then qa+=(--testing-qa "$TESTING_QA"); fi
+          if [[ -n $RC_QA ]]; then qa+=(--rc-qa "$RC_QA"); fi
+          python3 scripts/restore-images.py apply --current site/installer --source "$RUNNER_TEMP/earlier/site/installer" --profiles "$PROFILES" "${qa[@]}" \
             --signed "$RUNNER_TEMP/artifact/restored-catalogs.signed.json"
           bash scripts/verify-catalogs
           git add -A
-          unexpected=$(git diff --cached --name-only | grep -Ev '^site/installer/(.*/)?catalog(\.signed)?\.json(\.sig)?$' || true)
-          [[ -z $unexpected ]] || { echo "refusing changes outside the catalogs: $unexpected" >&2; exit 1; }
+          unexpected=$(git diff --cached --name-only | grep -Ev '^site/installer/((.*/)?catalog(\.signed)?\.json(\.sig)?|rc-promotion\.json)$' || true)
+          [[ -z $unexpected ]] || { echo "refusing changes outside the catalogs and Beta record: $unexpected" >&2; exit 1; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Offer the $PROFILES images of ${REVISION:0:12} again"

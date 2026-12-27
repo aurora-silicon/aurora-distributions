@@ -22,7 +22,7 @@ on:
         required: false
         default: ''
       qa-receipt:
-        description: Path in the repo to the 7-family first-boot QA receipt JSON for this Testing set (pass or documented known-gap per family)
+        description: Path to a QA receipt with seven families and both image first-start tests for each profile
         required: true
 permissions: {}
 defaults:
@@ -96,6 +96,7 @@ jobs:
           tag=()
           [[ -z $INSTALLER_TAG ]] || tag=(--installer-release-tag "$INSTALLER_TAG")
           [[ $ALLOW_OLDER != true ]] || tag+=(--allow-older)
+          git --literal-pathspecs ls-files --error-unmatch -- "$QA_RECEIPT" >/dev/null
           python3 scripts/promote-rc.py sign \
             --source "$RUNNER_TEMP/source/site/installer" \
             --models "$RUNNER_TEMP/source/keys/supported-models.json" \
@@ -150,6 +151,7 @@ jobs:
           [[ $revision =~ ^[0-9a-f]{40}$ ]] || { echo 'invalid source revision' >&2; exit 1; }
           git merge-base --is-ancestor "$revision" HEAD || { echo 'source revision is not on main' >&2; exit 1; }
           git archive "$revision" site/installer keys/supported-models.json | tar -x -C "$RUNNER_TEMP/source"
+          git --literal-pathspecs ls-files --error-unmatch -- "$QA_RECEIPT" >/dev/null
           bound=(--label "$LABEL" --source-revision "$revision" --qa-receipt "$QA_RECEIPT" --profiles "$PROFILES")
           [[ -z $INSTALLER_TAG ]] || bound+=(--installer-release-tag "$INSTALLER_TAG")
           [[ $ALLOW_OLDER != true ]] || bound+=(--allow-older)

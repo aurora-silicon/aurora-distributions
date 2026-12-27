@@ -85,10 +85,9 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run, qa_receipt=None):
     site_backup = None
     restore_manifest = None
     try:
-        if qa_receipt is not None:
-            gaps = []
-            validate_adoption_qa(qa_receipt, items, gaps)
-            report_known_gaps(gaps)
+        gaps = []
+        validate_adoption_qa(qa_receipt, items, gaps)
+        report_known_gaps(gaps)
         backup = None
         if site_dir.is_dir():
             site_backup_temp = tempfile.TemporaryDirectory(prefix='aurora-adopt-set-backup-')
@@ -100,7 +99,8 @@ def adopt_set(items, cohort, root=ROOT, run=subprocess.run, qa_receipt=None):
         # Only deliveries can change the site. Never restore a partial backup.
         site_backup = backup
         for item in items:
-            run(['python3', str(root / 'scripts/adopt-delivery.py'), '--repository', item['repository'],
+            run(['python3', str(root / 'scripts/adopt-delivery.py'), '--qa-receipt', str(qa_receipt),
+                 '--repository', item['repository'],
                  '--tag', item['tag']], check=True)
         if testing_root_profile is not None:
             source = installer / 'Profiles' / testing_root_profile
@@ -131,6 +131,6 @@ if __name__ == '__main__':
     parser.add_argument('--deliveries', required=True)
     parser.add_argument('--model-cohort', choices=['current', 'models58', 'models65'], default='current')
     parser.add_argument('--qa-receipt', type=Path, required=True,
-                        help='First-boot QA receipt covering all required chip families for the delivery set')
+                        help='QA receipt with seven families and image first starts per delivery')
     args = parser.parse_args()
     adopt_set(json.loads(args.deliveries), args.model_cohort, qa_receipt=args.qa_receipt)

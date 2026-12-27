@@ -3,6 +3,10 @@ name: Adopt the complete qualified Edge train
 # names, or nothing. Run it only after every profile's payload is published.
 on:
   workflow_dispatch:
+    inputs:
+      qa-receipt:
+        description: Path to a QA receipt with seven families and both image first-start tests for each profile
+        required: true
 permissions:
   contents: write
   actions: write
@@ -24,8 +28,10 @@ jobs:
       - name: Verify and adopt every profile of the train
         env:
           GH_TOKEN: ${{ github.token }}
+          QA_RECEIPT: ${{ inputs.qa-receipt }}
         run: |
-          python3 scripts/adopt-edge-set.py
+          git --literal-pathspecs ls-files --error-unmatch -- "$QA_RECEIPT" >/dev/null
+          python3 scripts/adopt-edge-set.py --qa-receipt "$QA_RECEIPT"
           bash scripts/verify-catalogs
       - id: record
         name: Record the authenticated resource tree

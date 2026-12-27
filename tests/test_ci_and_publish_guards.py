@@ -16,6 +16,8 @@ from unittest.mock import patch
 
 import yaml
 
+from qa_fixtures import write_qa
+
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / '.github/workflows'
 
@@ -114,6 +116,18 @@ class WorkflowGuardTests(unittest.TestCase):
         self.assertEqual(stage1['jobs']['prepare'].get('if'), "github.ref == 'refs/heads/main'")
         self.assertEqual(stage1['jobs']['sign']['steps'][-1].get('if'), "steps.commit.outputs.changed == 'true'")
 
+    def test_release_workflows_require_tracked_qa_receipts(self):
+        for name in ('adopt-delivery.yml', 'adopt-set.yml', 'adopt-edge-set.yml',
+                     'promote-rc.yml', 'native-only-catalogs.yml'):
+            with self.subTest(workflow=name):
+                text = (WORKFLOWS / name).read_text()
+                wf = self._workflow(name)
+                inputs = wf[True]['workflow_dispatch']['inputs']
+                self.assertTrue(inputs['qa-receipt'].get('required'))
+                self.assertIn('git --literal-pathspecs ls-files --error-unmatch -- "$QA_RECEIPT"', text)
+        native = (WORKFLOWS / 'native-only-catalogs.yml').read_text()
+        self.assertIn('git --literal-pathspecs ls-files --error-unmatch -- "$STABLE_QA"', native)
+
 
 class AdoptDeliveryPublishGuardTests(unittest.TestCase):
     def setUp(self):
@@ -139,7 +153,8 @@ class AdoptDeliveryPublishGuardTests(unittest.TestCase):
             'channel': 'testing',
             'sequence': 500,
             'models': [
-                {'deviceIdentifier': ident, 'installationProfile': self.profile, 'status': 'enabled'}
+                {'deviceIdentifier': ident, 'installationProfile': self.profile, 'status': 'enabled',
+                 'payloadDigest': 'sha256:' + 'a'*64}
                 for ident in manifest['supported']
             ],
         }
@@ -197,6 +212,8 @@ class AdoptDeliveryPublishGuardTests(unittest.TestCase):
                 'payload-fedora-gnome-42508499173',
                 self.root / 'site',
                 channel='testing',
+                qa_receipt=write_qa(self.root, [dict(repository='aurora-silicon/fedora-aurora',
+                                                     tag='payload-fedora-gnome-42508499173')]),
             )
 
     def test_root_fallback_sequence_blocks_stale_mirror_downgrade(self):
@@ -253,7 +270,8 @@ class AdoptSetAndEdgeRollbackTests(unittest.TestCase):
             for desk in ('kde', 'gnome', 'minimal')
         ]
         seen = []
-        adopt_set.adopt_set(items, 'current', self.root, lambda cmd, check: seen.append(cmd))
+        adopt_set.adopt_set(items, 'current', self.root, lambda cmd, check: seen.append(cmd),
+                            write_qa(self.root, items))
         self.assertEqual(len(seen), 13)
 
         collision = [
@@ -280,7 +298,7 @@ class AdoptSetAndEdgeRollbackTests(unittest.TestCase):
                 raise subprocess.CalledProcessError(1, cmd)
 
         with self.assertRaises(subprocess.CalledProcessError):
-            adopt_set.adopt_set(items, 'models58', self.root, fail_second)
+            adopt_set.adopt_set(items, 'models58', self.root, fail_second, write_qa(self.root, items))
         self.assertEqual((self.root / 'site/installer/marker.txt').read_text(), 'before')
         self.assertEqual(json.loads((self.root / 'keys/supported-models.json').read_text()), before_manifest)
 
@@ -377,7 +395,8 @@ class AdoptSetAndEdgeRollbackTests(unittest.TestCase):
              patch.object(adopt_edge_set.urllib.request, 'urlopen', side_effect=opener), \
              patch.object(adopt_edge_set.shutil, 'copytree', side_effect=fail_mid_live_copy):
             with self.assertRaises(OSError):
-                adopt_edge_set.adopt_train(items, cohort, train, site, evidence, fx.manifests())
+                qa = write_qa(self.root, items, 'd'*64, metadata=fx.metadata_digests(cohort, train))
+                adopt_edge_set.adopt_train(items, cohort, train, site, evidence, fx.manifests(), qa)
 
         after = {p.relative_to(site): p.read_bytes() for p in sorted(site.rglob('*')) if p.is_file()}
         self.assertEqual(after, before)

@@ -88,7 +88,17 @@ def collect(adopted, releases_by_repository, receipts):
                 groups.setdefault(receipt, []).append(item)
                 break
             untested.append(tag)
-    return sorted(groups.items()), untested
+    # Individual candidates can pass yet reuse a capture for different ZIPs
+    # within their set. Never dispatch a partial or conflicting group.
+    ready = []
+    for receipt, items in sorted(groups.items()):
+        try:
+            validate_adoption_qa(receipt, items)
+        except ValueError:
+            untested.extend(item['tag'] for item in items)
+        else:
+            ready.append((receipt, items))
+    return ready, untested
 
 
 def releases(repo):

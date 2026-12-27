@@ -133,6 +133,11 @@ def metadata(models):
                                                              for board in boards}}}]}
 
 
+def metadata_digests(cohort_record, train):
+    return {profile: hashlib.sha256(template(train, profile, cohort_record)[2]).hexdigest()
+            for profile in edge_train.train_profiles(cohort_record, train)}
+
+
 def template(record, profile, cohort_record=None, extra=('apple,j813',)):
     """An unsigned staged catalog template, as prepare-edge-payload.py leaves it."""
     cohort_record = cohort_record or cohort()

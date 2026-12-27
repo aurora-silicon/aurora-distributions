@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from qa_fixtures import write_qa
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import channel_policy
@@ -49,7 +51,7 @@ class Stage1B23DeliveryTests(unittest.TestCase):
             'models': [{
                 'deviceIdentifier': model,
                 'installationProfile': profile,
-                'status': 'enabled',
+                'status': 'enabled', 'payloadDigest': 'sha256:' + 'a'*64,
                 'evidenceRevision': f'image-build-{run_id}',
                 'payloadArtifact': {
                     'fileName': f'{profile}-{rel_id}.zip',
@@ -103,7 +105,8 @@ class Stage1B23DeliveryTests(unittest.TestCase):
         with patch.object(adopter, 'ROOT', self.root), \
              patch.object(adopter, 'verify_provenance', return_value=provenance), \
              patch.object(adopter.urllib.request, 'urlopen', side_effect=opener):
-            adopter.adopt(repository, tag, self.root / 'site', channel='testing')
+            receipt = write_qa(self.root, [dict(repository=repository, tag=tag)])
+            adopter.adopt(repository, tag, self.root / 'site', channel='testing', qa_receipt=receipt)
         return catalog
 
     def test_stage1b23_adopts_across_all_distributions(self):

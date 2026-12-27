@@ -873,6 +873,24 @@ class NativeOnlyCatalogsWorkflowTagTests(unittest.TestCase):
                 )
                 self.assertNotEqual(result.returncode, 0)
 
+    def test_cli_requires_qa_receipt_and_rejects_missing_first_start(self):
+        missing = subprocess.run(
+            ['python3', str(SCRIPT), '--source', '/nonexistent', '--output', '/nonexistent',
+             '--signing-key', '/nonexistent', '--release-tag', 'v0.1.0', '--source-revision', 'a'*40],
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn('--qa-receipt', missing.stderr)
+
+    def test_prepare_with_qa_receipt_refuses_missing_first_start_or_stable_qa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            qa = Path(tmp) / 'qa.json'
+            qa.write_text(json.dumps({'schema': 1, 'profiles': {}}))
+            with self.assertRaisesRegex(ValueError, 'Stable baseline requires --stable-qa'):
+                module.prepare(Path(tmp), Path(tmp)/'out', Path(tmp)/'key', 'v0.1.0', 'a'*40,
+                               stable_source=Path(tmp), stable_release_tag='v0.1.0',
+                               stable_source_revision='b'*40, qa_receipt=qa)
+
 
 if __name__ == '__main__':
     unittest.main()

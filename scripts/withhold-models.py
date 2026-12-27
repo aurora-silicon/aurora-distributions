@@ -12,13 +12,19 @@ A hold that leaves no Mac in a catalog needs `--whole-image` as well.
 `--offer` is the way back for an image that turned out to be fine: the same
 catalog with those rows `enabled`. It is refused for a Mac and profile that
 keys/held-models.json still holds back, so the list is changed and reviewed first.
+Each affected channel also needs its own reviewed first-start receipt for the
+exact images being offered. Both signing and application check the evidence.
+
+The MacBook Neo comes back in Testing only. In Beta it takes `--qa-receipt`, with
+both halves of the Neo passed on one of these images (firstboot_qa_gate.py).
 
 `sign` runs in the catalog-signing environment and holds no write token.
 `apply` runs without the key: it authenticates the catalogs against the pinned
 root and accepts only that change to exactly the catalogs being served.
 `check` refuses to publish the site while an image is offered to a Mac that
 keys/held-models.json holds back. `fixed_profiles` names the profiles whose
-images fix the reason and may offer that Mac again.
+images fix the reason and may offer that Mac again. It also refuses a Beta image
+offered to the MacBook Neo without a recorded pass of both halves.
 """
 
 import argparse
@@ -29,16 +35,22 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/'scripts'))
+import first_start  # noqa: E402
+from firstboot_qa_gate import ALLOWED_LABS, load_qa_receipt, require_both_neos  # noqa: E402
+
 HELD_LIST = ROOT/'keys/held-models.json'
 _spec = importlib.util.spec_from_file_location('promote_rc', ROOT/'scripts/promote-rc.py')
 rc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rc)
 
 MODEL = re.compile(r'apple,[a-z0-9]+')
+NEO = 'apple,j700'
 
 
 def requested(text):
@@ -86,8 +98,56 @@ def held(catalog, models, sequence, issued, offer=False, whole=False):
     return {**catalog, 'sequence': sequence, 'issuedAt': issued, 'models': rows}
 
 
-def affected(current, models, public, profiles=None, offer=False, held_file=HELD_LIST):
+def check_offer_qa(catalogs, testing_qa, rc_qa):
+    """Check every distinct authenticated image before signing or publishing an offer."""
+    paths = {'testing': testing_qa, 'rc': rc_qa}
+    catalogs = tuple(catalogs)
+    channels = {catalog['channel'] for catalog in catalogs}
+    receipts = {}
+    log_payloads = {}
+    for channel in sorted(channels):
+        if paths[channel] is None:
+            raise ValueError(f'offering {channel} images requires --{channel}-qa')
+        receipts[channel] = load_qa_receipt(paths[channel])[0]['profiles']
+    for catalog in catalogs:
+        rows = catalog['models']
+        profile = rows[0].get('installationProfile')
+        if (not isinstance(profile, str) or not profile.strip()
+                or any(row.get('installationProfile') != profile for row in rows)):
+            raise ValueError('an offered catalog needs one installationProfile')
+        channel = catalog['channel']
+        entry = receipts[channel].get(profile)
+        if not isinstance(entry, dict):
+            raise ValueError(f'{channel}/{profile}: missing from first-boot QA receipt')
+        first_start.validate_first_start(profile, entry, ALLOWED_LABS, catalog, log_payloads=log_payloads)
+
+
+def neo_record(current, catalogs):
+    """Record the verified Neo offers without changing the promotion sequence floors."""
+    record = rc.served_receipt(current)
+    for catalog in catalogs:
+        if catalog['channel'] != 'rc':
+            continue
+        profile = catalog['models'][0]['installationProfile']
+        previous = record.get('profiles', {}).get(profile)
+        if not isinstance(previous, dict):
+            raise ValueError(f'{profile}: missing Beta promotion record for the MacBook Neo')
+        # The latest promotion can be newer than a restored ZIP. Distinguish
+        # the image now offered from the Testing sequence promotion must beat.
+        previous.update(neo_tested=True, neo_payload_digest=catalog['models'][0]['payloadDigest'])
+    return current/rc.RECEIPT, (json.dumps(record, indent=2) + '\n').encode()
+
+
+def affected(current, models, public, profiles=None, offer=False, held_file=HELD_LIST,
+             qa_receipt=None, testing_qa=None, rc_qa=None):
     catalogs = served(current, public)
+    if offer and NEO in models:
+        if models != {NEO}:
+            raise ValueError('offer the MacBook Neo on its own: it has its own rule')
+        if qa_receipt is None:
+            catalogs = {digest: entry for digest, entry in catalogs.items() if entry[0]['channel'] == 'testing'}
+    elif qa_receipt is not None:
+        raise ValueError('--qa-receipt is only for offering the MacBook Neo again')
     offered = {row.get('installationProfile') for catalog, _ in catalogs.values() for row in catalog['models']}
     if profiles and set(profiles) - offered:
         raise ValueError('no such served profile: ' + ', '.join(sorted(set(profiles) - offered)))
@@ -99,6 +159,13 @@ def affected(current, models, public, profiles=None, offer=False, held_file=HELD
         raise ValueError('no served Beta or Testing catalog ' + ('holds back' if offer else 'offers') + ' these Macs')
     if offer:
         allowed(models, result, held_file)
+        check_offer_qa([catalog for catalog, _ in result.values()], testing_qa, rc_qa)
+    if qa_receipt is not None:
+        beta = {row['installationProfile']: (b'', catalog) for catalog, _ in result.values()
+                if catalog['channel'] == 'rc' for row in catalog['models']}
+        if not beta:
+            raise ValueError('no served Beta catalog holds back the MacBook Neo')
+        require_both_neos(qa_receipt, beta)
     return result
 
 
@@ -107,7 +174,8 @@ def whole_image(whole, profiles, offer):
         raise ValueError('holding an image from every Mac needs its profile by name')
 
 
-def sign(current, models, signing_key, output, now=None, profiles=None, offer=False, held_file=HELD_LIST, whole=False):
+def sign(current, models, signing_key, output, now=None, profiles=None, offer=False, held_file=HELD_LIST,
+         whole=False, qa_receipt=None, testing_qa=None, rc_qa=None):
     whole_image(whole, profiles, offer)
     public = rc.pinned_public()
     key_der = subprocess.check_output(['openssl', 'pkey', '-in', str(signing_key), '-pubout', '-outform', 'DER'])
@@ -118,7 +186,8 @@ def sign(current, models, signing_key, output, now=None, profiles=None, offer=Fa
     signed = {}
     with tempfile.TemporaryDirectory(prefix='aurora-hold-') as temporary:
         plain, detached = Path(temporary)/'catalog', Path(temporary)/'signature'
-        for digest, (catalog, _) in affected(current, models, public, profiles, offer, held_file).items():
+        targets = affected(current, models, public, profiles, offer, held_file, qa_receipt, testing_qa, rc_qa)
+        for digest, (catalog, _) in targets.items():
             sequence = max(now, catalog['sequence'] + 1)
             raw = (json.dumps(held(catalog, models, sequence, issued, offer, whole), indent=2) + '\n').encode()
             plain.write_bytes(raw)
@@ -132,10 +201,11 @@ def sign(current, models, signing_key, output, now=None, profiles=None, offer=Fa
     print(f'Signed {len(signed)} catalogs that {"offer to" if offer else "hold"} {len(models)} Macs')
 
 
-def apply(current, models, signed, profiles=None, offer=False, held_file=HELD_LIST, whole=False):
+def apply(current, models, signed, profiles=None, offer=False, held_file=HELD_LIST,
+          whole=False, qa_receipt=None, testing_qa=None, rc_qa=None):
     whole_image(whole, profiles, offer)
     public = rc.pinned_public()
-    targets = affected(current, models, public, profiles, offer, held_file)
+    targets = affected(current, models, public, profiles, offer, held_file, qa_receipt, testing_qa, rc_qa)
     envelopes = json.loads(rc._bounded(signed, 64 << 20))
     if set(envelopes) != set(targets):
         raise ValueError('the signed set was made for other catalogs than main serves')
@@ -155,6 +225,8 @@ def apply(current, models, signed, profiles=None, offer=False, held_file=HELD_LI
                     writes += [(path, raw), (path.with_name('catalog.json.sig'), signature)]
                 else:
                     writes.append((path, rc.envelope_bytes(raw, signature)))
+    if qa_receipt is not None:
+        writes.append(neo_record(current, (catalog for catalog, _ in targets.values())))
     for path, content in writes:
         path.write_bytes(content)
     print(f'{"Offered to" if offer else "Held"} {len(models)} Macs in {len(targets)} catalogs ({len(writes)} files)')
@@ -168,9 +240,16 @@ def check(current, held_file):
                 or not isinstance(hold['fixed_profiles'], list)
                 or not all(isinstance(name, str) for name in hold['fixed_profiles'])):
             raise ValueError(f'{model}: a hold needs a reason and a list of fixed profiles')
-    offered = set()
+    offered, untested = set(), set()
+    promoted = rc.served_receipt(current).get('profiles', {})
     for catalog, _ in served(current, rc.pinned_public()).values():
         for row in catalog['models']:
+            if catalog['channel'] == 'rc' and row['deviceIdentifier'] == NEO and row['status'] != 'disabled':
+                profile = row.get('installationProfile')
+                proof = promoted.get(profile, {})
+                if (proof.get('neo_tested') is not True or
+                        not proof.get('neo_payload_digest') or proof['neo_payload_digest'] != row.get('payloadDigest')):
+                    untested.add(str(profile))
             hold = holds.get(row['deviceIdentifier'])
             if hold and row['status'] != 'disabled' and row.get('installationProfile') not in hold['fixed_profiles']:
                 offered.add((row['deviceIdentifier'], str(row.get('installationProfile')), catalog['channel']))
@@ -178,6 +257,9 @@ def check(current, held_file):
         raise ValueError('images are offered to Macs held back in keys/held-models.json. Run withhold-models.yml for '
                          + ' '.join(sorted({model for model, _, _ in offered})) + ': '
                          + ', '.join('/'.join(entry) for entry in sorted(offered)))
+    if untested:
+        raise ValueError('Beta offers the MacBook Neo images that did not pass on both halves of it: '
+                         + ', '.join(sorted(untested)))
     print('Held back and not offered: ' + (' '.join(sorted(holds)) or 'no Mac'))
 
 
@@ -191,8 +273,12 @@ if __name__ == '__main__':
                              help='hold only in these, for example "arch-gnome arch-kde"')
         command.add_argument('--models', type=requested, required=True, help='for example "apple,j414s apple,j416s"')
         command.add_argument('--offer', action='store_true', help='offer the images to these Macs again')
+        command.add_argument('--testing-qa', type=Path, help='reviewed first-start receipt for affected Testing images')
+        command.add_argument('--rc-qa', type=Path, help='reviewed first-start receipt for affected Beta images')
         command.add_argument('--whole-image', action='store_true',
                              help='allow a hold that leaves no Mac in the named profiles')
+        command.add_argument('--qa-receipt', type=Path, default=None,
+                             help='with --offer for apple,j700: both halves passed, so Beta offers it too')
     commands.choices['sign'].add_argument('--signing-key', type=Path, required=True)
     commands.choices['sign'].add_argument('--output', type=Path, required=True)
     commands.choices['apply'].add_argument('--signed', type=Path, required=True)
@@ -204,7 +290,9 @@ if __name__ == '__main__':
         check(arguments.current, arguments.held)
     elif arguments.command == 'sign':
         sign(arguments.current, arguments.models, arguments.signing_key, arguments.output,
-             profiles=arguments.profiles, offer=arguments.offer, whole=arguments.whole_image)
+             profiles=arguments.profiles, offer=arguments.offer, whole=arguments.whole_image,
+             qa_receipt=arguments.qa_receipt, testing_qa=arguments.testing_qa, rc_qa=arguments.rc_qa)
     else:
         apply(arguments.current, arguments.models, arguments.signed, profiles=arguments.profiles,
-              offer=arguments.offer, whole=arguments.whole_image)
+              offer=arguments.offer, whole=arguments.whole_image,
+              qa_receipt=arguments.qa_receipt, testing_qa=arguments.testing_qa, rc_qa=arguments.rc_qa)

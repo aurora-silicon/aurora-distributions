@@ -31,7 +31,9 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 from channel_policy import validate_catalog  # noqa: E402
-from firstboot_qa_gate import report_known_gaps, validate_promotion_qa  # noqa: E402
+from firstboot_qa_gate import neo_tested, report_known_gaps, validate_promotion_qa  # noqa: E402
+
+HELD_LIST = ROOT/'keys/held-models.json'
 
 PUBLIC_DER_PREFIX = bytes.fromhex('302a300506032b6570032100')
 EXECUTION_FIELDS = ('engineVersion', 'engineDigest', 'engineArtifact',
@@ -250,17 +252,17 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
     if set(profiles_of(current)) != set(profiles_of(source)):
         raise ValueError('the Testing set at the source revision names other profiles than main serves')
     qa_gaps = []
-    qa_digest = validate_promotion_qa(qa_receipt, sources, qa_gaps) if qa_receipt is not None else None
+    qa_digest = validate_promotion_qa(qa_receipt, sources, qa_gaps)
+    neo = neo_tested(qa_receipt, sources, HELD_LIST)
     check_source_age(sources, current, public, allow_older)
     now = int(time.time()) if now is None else now
     issued = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     receipt = {'schema': 1, 'channel': 'rc', 'label': label, 'source_revision': source_revision,
                'installer_release_tag': installer_release_tag, 'allow_older': bool(allow_older),
                'profiles': {}}
-    if qa_digest is not None:
-        receipt['qa_receipt_sha256'] = qa_digest
-        receipt['qa_known_gaps'] = qa_gaps
-        report_known_gaps(qa_gaps)
+    receipt['qa_receipt_sha256'] = qa_digest
+    receipt['qa_known_gaps'] = qa_gaps
+    report_known_gaps(qa_gaps)
     with tempfile.TemporaryDirectory(prefix='aurora-rc-', dir=output.parent) as temporary:
         staged = Path(temporary)/'signed'
         for profile, (testing_raw, testing) in sources.items():
@@ -281,7 +283,9 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
                 'testing_catalog_sha256': hashlib.sha256(testing_raw).hexdigest(),
                 'rc_catalog_sha256': hashlib.sha256(raw).hexdigest(),
                 'sequence': sequence, 'testing_sequence': testing['sequence'],
-                'models': len(testing['models'])}
+                'models': len(testing['models']), 'neo_tested': neo}
+            if neo:
+                receipt['profiles'][profile]['neo_payload_digest'] = testing['models'][0]['payloadDigest']
         if ROOT_PROFILE in sources:
             root = staged/'channels/rc'
             root.mkdir(parents=True)
@@ -306,21 +310,23 @@ def apply(signed, source, models_manifest, current, expected, qa_receipt=None, s
         if receipt.get(key) != expected.get(key):
             raise ValueError(f'the signed Beta set was made for another {key} than this dispatch requested')
     sources = testing_set(source, models_manifest, public, selected)
-    if qa_receipt is not None:
-        qa_gaps = []
-        qa_digest = validate_promotion_qa(qa_receipt, sources, qa_gaps)
-        if receipt.get('qa_receipt_sha256') != qa_digest:
-            raise ValueError('the signed Beta set was made with a different first-boot QA receipt')
-        if receipt.get('qa_known_gaps', []) != qa_gaps:
-            raise ValueError('the signed Beta set notes other first-boot QA known gaps than the receipt')
-        report_known_gaps(qa_gaps)
+    qa_gaps = []
+    qa_digest = validate_promotion_qa(qa_receipt, sources, qa_gaps)
+    neo = neo_tested(qa_receipt, sources, HELD_LIST)
+    if any(record.get('neo_tested') is not neo for record in receipt.get('profiles', {}).values()):
+        raise ValueError('the signed Beta set was made while the MacBook Neo was held differently')
+    if receipt.get('qa_receipt_sha256') != qa_digest:
+        raise ValueError('the signed Beta set was made with a different first-boot QA receipt')
+    if receipt.get('qa_known_gaps', []) != qa_gaps:
+        raise ValueError('the signed Beta set notes other first-boot QA known gaps than the receipt')
+    report_known_gaps(qa_gaps)
     served = set(profiles_of(current))
     profiles = served if selected is None else set(selected)
     if not profiles <= served or receipt.get('channel') != 'rc' or set(receipt.get('profiles', {})) != profiles or set(sources) != profiles:
         raise ValueError('the signed Beta set does not cover exactly the requested profiles')
-    promoted = previous_promotion(current)
-    if any(testing['sequence'] < promoted.get(profile, 0) for profile, (_, testing) in sources.items()):
-        raise ValueError('the Testing set is older than the one the served Beta came from')
+    # The apply job checks out main again. A delivery or a hold can advance
+    # Testing while this signed set is waiting to be adopted.
+    check_source_age(sources, current, public, expected['allow_older'])
     writes = []
     for profile in sorted(profiles):
         directory = signed/'Profiles'/profile/'channels/rc'
@@ -331,6 +337,8 @@ def apply(signed, source, models_manifest, current, expected, qa_receipt=None, s
         validate_catalog(catalog, 'rc')
         testing_raw, testing = sources[profile]
         record = receipt['profiles'][profile]
+        if record.get('neo_payload_digest') != (testing['models'][0]['payloadDigest'] if neo else None):
+            raise ValueError(f'{profile}: Neo promotion record differs from the selected Testing image')
         stripped = {key: value for key, value in catalog.items() if key not in RESIGNED_FIELDS}
         wanted_fields = {key: value for key, value in testing.items() if key not in RESIGNED_FIELDS}
         if (catalog.get('channel') != 'rc' or stripped != wanted_fields
@@ -382,8 +390,7 @@ if __name__ == '__main__':
         commands.choices[name].add_argument('--profiles', type=selected_profiles, default=None,
                                             help='publish only these, for example "arch-gnome arch-kde"')
         commands.choices[name].add_argument('--qa-receipt', type=Path, required=True,
-                                            help='7-family first-boot QA receipt JSON for this Testing set '
-                                                 '(pass or documented known-gap per family)')
+                                            help='QA receipt with seven families and image first starts per profile')
     commands.choices['apply'].add_argument('--signed', type=Path, required=True)
     commands.choices['apply'].add_argument('--label', required=True)
     commands.choices['apply'].add_argument('--source-revision', required=True)

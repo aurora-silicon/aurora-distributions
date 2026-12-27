@@ -5,6 +5,9 @@ on:
       release-tag:
         description: Immutable Aurora Installer release tag (vX.Y.Z, vX.Y.Z-rc.N, or vX.Y.Z-alpha.N)
         required: true
+      qa-receipt:
+        description: Committed QA receipt with both image first-start checks for the signed Testing profiles
+        required: true
       source-revision:
         description: Earlier main commit whose schema-4 site/installer to convert (default this commit)
         required: false
@@ -15,6 +18,10 @@ on:
         default: ''
       stable-release-tag:
         description: Published native installer release tag for the selected Stable baseline
+        required: false
+        default: ''
+      stable-qa:
+        description: Committed QA receipt with first-start and Neo checks for the signed Stable baseline
         required: false
         default: ''
 permissions:
@@ -75,8 +82,11 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.INSTALLER_CATALOG_SIGNING_KEY }}
           RELEASE_TAG: ${{ inputs.release-tag }}
+          QA_RECEIPT: ${{ inputs.qa-receipt }}
+          STABLE_QA: ${{ inputs.stable-qa }}
         run: |
           set -euo pipefail
+          git --literal-pathspecs ls-files --error-unmatch -- "$QA_RECEIPT" >/dev/null
           umask 077
           key="$RUNNER_TEMP/catalog-key.pem"
           trap 'rm -f "$key"' EXIT
@@ -90,12 +100,14 @@ jobs:
           PY
           stable=()
           if [[ -n "${STABLE_DIRECTORY:-}" ]]; then
-            stable=(--stable-source "$STABLE_DIRECTORY" --stable-source-revision "$STABLE_SOURCE_REVISION" --stable-release-tag "$STABLE_RELEASE_TAG")
+            [[ -n "$STABLE_QA" ]] || { echo 'Stable baseline requires stable-qa' >&2; exit 1; }
+            git --literal-pathspecs ls-files --error-unmatch -- "$STABLE_QA" >/dev/null
+            stable=(--stable-source "$STABLE_DIRECTORY" --stable-source-revision "$STABLE_SOURCE_REVISION" --stable-release-tag "$STABLE_RELEASE_TAG" --stable-qa "$STABLE_QA")
           fi
           python3 scripts/prepare-native-only-profiles.py \
             --source "$SOURCE_DIRECTORY" --output "$RUNNER_TEMP/native-only-profiles" \
             --signing-key "$key" --release-tag "$RELEASE_TAG" \
-            --source-revision "$SOURCE_REVISION" "${stable[@]}"
+            --source-revision "$SOURCE_REVISION" --qa-receipt "$QA_RECEIPT" "${stable[@]}"
           tar -czf "$RUNNER_TEMP/native-only-profiles.tar.gz" \
             -C "$RUNNER_TEMP/native-only-profiles" .
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

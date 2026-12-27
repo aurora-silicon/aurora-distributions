@@ -22,6 +22,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import edge_train  # noqa: E402
+from firstboot_qa_gate import validate_adoption_qa  # noqa: E402
 from channel_policy import (CHANNELS, descriptor as channel_descriptor, validate_catalog,  # noqa: E402
                             verify_edge_delivery, verify_edge_source_refs)
 
@@ -119,7 +120,7 @@ def verify_delivery(item, cohort, train, site, evidence):
     return data, catalog
 
 
-def adopt_train(items, cohort, train, site, evidence, manifests):
+def adopt_train(items, cohort, train, site, evidence, manifests, qa_receipt=None):
     ordered = edge_train.verify_set(items, cohort, train)
     current_record = site / RECORD
     if (train['schema_version'] in (1, 2) and current_record.is_file()
@@ -150,6 +151,8 @@ def adopt_train(items, cohort, train, site, evidence, manifests):
             raise ValueError('the train would remove %s from Edge %s' % (', '.join(sorted(dropped)), profile))
         verified[profile] = (item, data, catalog)
 
+    validate_adoption_qa(qa_receipt, ordered,
+                         catalogs={profile: entry[2] for profile, entry in verified.items()})
     record = {
         'schema_version': train['schema_version'], 'release': train['release'],
         'trainDigest': edge_train.train_digest(train),
@@ -237,10 +240,11 @@ if __name__ == '__main__':
     parser.add_argument('--cohort', type=Path, default=ROOT / 'edge/cohort.json')
     parser.add_argument('--deliveries', help='JSON array of repository/tag objects; default: the complete train')
     parser.add_argument('--site', type=Path, default=ROOT / 'site')
+    parser.add_argument('--qa-receipt', type=Path, required=True)
     args = parser.parse_args()
     cohort_record, train_record = edge_train.load(args.cohort), edge_train.load(args.train)
     selection = (json.loads(args.deliveries) if args.deliveries else
                  [{'repository': edge_train.owner(profile), 'tag': edge_train.release_tag(train_record, profile)}
                   for profile in edge_train.train_profiles(cohort_record, train_record)])
     evidence_record, manifest_files = edge_train.load_evidence(ROOT)
-    adopt_train(selection, cohort_record, train_record, args.site, evidence_record, manifest_files)
+    adopt_train(selection, cohort_record, train_record, args.site, evidence_record, manifest_files, args.qa_receipt)

@@ -116,7 +116,8 @@ class PlainAdoptionTests(unittest.TestCase):
         (self.root / 'keys/supported-models.json').write_bytes(cohort)
         # build-payload.yml writes device_identifiers from the producer's own list.
         self.catalog['models'] = [{'deviceIdentifier': identifier, 'installationProfile': 'fedora-kde',
-                                   'status': 'enabled'} for identifier in producer_models]
+                                   'status': 'enabled', 'payloadDigest': 'sha256:' + 'a'*64}
+                                  for identifier in producer_models]
         variant.VariantTests.invoke(self, tag='payload-fedora-kde-%d' % self.run_id)
         return json.loads((self.root / 'site/installer/Profiles/fedora-kde/catalog.json').read_text())
 

@@ -8,9 +8,13 @@ and date are new, because installers refuse a sequence below one they have seen.
 
 `sign` runs in the catalog-signing environment and holds no write token.
 `apply` runs without the key: it authenticates the catalogs against the pinned
-root and accepts only that change. rc-promotion.json stays as it is, so the next
-Beta still has to be newer than the images that were taken off. Naming the
-commit main is at only signs the served catalogs again: a rehearsal.
+root and accepts only that change. A new Beta offer to the MacBook Neo
+updates the Neo pass and ZIP digest in rc-promotion.json. The promotion
+sequence floors stay unchanged. Naming the current commit only signs the
+served catalogs again, for a rehearsal.
+
+Both operations check the original channel receipts for images offered again.
+A rehearsal and a pure withdrawal introduce no new offers.
 """
 
 import argparse
@@ -37,8 +41,8 @@ def by_path(tree, profiles, public):
             for path in paths}
 
 
-def plan(current, source, profiles, public):
-    """{earlier digest: (earlier catalog, served sequence, paths)} for every copy."""
+def plan(current, source, profiles, public, *, testing_qa=None, rc_qa=None):
+    """Return signed catalog targets and any required Neo promotion record update."""
     now, then = by_path(current, profiles, public), by_path(source, profiles, public)
     for profile in profiles:
         for name, copies in (('main', now), ('the earlier commit', then)):
@@ -46,17 +50,30 @@ def plan(current, source, profiles, public):
                 raise ValueError(f'{profile}: no Beta images at {name}')
     if set(now) != set(then):
         raise ValueError('main and the earlier commit serve these profiles at different paths')
-    result = {}
+    result, offers, neo = {}, {}, {}
     for path, (digest, catalog) in then.items():
         served = now[path][1]
         if served['channel'] != catalog['channel']:
             raise ValueError(f'{path}: another channel at the earlier commit')
+        # Check each served path, including root and compatibility aliases.
+        # Re-signing an unchanged model or withdrawing one needs no new row.
+        changed = [row for row in catalog['models']
+                   if row['status'] != 'disabled' and row not in served['models']]
+        if changed:
+            offers[digest] = catalog
+            if catalog['channel'] == 'rc' and any(row['deviceIdentifier'] == hold.NEO for row in changed):
+                neo[catalog['models'][0]['installationProfile']] = (b'', catalog)
         old, sequence, paths = result.get(digest, (catalog, 0, []))
         result[digest] = (old, max(sequence, served['sequence'], catalog['sequence']), paths + [path])
-    return result
+    hold.check_offer_qa(offers.values(), testing_qa, rc_qa)
+    if neo:
+        # The current Beta promotion record may refer to a different ZIP.
+        hold.require_both_neos(rc_qa, neo)
+    update = hold.neo_record(current, (catalog for _, catalog in neo.values())) if neo else None
+    return result, update
 
 
-def sign(current, source, profiles, signing_key, output, now=None):
+def sign(current, source, profiles, signing_key, output, now=None, *, testing_qa=None, rc_qa=None):
     public = rc.pinned_public()
     key_der = subprocess.check_output(['openssl', 'pkey', '-in', str(signing_key), '-pubout', '-outform', 'DER'])
     if key_der != rc.PUBLIC_DER_PREFIX + public:
@@ -66,7 +83,8 @@ def sign(current, source, profiles, signing_key, output, now=None):
     signed = {}
     with tempfile.TemporaryDirectory(prefix='aurora-restore-') as temporary:
         plain, detached = Path(temporary)/'catalog', Path(temporary)/'signature'
-        for digest, (catalog, served, _) in plan(current, source, profiles, public).items():
+        targets, _ = plan(current, source, profiles, public, testing_qa=testing_qa, rc_qa=rc_qa)
+        for digest, (catalog, served, _) in targets.items():
             raw = (json.dumps({**catalog, 'sequence': max(now, served + 1), 'issuedAt': issued}, indent=2) + '\n').encode()
             plain.write_bytes(raw)
             subprocess.run(['openssl', 'pkeyutl', '-sign', '-inkey', str(signing_key), '-rawin',
@@ -79,9 +97,9 @@ def sign(current, source, profiles, signing_key, output, now=None):
     print(f'Signed {len(signed)} earlier catalogs of {" ".join(profiles)}')
 
 
-def apply(current, source, profiles, signed):
+def apply(current, source, profiles, signed, *, testing_qa=None, rc_qa=None):
     public = rc.pinned_public()
-    targets = plan(current, source, profiles, public)
+    targets, neo_update = plan(current, source, profiles, public, testing_qa=testing_qa, rc_qa=rc_qa)
     envelopes = json.loads(rc._bounded(signed, 64 << 20))
     if set(envelopes) != set(targets):
         raise ValueError('the signed set was made for other catalogs')
@@ -101,6 +119,8 @@ def apply(current, source, profiles, signed):
                     writes += [(current/path, raw), ((current/path).with_name('catalog.json.sig'), signature)]
                 else:
                     writes.append((current/path, rc.envelope_bytes(raw, signature)))
+    if neo_update is not None:
+        writes.append(neo_update)
     for path, content in writes:
         path.write_bytes(content)
     print(f'Restored {len(targets)} catalogs ({len(writes)} files)')
@@ -114,6 +134,8 @@ if __name__ == '__main__':
         command.add_argument('--current', type=Path, required=True, help='site/installer on main')
         command.add_argument('--source', type=Path, required=True, help='site/installer at the earlier commit')
         command.add_argument('--profiles', type=rc.selected_profiles, required=True)
+        command.add_argument('--testing-qa', type=Path, help='first-start receipt for restored Testing images')
+        command.add_argument('--rc-qa', type=Path, help='first-start and applicable Neo receipt for restored Beta images')
     commands.choices['sign'].add_argument('--signing-key', type=Path, required=True)
     commands.choices['sign'].add_argument('--output', type=Path, required=True)
     commands.choices['apply'].add_argument('--signed', type=Path, required=True)
@@ -121,6 +143,8 @@ if __name__ == '__main__':
     if not arguments.profiles:
         parser.error('name the profiles')
     if arguments.command == 'sign':
-        sign(arguments.current, arguments.source, arguments.profiles, arguments.signing_key, arguments.output)
+        sign(arguments.current, arguments.source, arguments.profiles, arguments.signing_key, arguments.output,
+             testing_qa=arguments.testing_qa, rc_qa=arguments.rc_qa)
     else:
-        apply(arguments.current, arguments.source, arguments.profiles, arguments.signed)
+        apply(arguments.current, arguments.source, arguments.profiles, arguments.signed,
+              testing_qa=arguments.testing_qa, rc_qa=arguments.rc_qa)

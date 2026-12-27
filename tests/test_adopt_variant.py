@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from qa_fixtures import write_qa
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('adopt_variant', ROOT / 'scripts/adopt-delivery.py')
 adopter = importlib.util.module_from_spec(SPEC)
@@ -35,7 +37,7 @@ class VariantTests(unittest.TestCase):
         profile = 'fedora-kde'
         self.catalog = {'schemaVersion': 5, 'sequence': 9999999999,
                         'models': [{'deviceIdentifier': i, 'installationProfile': profile,
-                                    'status': 'enabled'} for i in manifest['supported']]}
+                                    'status': 'enabled', 'payloadDigest': 'sha256:' + 'a'*64} for i in manifest['supported']]}
         base = 'https://aurorasilicon.org/aurora-distributions/installer/Profiles/' + profile
         self.json = {
             'release.json': {'schema_version': 3,
@@ -68,7 +70,11 @@ class VariantTests(unittest.TestCase):
         with patch.object(adopter, 'ROOT', self.root), \
              patch.object(adopter, 'verify_provenance', return_value=provenance), \
              patch.object(adopter.urllib.request, 'urlopen', side_effect=opener):
-            adopter.adopt(repository, tag, self.root / 'site', channel=channel)
+            installer = data.get('installer-data-fedora-kde.json')
+            metadata = {'fedora-kde': hashlib.sha256(installer).hexdigest()} if installer else None
+            receipt = write_qa(self.root, [dict(repository=repository, tag=tag)],
+                               ('b' if channel == 'edge' else 'a') * 64, metadata=metadata)
+            adopter.adopt(repository, tag, self.root / 'site', channel=channel, qa_receipt=receipt)
 
     def test_variant_keeps_original_image_binding_and_all58_models(self):
         self.invoke()
@@ -94,6 +100,14 @@ class VariantTests(unittest.TestCase):
     def test_variant_requires_attested_provenance(self):
         with self.assertRaisesRegex(ValueError, 'requires hosted provenance'):
             self.invoke(provenance='none (delivery predates attestations)')
+
+    def test_signed_catalog_with_one_other_payload_is_never_adopted(self):
+        self.catalog['models'][-1]['payloadDigest'] = 'sha256:' + 'f' * 64
+        before = (self.root / 'site/installer/profile-builds.json').read_bytes()
+        with self.assertRaisesRegex(ValueError, 'payload_sha256'):
+            self.invoke()
+        self.assertEqual((self.root / 'site/installer/profile-builds.json').read_bytes(), before)
+        self.assertFalse((self.root / 'site/installer/Profiles/fedora-kde/catalog.json').exists())
 
     def test_variant_cannot_drop_a_supported_model(self):
         self.catalog['models'].pop()
