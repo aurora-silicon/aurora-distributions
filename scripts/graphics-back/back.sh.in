@@ -68,7 +68,8 @@ arch_unlock() {
 	local lock=/var/lib/pacman/db.lck tries
 	for tries in {1..60}; do
 		[[ -e $lock ]] || return 0
-		if ! find /proc/[0-9]*/fd -lname "$lock" 2>/dev/null | grep . >/dev/null; then
+		# Not find's exit code: it is an error whenever a process ends meanwhile.
+		if [[ -z $(find /proc/[0-9]*/fd -lname "$lock" 2>/dev/null) ]]; then
 			rm -f "$lock"
 			return 0
 		fi
@@ -78,12 +79,23 @@ arch_unlock() {
 	return 1
 }
 
-# Never removes a package: if something needs the new driver, stop and say so.
+# change FILE...: put these packages in place of the installed ones.
+# Never removes another package: if something needs the new driver, stop and say so.
 change() {
 	case $system in
 	fedora)
-		dnf -y remove --duplicates
-		dnf -y downgrade "$@" ;;
+		# rpm, not dnf: it also drops a second version that a cut-off update
+		# left behind, of these packages only, and in the same run. The files
+		# have been checked against their SHA-256 already.
+		local out rc
+		for _ in {1..60}; do
+			out=$(rpm -U --oldpackage --replacepkgs --nosignature "$@" 2>&1)
+			rc=$?
+			[[ $out == *'transaction lock'* ]] || break
+			sleep 5
+		done
+		printf '%s\n' "$out"
+		return $rc ;;
 	arch)
 		arch_unlock || { say 'Another update is still running.'; return 1; }
 		pacman -U --noconfirm "$@" ;;
