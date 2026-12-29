@@ -28,7 +28,7 @@ for system, d in (('debian', deb), ('ubuntu', ubu)):
         field = dict(l.split(': ', 1) for l in control.splitlines() if re.match(r'[A-Z][A-Za-z-]*: ', l))
         add(system, field['Package'], field['Version'], p, '.deb')
 text = (here / 'back.sh.in').read_text()
-for key, value in dict(SHORT='aurorasilicon.org/back', MESA_COMMIT='6e98bc6c8765cdc25fcf0a51d140827123203449',
+for key, value in dict(SHORT='https://aurorasilicon.org/back', MESA_COMMIT='6e98bc6c8765cdc25fcf0a51d140827123203449',
         BASE='https://github.com/aurora-silicon/aurora-distributions/releases/download/graphics-20261229', FILES='\n'.join(' '.join(r) for r in rows)).items():
     text = text.replace(f'@{key}@', value)
 assert not re.search(r'@[A-Z_]+@', text)

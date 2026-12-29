@@ -3,7 +3,7 @@
 One script for Fedora 45, Arch, Omarchy, Debian and Ubuntu, for somebody whose
 desktop stays black after a graphics update and who sits at a text console:
 
-    curl -L aurorasilicon.org/back | sudo bash
+    curl -fL https://aurorasilicon.org/back | sudo bash
 
 - `back.sh.in`: the script, without package names and checksums.
 - `gen.py`: collects the previous packages under plain names and fills them in.

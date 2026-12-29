@@ -4,8 +4,8 @@
 #
 # Puts back the graphics driver from before the update of January 2027:
 #
-#   curl -L @SHORT@ | sudo bash              go back
-#   curl -L @SHORT@ | sudo bash -s forward   allow the new driver again
+#   curl -fL @SHORT@ | sudo bash              go back
+#   curl -fL @SHORT@ | sudo bash -s forward   allow the new driver again
 #
 # Only packages that are installed are replaced. Every file is checked against
 # the SHA-256 below before anything changes, and one package manager run does
@@ -43,11 +43,13 @@ detect() {
 	fi
 }
 
+# After an update that was cut off, rpm can have two versions installed (take
+# the newer one) and dpkg can have one that is unpacked but not set up.
 version_of() {
 	case $system in
-	fedora) rpm -q --qf '%{EPOCHNUM}:%{VERSION}-%{RELEASE}\n' "$1" 2>/dev/null | head -n 1 ;;
+	fedora) rpm -q --qf '%{EPOCHNUM}:%{VERSION}-%{RELEASE}\n' "$1" 2>/dev/null | grep '^[0-9]*:' | sort -V | tail -n 1 ;;
 	arch) pacman -Q "$1" 2>/dev/null | cut -d' ' -f2 ;;
-	*) dpkg-query -W -f '${db:Status-Status} ${Version}\n' "$1" 2>/dev/null | sed -n 's/^installed //p' | head -n 1 ;;
+	*) dpkg-query -W -f '${db:Status-Status} ${Version}\n' "$1" 2>/dev/null | sed -nE 's/^(installed|unpacked|half-configured|half-installed|triggers-[a-z]+) //p' | head -n 1 ;;
 	esac
 }
 
@@ -57,6 +59,38 @@ newer() {
 	fedora) [[ $(rpm --eval "%{lua: print(rpm.vercmp('${1/:/.}', '${2/:/.}'))}") == 1 ]] ;;
 	arch) [[ $(vercmp "$1" "$2") == 1 ]] ;;
 	*) dpkg --compare-versions "$1" gt "$2" ;;
+	esac
+}
+
+# pacman leaves its lock behind when it is cut off, and then refuses to work.
+# Wait while a program has the lock open, and remove it when none does.
+arch_unlock() {
+	local lock=/var/lib/pacman/db.lck tries
+	for tries in {1..60}; do
+		[[ -e $lock ]] || return 0
+		if ! find /proc/[0-9]*/fd -lname "$lock" 2>/dev/null | grep . >/dev/null; then
+			rm -f "$lock"
+			return 0
+		fi
+		(( tries > 1 )) || say 'Waiting for another update to finish'
+		sleep 5
+	done
+	return 1
+}
+
+# Never removes a package: if something needs the new driver, stop and say so.
+change() {
+	case $system in
+	fedora)
+		dnf -y remove --duplicates
+		dnf -y downgrade "$@" ;;
+	arch)
+		arch_unlock || { say 'Another update is still running.'; return 1; }
+		pacman -U --noconfirm "$@" ;;
+	*)
+		export DEBIAN_FRONTEND=noninteractive
+		dpkg --configure -a
+		apt-get -o DPkg::Lock::Timeout=300 install -y --no-remove --allow-downgrades --only-upgrade "$@" ;;
 	esac
 }
 
@@ -162,14 +196,10 @@ main() {
 	done <<<"$FILES"
 
 	if (( ${#want[@]} )); then
-		say 'Putting the previous graphics driver back'
+		say 'Putting the previous graphics driver back. This can take a few minutes.'
 		unblock
 		block "${bad[@]}" || say "Note: the new driver could not be blocked. Don't install updates until we write."
-		case $system in
-		fedora) dnf -y downgrade "${paths[@]}" ;;
-		arch) pacman -U --noconfirm "${paths[@]}" ;;
-		*) DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades --only-upgrade "${paths[@]}" ;;
-		esac >"$work/log" 2>&1 </dev/null
+		change "${paths[@]}" >"$work/log" 2>&1 </dev/null
 		rc=$?
 		for name in "${want[@]}"; do [[ $(version_of "${name%%=*}") == "${name#*=}" ]] || rc=1; done
 		(( rc == 0 )) || { unblock; tail -n 20 "$work/log" >&2; die 'the package manager refused. See the lines above.'; }
