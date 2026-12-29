@@ -8,6 +8,8 @@ if [ "$2" = plain ]; then
 run; ok "back" '[[ $r == 0 && $(v) == " 6 -1 " ]]'
 run; ok "second run is harmless" '[[ $r == 0 ]]'
 apt-get -y -qq upgrade >/tmp/up 2>&1; ok "an update doesn't bring the bad one back" '[[ $(v) == " 6 -1 " ]]'
+run forward >/dev/null; dpkg -i /repo/bad/mesa-vulkan-drivers.deb >/tmp/i 2>&1 || tail -3 /tmp/i; echo "mixed: $(v)"; ok "only one package updated" '[[ $(v) == " 1 +bad-1 5 -1 " ]]'
+run; apt-get -y -qq dist-upgrade >/tmp/up 2>&1; a=$(v); run; apt-get -y -qq dist-upgrade >/tmp/up 2>&1; ok "after a half update all stay back, twice" '[[ $a == " 6 -1 " && $(v) == " 6 -1 " ]]'
 mk fixed; ix; apt-get -y -qq dist-upgrade >/tmp/up 2>&1; ok "a later repair arrives by itself" '[[ $(v) == " 6 +fixed-1 " ]]'; echo "now: $(v)"
 run forward; ok "forward removes the block" '[[ ! -e /etc/apt/preferences.d/00aurora-graphics-back ]]'
 else

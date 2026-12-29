@@ -9,15 +9,16 @@
 #
 # Only packages that are installed are replaced. Every file is checked against
 # the SHA-256 below before anything changes, and one package manager run does
-# the change, so it happens completely or not at all. Then the version that was
-# installed is blocked, and only that one where the package manager can do it:
-# a later, repaired driver still arrives with the normal updates.
+# the change, so it happens completely or not at all. The new version is blocked
+# for every installed graphics package, also for one that hadn't been updated yet.
+# Only that version is blocked where the package manager can do it: a later,
+# repaired driver still arrives with the normal updates.
 set -uo pipefail
 export LC_ALL=C
 
 MESA_COMMIT=@MESA_COMMIT@
 BASE=${AURORA_BACK_URL:-@BASE@}
-# system package previous-version sha256 file
+# system package previous-version new-version sha256 file
 FILES='@FILES@'
 
 say() { printf '%s\n' "$*"; }
@@ -126,22 +127,27 @@ unblock() {
 	esac
 }
 
-# block PACKAGE=VERSION...: keep exactly these versions away.
+# block 'PACKAGE=VERSION [VERSION]'...: keep exactly these versions away.
 block() {
-	local pair
+	local pair version
 	case $system in
 	fedora)
 		# "dnf versionlock exclude" only takes versions a feed still offers,
 		# and says yes to others too. So write its entries and ask dnf.
-		local listed
+		# One entry for each package: two entries would allow each other's version.
+		local listed expect
 		[[ -s $locks ]] || printf 'version = "1.0"\n' >"$locks"
 		for pair; do
-			printf '\n[[packages]]\nname = "%s"\ncomment = "%s"\n\n[[packages.conditions]]\nkey = "evr"\ncomparator = "!="\nvalue = "%s"\n' \
-				"${pair%%=*}" "$note" "${pair#*=}" >>"$locks"
-		done
+			printf '\n[[packages]]\nname = "%s"\ncomment = "%s"\n' "${pair%%=*}" "$note"
+			for version in ${pair#*=}; do
+				printf '\n[[packages.conditions]]\nkey = "evr"\ncomparator = "!="\nvalue = "%s"\n' "$version"
+			done
+		done >>"$locks"
 		listed=$(dnf versionlock list 2>/dev/null)
 		for pair; do
-			[[ $listed == *"Package name: ${pair%%=*}"$'\n'"evr != ${pair#*=}"* ]] || return 1
+			expect="Package name: ${pair%%=*}"
+			for version in ${pair#*=}; do expect+=$'\n'"evr != $version"; done
+			[[ $listed == *"$expect"* ]] || return 1
 		done ;;
 	arch)
 		# pacman can only hold a package, not one version of it.
@@ -149,8 +155,10 @@ block() {
 			grep -qxF "# $note" /etc/pacman.conf ;;
 	*)
 		for pair; do
-			printf '%s\n' "Explanation: $note" "Package: ${pair%%=*}" \
-				"Pin: version ${pair#*=}" 'Pin-Priority: -1' ''
+			for version in ${pair#*=}; do
+				printf '%s\n' "Explanation: $note" "Package: ${pair%%=*}" \
+					"Pin: version $version" 'Pin-Priority: -1' ''
+			done
 		done >"$pins" ;;
 	esac
 }
@@ -176,7 +184,7 @@ flatpak_back() {
 }
 
 main() {
-	local system old name sum file have work rc
+	local system old new name sum file have work rc
 	local -a want=() paths=() bad=()
 	(( EUID == 0 )) || die 'please run it with sudo.'
 	detect
@@ -194,12 +202,17 @@ main() {
 	trap "rm -rf '$work'" EXIT
 	chmod 755 "$work"
 
-	while read -r on name old sum file; do
+	while read -r on name old new sum file; do
 		[[ $on == "$system" ]] || continue
 		have=$(version_of "$name")
 		[[ -n $have ]] || continue
-		newer "$have" "$old" || continue
-		bad+=("$name=$have")
+		if ! newer "$have" "$old"; then
+			bad+=("$name=$new")
+			continue
+		fi
+		# Another version than the one of the update is blocked as well.
+		[[ $have == "$new" ]] || new="$new $have"
+		bad+=("$name=$new")
 		want+=("$name=$old")
 		say "Fetching $name"
 		curl -fsSL --retry 3 -o "$work/$file" "$BASE/$file" || die "the download of $file failed. Is the network up? Nothing was changed."
@@ -207,10 +220,12 @@ main() {
 		paths+=("$work/$file")
 	done <<<"$FILES"
 
-	if (( ${#want[@]} )); then
-		say 'Putting the previous graphics driver back. This can take a few minutes.'
+	if (( ${#bad[@]} )); then
 		unblock
 		block "${bad[@]}" || say "Note: the new driver could not be blocked. Don't install updates until we write."
+	fi
+	if (( ${#want[@]} )); then
+		say 'Putting the previous graphics driver back. This can take a few minutes.'
 		change "${paths[@]}" >"$work/log" 2>&1 </dev/null
 		rc=$?
 		for name in "${want[@]}"; do [[ $(version_of "${name%%=*}") == "${name#*=}" ]] || rc=1; done

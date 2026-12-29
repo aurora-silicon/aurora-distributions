@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
-"""gen.py RPM_DIR DEB_DEBIAN DEB_UBUNTU OUT: collect the old packages under plain names and write back.sh."""
+"""gen.py RPM_DIR DEB_DEBIAN DEB_UBUNTU OUT SYSTEM=VERSION...: collect the old packages under plain names and write back.sh.
+
+VERSION is the new driver's, without the epoch, for fedora, arch, debian and ubuntu.
+"""
 import hashlib, pathlib, re, shutil, subprocess, sys
 rel, deb, ubu, out = map(pathlib.Path, sys.argv[1:5])
 here = pathlib.Path(__file__).resolve().parent
+new = dict(a.split('=', 1) for a in sys.argv[5:])
+assert set(new) == {'fedora', 'arch', 'debian', 'ubuntu'} and all(new.values()), 'name the new version of all four systems'
 out.mkdir(parents=True, exist_ok=True)
 rows = []
 def add(system, name, version, path, suffix):
     file = f'{system}-{name}{suffix}'
     shutil.copyfile(path, out / file)
-    rows.append((system, name, version, hashlib.sha256(path.read_bytes()).hexdigest(), file))
+    # All graphics packages of a system share the version, but not the epoch.
+    epoch = version.split(':')[0] + ':' if ':' in version else ''
+    assert epoch + new[system] != version, f'{system} {name}: old and new are the same'
+    rows.append((system, name, version, epoch + new[system], hashlib.sha256(path.read_bytes()).hexdigest(), file))
 def run(*cmd): return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
 # Name and version, with the epoch, come from the packages themselves: one of
 # Fedora's has another epoch than the rest.
