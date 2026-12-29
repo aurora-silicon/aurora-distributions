@@ -1,0 +1,15 @@
+. /t/common.sh; v(){ rpm -q --qf '%{RELEASE} ' mesa-aurora-dri-drivers mesa-aurora-filesystem mesa-aurora-vulkan-drivers; }
+dnf -q -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs install createrepo_c rpm-build $(find /n/fnew -name 'mesa-aurora-filesystem*aarch64.rpm' -o -name 'mesa-aurora-dri-drivers-2*aarch64.rpm' -o -name 'mesa-aurora-vulkan-drivers-2*aarch64.rpm' | grep -v debug) >/dev/null 2>&1
+printf 'Name: aurora-flatpak-gl\nVersion: 27.0.0\nRelease: 22.fc45.aurora\nSummary: x\nLicense: MIT\n%%description\nx\n%%files\n' >/tmp/gl.spec; rpmbuild -bb --target aarch64 --define '_rpmdir /tmp/gl' /tmp/gl.spec >/dev/null 2>&1; rpm -i --nosignature /tmp/gl/aarch64/*.rpm; g(){ rpm -q --qf '%{EPOCHNUM}:%{RELEASE}' aurora-flatpak-gl; }; echo "start: $(v) flatpak $(g)"
+rpm -Uvh --nosignature --nodeps --oldpackage --force /o/fedora-mesa-aurora-filesystem.rpm >/dev/null 2>&1; echo "mixed: $(v)"
+mkdir /bad; cp /o/back.sh /o/fedora-* /bad/; echo x >>/bad/fedora-mesa-aurora-vulkan-drivers.rpm; AURORA_BACK_URL=file:///bad run; ok "a damaged file changes nothing" '[[ $r != 0 && $(v) == *22.fc45* ]]'
+run; ok "back to 21" '[[ $r == 0 && $(v) == "21.fc45.aurora 21.fc45.aurora 21.fc45.aurora " ]]'
+printf '\n[[packages]]\nname = "mine"\ncomment = "my own"\n\n[[packages.conditions]]\nkey = "evr"\ncomparator = "="\nvalue = "0:1-1"\n' >>/etc/dnf/versionlock.toml
+run; ok "Flatpak package back too, and blocked" '[[ $(g) == 0:21.fc45.aurora ]] && dnf versionlock list | grep -A1 "Package name: aurora-flatpak-gl" | grep -q "evr != 0:27.0.0-22"'; ok "second run is harmless" '[[ $r == 0 ]]'
+mkdir /repo; cp $(find /n/fnew -name 'mesa-aurora-*22*aarch64.rpm' | grep -v debug) /repo/; createrepo_c -q /repo; printf '[t]\nname=t\nbaseurl=file:///repo\ngpgcheck=0\n' >/etc/yum.repos.d/t.repo
+dnf -y --repo=t upgrade >/tmp/up 2>&1; ok "an update doesn't bring 22 back" '[[ $(v) != *22.fc45* ]]'
+mkdir -p /tmp/r; for n in dri-drivers filesystem vulkan-drivers; do printf 'Name: mesa-aurora-%s\nEpoch: %s\nVersion: 27.0.0\nRelease: 24.fc45.aurora\nSummary: x\nLicense: MIT\n%s\n%%description\nx\n%%files\n' $n "$(rpm -q --qf '%{EPOCHNUM}' mesa-aurora-$n)" "$(rpm -q --provides mesa-aurora-$n | grep -v "^mesa-aurora-$n" | sed 's/27.0.0-21/27.0.0-24/;s/^/Provides: /')" >/tmp/r/$n.spec; rpmbuild -bb --target aarch64 --define '_rpmdir /repo' /tmp/r/$n.spec >/dev/null 2>&1; done; createrepo_c -q /repo
+dnf versionlock list | sed 's/^/   # /' | head -4
+dnf -y --repo=t --refresh upgrade >/tmp/up 2>&1; ok "a later repair arrives by itself" '[[ $(v) == "24.fc45.aurora 24.fc45.aurora 24.fc45.aurora " ]]'; echo "now: $(v)"; grep -iE 'problem|requires|conflict' /tmp/up | head -4; run; ok "back from 24 too" '[[ $r == 0 && $(v) == "21.fc45.aurora 21.fc45.aurora 21.fc45.aurora " ]]'; rm -r /repo/aarch64; createrepo_c -q /repo
+run forward; dnf -y --repo=t --refresh upgrade >/tmp/up 2>&1; ok "forward: 22 comes again" '[[ $(v) == "22.fc45.aurora 22.fc45.aurora 22.fc45.aurora " ]]'
+ok "only my own entry is left" '[[ $(dnf versionlock list | grep -c "Package name") == 1 ]]'; dnf versionlock list | head -5; echo "END $F"
