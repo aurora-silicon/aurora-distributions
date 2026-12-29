@@ -54,6 +54,12 @@ version_of() {
 	esac
 }
 
+# settled PACKAGE: dpkg can have the right version unpacked, but not set up.
+settled() {
+	[[ $system == fedora || $system == arch ]] ||
+		[[ $(dpkg-query -W -f '${db:Status-Status}' "$1" 2>/dev/null) == installed ]]
+}
+
 # newer A B: is A newer than B?
 newer() {
 	case $system in
@@ -103,7 +109,9 @@ change() {
 	*)
 		export DEBIAN_FRONTEND=noninteractive
 		dpkg --configure -a
-		apt-get -o DPkg::Lock::Timeout=300 install -y --no-remove --allow-downgrades --only-upgrade "$@" ;;
+		# Name the packages that are right already, too: otherwise apt may
+		# refuse when they need exactly this version of the others.
+		apt-get -o DPkg::Lock::Timeout=300 install -y --no-remove --allow-downgrades --only-upgrade "$@" "${same[@]}" ;;
 	esac
 }
 
@@ -185,7 +193,7 @@ flatpak_back() {
 
 main() {
 	local system old new name sum file have work rc
-	local -a want=() paths=() bad=()
+	local -a want=() same=() paths=() bad=()
 	(( EUID == 0 )) || die 'please run it with sudo.'
 	detect
 	case ${1-} in
@@ -206,12 +214,13 @@ main() {
 		[[ $on == "$system" ]] || continue
 		have=$(version_of "$name")
 		[[ -n $have ]] || continue
-		if ! newer "$have" "$old"; then
+		if ! newer "$have" "$old" && settled "$name"; then
 			bad+=("$name=$new")
+			[[ $have != "$old" ]] || same+=("$name=$old")
 			continue
 		fi
 		# Another version than the one of the update is blocked as well.
-		[[ $have == "$new" ]] || new="$new $have"
+		if newer "$have" "$old" && [[ $have != "$new" ]]; then new="$new $have"; fi
 		bad+=("$name=$new")
 		want+=("$name=$old")
 		say "Fetching $name"
@@ -228,7 +237,9 @@ main() {
 		say 'Putting the previous graphics driver back. This can take a few minutes.'
 		change "${paths[@]}" >"$work/log" 2>&1 </dev/null
 		rc=$?
-		for name in "${want[@]}"; do [[ $(version_of "${name%%=*}") == "${name#*=}" ]] || rc=1; done
+		for name in "${want[@]}" "${same[@]}"; do
+			[[ $(version_of "${name%%=*}") == "${name#*=}" ]] && settled "${name%%=*}" || rc=1
+		done
 		(( rc == 0 )) || { unblock; tail -n 20 "$work/log" >&2; die 'the package manager refused. See the lines above.'; }
 	else
 		say 'The graphics packages are already the previous ones.'

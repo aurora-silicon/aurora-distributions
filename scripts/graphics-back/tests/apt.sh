@@ -18,5 +18,8 @@ apt-get install -y -qq --allow-downgrades /repo/bad/*.deb >/dev/null 2>&1; mkdir
 run; ok "stops and names a package that needs the new driver" '[[ $r != 0 && $(v) == " 6 +bad-1 " ]] && grep -q needsnew /tmp/run.log && dpkg -s needsnew >/dev/null && [[ ! -e /etc/apt/preferences.d/00aurora-graphics-back ]]'; dpkg -r needsnew >/dev/null
 python3 -c 'import fcntl,time; f=open("/var/lib/dpkg/lock-frontend","w"); fcntl.lockf(f,fcntl.LOCK_EX); open("/tmp/locked","w"); time.sleep(20)' & while [ ! -e /tmp/locked ]; do sleep .2; done
 run; ok "waits for another update" '[[ $r == 0 && $(v) == " 6 -1 " ]]'
+s(){ dpkg-query -W -f '${db:Status-Status} ${Version}\n' | grep 27.0.0 | cut -d' ' -f1 | sort | uniq -c | tr -s ' \n' ' '; }
+dpkg --unpack /o/$D-mesa-vulkan-drivers.deb >/dev/null 2>&1; echo "right version, not set up: $(s)"; run; ok "sets up a package that was only unpacked" '[[ $r == 0 && $(v) == " 6 -1 " && $(s) == " 6 installed " ]]'
+for p in libgbm1 libgl1-mesa-dri mesa-libgallium libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers; do for how in --unpack --install; do dpkg --force-depends $how /repo/bad/$p.deb >/dev/null 2>&1; a="$(v)$(s)"; run >/dev/null; ok "back when only $p was updated ($how)" '[[ $a == *bad* && $r == 0 && $(v) == " 6 -1 " && $(s) == " 6 installed " ]]'; [[ $r == 0 ]] || { tail -4 /tmp/run.log; dpkg --force-depends -i /o/$D-$p.deb >/dev/null 2>&1; }; done; done
 fi
 echo "END $F"
