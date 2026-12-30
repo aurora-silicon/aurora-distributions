@@ -108,10 +108,22 @@ change() {
 		pacman -U --noconfirm "$@" ;;
 	*)
 		export DEBIAN_FRONTEND=noninteractive
+		# A local file can turn an automatic dependency into a manual
+		# install. Remember only the packages we are naming to apt.
+		local auto
+		local -a packages=("${want[@]}" "${same[@]}") saved=()
+		if auto=$(apt-mark showauto "${packages[@]%%=*}"); then
+			if [[ -n $auto ]]; then mapfile -t saved <<<"$auto"; fi
+		else
+			mark_warning=1
+		fi
 		dpkg --configure -a
 		# Name the packages that are right already, too: otherwise apt may
 		# refuse when they need exactly this version of the others.
-		apt-get -o DPkg::Lock::Timeout=300 install -y --no-remove --allow-downgrades --only-upgrade "$@" "${same[@]}" ;;
+		apt-get -o DPkg::Lock::Timeout=300 install -y --no-remove --allow-downgrades --only-upgrade "$@" "${same[@]}" || return $?
+		if (( ${#saved[@]} )); then
+			apt-mark auto "${saved[@]}" || mark_warning=1
+		fi ;;
 	esac
 }
 
@@ -192,7 +204,7 @@ flatpak_back() {
 }
 
 main() {
-	local system old new name sum file have work rc
+	local system old new name sum file have work rc mark_warning=0
 	local -a want=() same=() paths=() bad=()
 	(( EUID == 0 )) || die 'please run it with sudo.'
 	detect
@@ -237,6 +249,9 @@ main() {
 		say 'Putting the previous graphics driver back. This can take a few minutes.'
 		change "${paths[@]}" >"$work/log" 2>&1 </dev/null
 		rc=$?
+		if (( mark_warning )); then
+			say 'Warning: could not preserve APT automatic installation marks. Check them before removing any packages.'
+		fi
 		for name in "${want[@]}" "${same[@]}"; do
 			[[ $(version_of "${name%%=*}") == "${name#*=}" ]] && settled "${name%%=*}" || rc=1
 		done
