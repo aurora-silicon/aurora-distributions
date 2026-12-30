@@ -110,7 +110,7 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(self.calls.call_args_list[1].args, ('systemctl', 'start', recover.GUARD))
 
     def test_inactive_guard_is_never_started(self):
-        with self.assertRaisesRegex(ValueError, 'not running'):
+        with self.assertRaisesRegex(recover.GuardUnavailable, 'packages are back.*already inactive.*muted'):
             self.transaction([self.stopped, self.stopped])
         self.assertEqual([c.args[1] for c in self.calls.call_args_list], ['show', 'show'])
 
@@ -120,17 +120,20 @@ class RecoveryTests(unittest.TestCase):
         self.install.assert_not_called()
         self.calls.assert_called_once()
 
-    def test_bad_preflight_leaves_packages_alone(self):
+    def test_broken_service_cannot_prevent_package_return(self):
         for state in ('', self.running.replace('loaded', 'not-found'),
-                      self.running.replace('active', 'activating'), FileNotFoundError()):
-            with self.subTest(state=state), self.assertRaisesRegex(ValueError, 'cannot verify'):
-                self.transaction([state])
-            self.install.assert_not_called()
+                      self.running.replace('active', 'activating'),
+                      self.stopped.replace('inactive', 'failed'),
+                      FileNotFoundError(), subprocess.TimeoutExpired('systemctl', 5)):
+            with self.subTest(state=state):
+                self.transaction([state, '', self.running])
+                self.install.assert_called_once()
+                self.assertEqual([c.args[1] for c in self.calls.call_args_list], ['show', 'start', 'show'])
 
     def test_skip_exit_or_failed_start_is_not_success(self):
         for state in (self.stopped, self.running.replace('running', 'exited'),
                       self.running.replace('15', '0'), subprocess.TimeoutExpired('systemctl', 5)):
-            with self.subTest(state=state), self.assertRaisesRegex(ValueError, 'muted'):
+            with self.subTest(state=state), self.assertRaisesRegex(recover.GuardUnavailable, 'packages are back.*muted'):
                 self.transaction([self.running, '', state])
         with self.assertRaisesRegex(ValueError, 'could not start'):
             self.transaction([self.running, ValueError('job failed')])
@@ -139,6 +142,13 @@ class RecoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'dpkg --configure -a'):
             self.transaction([self.running, '', self.running], error=subprocess.CalledProcessError(1, 'dpkg'))
         self.assertEqual([c.args[1] for c in self.calls.call_args_list], ['show', 'start', 'show'])
+
+    def test_package_and_service_failure_report_both(self):
+        with self.assertRaisesRegex(ValueError, 'dpkg --configure -a.*could not start.*muted'):
+            self.transaction([self.running, ValueError('failed')], error=OSError())
+        with self.assertRaisesRegex(ValueError, 'dpkg --configure -a.*not running') as failure:
+            self.transaction([self.stopped, self.stopped], error=OSError())
+        self.assertNotIn('packages are back', str(failure.exception))
 
     def test_games_leave_guard_alone(self):
         self.transaction([], group='games')

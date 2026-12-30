@@ -151,12 +151,16 @@ def arch_command(files, expected, download, root):
     return ['pacman', '--hookdir', root, '-U', '--noconfirm', *files.values()]
 
 
+class GuardUnavailable(ValueError):
+    """Package versions are correct but speaker protection is unconfirmed."""
+
+
 def guard_running():
     try:
         text = run('systemctl', 'show', '--property=LoadState,ActiveState,SubState,MainPID', GUARD)
         state = dict(line.split('=', 1) for line in text.splitlines())
         if state['LoadState'] == 'loaded':
-            if state['ActiveState'] in ('inactive', 'failed'):
+            if state['ActiveState'] == 'inactive':
                 return False
             if (state['ActiveState'] == 'active' and state['SubState'] == 'running'
                     and int(state['MainPID']) > 0):
@@ -164,6 +168,15 @@ def guard_running():
     except (KeyError, OSError, ValueError, subprocess.SubprocessError):
         pass
     raise ValueError(f'cannot verify {GUARD}. Keep the speakers muted and check the service')
+
+
+def guard_needed():
+    # Only a positively inactive unit should be left alone. A crash loop or
+    # unavailable manager must not prevent installation of the working version.
+    try:
+        return guard_running()
+    except ValueError:
+        return True
 
 
 def check_guard(was_running):
@@ -184,7 +197,10 @@ def restore(system, group, base):
     selected = select(groups[group], before)
     if not selected:
         if group == 'speakers' and 'speakerguardd-v2' in before:
-            check_guard(False)
+            try:
+                check_guard(False)
+            except ValueError as exc:
+                raise GuardUnavailable(f'No packages needed restoring. {exc}') from exc
         print('No installed packages in this group need restoring.')
         return
     with tempfile.TemporaryDirectory(prefix='aurora-return-', dir='/var/lib') as tmp:
@@ -202,7 +218,8 @@ def restore(system, group, base):
         else:
             cmd = apt_command(files, expected, apt_proof(system, download, root))
         require(inventory(system) == before, 'another package transaction ran during verification')
-        was_running = group == 'speakers' and guard_running()
+        was_running = group == 'speakers' and guard_needed()
+        transaction_error = None
         print('Restoring ' + ', '.join(sorted(expected)) + '.', flush=True)
         # Leave the native transaction in control of its own locks and timing.
         try:
@@ -214,10 +231,19 @@ def restore(system, group, base):
                       if system in ('debian', 'ubuntu') else 'repeat the same recovery command')
             if group == 'speakers':
                 advice = 'keep sound muted and ' + advice
-            raise ValueError(f'the package transaction did not finish, {advice}') from exc
+            transaction_error = f'the package transaction did not finish, {advice}'
+            raise ValueError(transaction_error) from exc
         finally:
             if group == 'speakers':
-                check_guard(was_running)
+                try:
+                    check_guard(was_running)
+                except ValueError as exc:
+                    if transaction_error:
+                        raise ValueError(f'{transaction_error}. {exc}') from exc
+                    msg = 'The previous packages are back.'
+                    if not was_running:
+                        msg += ' Speaker protection was already inactive before recovery.'
+                    raise GuardUnavailable(f'{msg} {exc}') from exc
     if group == 'speakers':
         print('Restart now before using the speakers.')
     print('Restored the previous packages. The next update may offer the newer packages again.')
@@ -226,5 +252,7 @@ def restore(system, group, base):
 if __name__ == '__main__':
     try:
         restore(*sys.argv[1:])
+    except GuardUnavailable as exc:
+        sys.exit(f'{exc}.')
     except (ValueError, OSError, KeyError, IndexError, lzma.LZMAError, subprocess.SubprocessError) as exc:
         sys.exit(f'Stopped. {exc}.')
