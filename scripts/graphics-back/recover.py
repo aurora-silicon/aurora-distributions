@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 MANIFEST = {}
+GUARD = 'speakerguardd-v2.service'
 KEYRING = '/usr/share/keyrings/aurora-archive-keyring.gpg'
 
 
@@ -150,11 +151,40 @@ def arch_command(files, expected, download, root):
     return ['pacman', '--hookdir', root, '-U', '--noconfirm', *files.values()]
 
 
+def guard_running():
+    try:
+        text = run('systemctl', 'show', '--property=LoadState,ActiveState,SubState,MainPID', GUARD)
+        state = dict(line.split('=', 1) for line in text.splitlines())
+        if state['LoadState'] == 'loaded':
+            if state['ActiveState'] in ('inactive', 'failed'):
+                return False
+            if (state['ActiveState'] == 'active' and state['SubState'] == 'running'
+                    and int(state['MainPID']) > 0):
+                return True
+    except (KeyError, OSError, ValueError, subprocess.SubprocessError):
+        pass
+    raise ValueError(f'cannot verify {GUARD}. Keep the speakers muted and check the service')
+
+
+def check_guard(was_running):
+    if was_running:
+        # A package script can queue a nonblocking try-restart. A synchronous
+        # start waits for the notify service without stopping a healthy process.
+        try:
+            run('systemctl', 'start', GUARD)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            raise ValueError(f'could not start {GUARD}. Keep the speakers muted and check the service') from exc
+    # systemctl start can succeed even when a unit condition prevented startup.
+    require(guard_running(), f'{GUARD} is not running. Keep the speakers muted and check the service')
+
+
 def restore(system, group, base):
     groups, hashes = MANIFEST[system]
     before = inventory(system)
     selected = select(groups[group], before)
     if not selected:
+        if group == 'speakers' and 'speakerguardd-v2' in before:
+            check_guard(False)
         print('No installed packages in this group need restoring.')
         return
     with tempfile.TemporaryDirectory(prefix='aurora-return-', dir='/var/lib') as tmp:
@@ -172,6 +202,7 @@ def restore(system, group, base):
         else:
             cmd = apt_command(files, expected, apt_proof(system, download, root))
         require(inventory(system) == before, 'another package transaction ran during verification')
+        was_running = group == 'speakers' and guard_running()
         print('Restoring ' + ', '.join(sorted(expected)) + '.', flush=True)
         # Leave the native transaction in control of its own locks and timing.
         try:
@@ -184,6 +215,9 @@ def restore(system, group, base):
             if group == 'speakers':
                 advice = 'keep sound muted and ' + advice
             raise ValueError(f'the package transaction did not finish, {advice}') from exc
+        finally:
+            if group == 'speakers':
+                check_guard(was_running)
     if group == 'speakers':
         print('Restart now before using the speakers.')
     print('Restored the previous packages. The next update may offer the newer packages again.')

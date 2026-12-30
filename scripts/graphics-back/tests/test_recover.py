@@ -85,6 +85,65 @@ class RecoveryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 recover.apt_command({'steam': path}, {'steam': '1'}, set())
 
+    running = 'LoadState=loaded\nActiveState=active\nSubState=running\nMainPID=15\n'
+    stopped = 'LoadState=loaded\nActiveState=inactive\nSubState=dead\nMainPID=0\n'
+    guard = 'speakerguardd-v2'
+
+    def transaction(self, states, *, group='speakers', version='2', error=None):
+        name = self.guard if group == 'speakers' else 'steam'
+        groups = {group: {name: ('1', '2', 'old.deb')}}
+        before = {name: version}
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch.dict(recover.MANIFEST, {'ubuntu': (groups, {})}),
+              patch.object(recover.tempfile, 'TemporaryDirectory') as root,
+              patch.object(recover, 'inventory', side_effect=[before, before, {name: '1'}]),
+              patch.object(recover, 'fetch'), patch.object(recover, 'apt_proof'),
+              patch.object(recover, 'apt_command', return_value=['dpkg']),
+              patch.object(recover, 'run', side_effect=states) as self.calls,
+              patch.object(subprocess, 'run', side_effect=error) as self.install):
+            root.return_value.__enter__.return_value = tmp
+            recover.restore('ubuntu', group, 'unused')
+
+    def test_wait_for_previous_guard_and_verify(self):
+        self.transaction([self.running, '', self.running])
+        self.assertEqual([c.args[1] for c in self.calls.call_args_list], ['show', 'start', 'show'])
+        self.assertEqual(self.calls.call_args_list[1].args, ('systemctl', 'start', recover.GUARD))
+
+    def test_inactive_guard_is_never_started(self):
+        with self.assertRaisesRegex(ValueError, 'not running'):
+            self.transaction([self.stopped, self.stopped])
+        self.assertEqual([c.args[1] for c in self.calls.call_args_list], ['show', 'show'])
+
+    def test_repeat_cannot_hide_failed_start(self):
+        with self.assertRaisesRegex(ValueError, 'not running'):
+            self.transaction([self.stopped], version='1')
+        self.install.assert_not_called()
+        self.calls.assert_called_once()
+
+    def test_bad_preflight_leaves_packages_alone(self):
+        for state in ('', self.running.replace('loaded', 'not-found'),
+                      self.running.replace('active', 'activating'), FileNotFoundError()):
+            with self.subTest(state=state), self.assertRaisesRegex(ValueError, 'cannot verify'):
+                self.transaction([state])
+            self.install.assert_not_called()
+
+    def test_skip_exit_or_failed_start_is_not_success(self):
+        for state in (self.stopped, self.running.replace('running', 'exited'),
+                      self.running.replace('15', '0'), subprocess.TimeoutExpired('systemctl', 5)):
+            with self.subTest(state=state), self.assertRaisesRegex(ValueError, 'muted'):
+                self.transaction([self.running, '', state])
+        with self.assertRaisesRegex(ValueError, 'could not start'):
+            self.transaction([self.running, ValueError('job failed')])
+
+    def test_package_error_still_checks_guard(self):
+        with self.assertRaisesRegex(ValueError, 'dpkg --configure -a'):
+            self.transaction([self.running, '', self.running], error=subprocess.CalledProcessError(1, 'dpkg'))
+        self.assertEqual([c.args[1] for c in self.calls.call_args_list], ['show', 'start', 'show'])
+
+    def test_games_leave_guard_alone(self):
+        self.transaction([], group='games')
+        self.calls.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -8,4 +8,6 @@ The commands take one group, games or speakers. The handler restores only instal
 
 Before use, close applications using the affected packages. Recovery requires Python 3.11 or later and the normal distribution signing keys. If the group is incomplete or the transaction is unsafe, review the error before trying again. Keep a copy of the current system state. Package managers cannot undo changes to user data or guarantee recovery from power loss during package configuration.
 
+Keep speakers muted throughout recovery. The speakers command records whether speakerguardd-v2.service was running before installation. If it was, the command asks systemd to start it synchronously even if installation failed. It checks for an active, running service with a live main PID before reporting success. It never enables a unit or starts a previously inactive service. If the check fails, keep sound muted and inspect the service before using the speakers. Repeating the command checks the guard even when all packages have already returned.
+
 Run the unit checks with python3 tests/test_recover.py. For distribution checks, install the exact candidate group in a disposable root, record the package inventory, and run both modes separately. Compare all package versions, repeat each mode, and confirm that a changed archive or unrelated transaction fails before installation.
