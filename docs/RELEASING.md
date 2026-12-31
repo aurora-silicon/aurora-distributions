@@ -56,12 +56,190 @@ Before promoting hardware support, complete the installation, owner setup, encry
 
 ### First-boot QA receipt
 
-`adopt-set` and `promote-rc` (both `sign` and `apply`) take a required `--qa-receipt`: a schema-1 JSON file with one entry per profile, bound to the delivery tag (adoption) or to the Testing catalog by tag or `testing_catalog_sha256` (promotion). Each entry has a record for every chip family (M1, M2, M3, M4, M5, A18 Pro, M6) from `ryan-lab` or `dj-lab`, with `board` and `evidence`. A family record is either:
+`adopt-set`, `adopt-delivery`, `adopt-edge-set`, `native-only-catalogs`, and both steps of `promote-rc` require `--qa-receipt` (`qa-receipt`). When `native-only-catalogs.yml` prepares a Stable baseline (`stable-source-revision`), it also requires `--stable-qa` (`stable-qa`), with both Neo halves passed if Stable enables the MacBook Neo. Supply a schema-1 JSON file with one entry per profile, bound to the delivery tag (adoption) or to the Testing catalog by tag or `testing_catalog_sha256` (promotion). Each entry has a record for every chip family (M1, M2, M3, M4, M5, A18 Pro, M6) from `ryan-lab` or `dj-lab`, with `board` and `evidence`. Two outcomes qualify.
 
 - `status: "pass"`. For A18 Pro (MacBook Neo) the record must also show `display_driver: "appledrm"` and true `backlight_sysfs`, `external_dp`, `wifi`, `input` and `speakers_granted`.
-- `status: "known-gap"` with a GitHub `issue` URL and a `release_note`. Known gaps are printed to the job summary and `promote-rc` signs them into `rc-promotion.json` as `qa_known_gaps`, next to `qa_receipt_sha256`; copy them into the release notes.
+- `status: "known-gap"` with a GitHub `issue` URL and a `release_note`. Known gaps are printed to the job summary and `promote-rc` signs them into `rc-promotion.json` as `qa_known_gaps`, next to `qa_receipt_sha256`. Copy them into the release notes.
+
+**Both halves of the MacBook Neo.** Apple builds the Neo with one of two video encoders, and an image that starts on one can hang on the other. The receipt for `promote-rc` therefore needs a top-level `neo` map with `encoder-0` (macOS shows `ave` under arm-io) and `encoder-1` (`ave1`). Each half records a fresh installation of one of the set's own images with the shipping installer, on the system firmware new installations get:
+
+- `status: "pass"`, `lab`, `system_firmware`, `stub_firmware`, `loader`, `kernel`, `time` and `evidence`;
+- `payload_tag` and `payload_sha256` of the installed image. It must be the image the Neo's catalog row names;
+- true `update`, `fresh_install`, `first_setup`, `second_start`, `sleep`, `wifi`, `sound` and `picture`.
+
+Read both versions on each Neo before testing. Record the system from
+`system-fw-version` and the stub from `os-fw-version`. For this installer
+the stub is 27.2. Reviewed system versions are 27.2, 27.3 and 27.3.1.
+If a label is unknown, retain the corresponding `iboot1-version` or
+`iboot2-version`. Only readings listed in `NEO_INSTALL_FIRMWARE` in
+`firstboot_qa_gate.py` qualify. Review this table with each firmware change.
+Keep older pairs as regression evidence. Check coverage of a newer system
+with the shipping stub separately across release rows.
+
+A known gap is not accepted for either half. `adopt-set` doesn't ask for them. The other Macs don't have to wait, in this order:
+
+1. With `apple,j700` in `keys/held-models.json`: `adopt-set`, `promote-rc`, then `withhold-models.yml` for every held Mac. Beta serves the images, but not to the Neo. `promote-rc` records `neo_tested: false`.
+2. Take `apple,j700` off the list and run `withhold-models.yml` for it with `offer` and `testing_qa`. Only Testing offers the Neo now. Both Neos install from Testing.
+3. Run it again with `offer`, `rc_qa` and `qa-receipt`. The first-start results in `rc_qa` cover each affected Beta image. The `qa-receipt` input separately proves that both Neo halves passed. A single file can satisfy both inputs.
+
+The hold defers only the two physical Neo rows. The full emulation matrix and one recovered internal SSD trial per image remain mandatory at every step that offers images.
+
+If the Neo isn't held, `promote-rc` itself needs both halves. For every Beta image offered to the Neo, publication requires `neo_tested: true` and the matching `neo_payload_digest` in `rc-promotion.json`. The digest identifies each image in the qualified set. The two physical Neo rows apply to the set. Each image still requires its own emulation and internal trial.
 
 `fail`, a missing family, another lab, an unbound tag or catalog, and a Neo `simpledrm` fallback (even as a known gap) are refused.
+
+### Image first-start evidence
+
+Include the measured `first_start` object under each `profiles[profile]`, alongside `families`.
+The family exception above never waives either first-start test. Older receipts without these
+measurements remain useful as history. They cannot qualify a new delivery or promotion.
+Use compact JSON or two-space indentation to keep a full set within the 2 MiB receipt limit.
+
+Beta checks the selected Testing sequences when signing and again when applying.
+If Testing advances between jobs, repeat with the current Testing set and its
+matching QA receipt. Promoting an older selection requires an explicit
+`allow-older` dispatch. The existing Beta promotion floor always applies.
+
+* Set `schema` to integer 1. Record the SHA-256 of the complete payload ZIP in
+  `payload_sha256` and repeat it in every row. Every signed catalog model must name that
+  same payload and `installationProfile`. Use 64 lowercase hexadecimal characters without
+  a prefix for receipt digests.
+* If any signed model declares `metadataDigest` or `metadataArtifact`, include
+  `first_start.metadata_sha256` from the trial with the signed installer metadata.
+  This digest must match every model's `metadataDigest`, including disabled models.
+  A changed installer can specify a different ESP size for an identical ZIP.
+  Repeat the checks with the new metadata before adopting, promoting, offering
+  or restoring the image. Only catalogs without either field can use ZIP evidence
+  alone for image identity. Both first-start tests still apply.
+* Match `repository` and `tag` to the signed ZIP and part URLs, including disabled models.
+  For a metadata-only `-models65` delivery, the refreshed tag also qualifies when every
+  metadata URL names that refresh and the ZIP URLs name its original build.
+  During promotion, `testing_catalog_sha256` alone can bind a first-start result
+  to the exact Testing catalog. Keep both `repository` and `tag` on every profile
+  named by a physical Neo result so the separate Neo check can match the installed
+  release. Re-offers and restores also need both release fields.
+* `emulation` has 103 rows covering all 100 public CPU/GPU combinations across
+  the 65 boards in `keys/supported-models.json`. Set `board` without the `apple,`
+  prefix and `cpu_variant` to the total CPU and GPU core counts, such as
+  `10c-8g`. Each combination needs one row with `variant` equal to `default`, except for
+  `j700`. Run all four J700 combinations, `reader-ave`, `reader-ave1`, `noreader-ave`
+  and `noreader-ave1`. The fingerprint reader and encoder selection vary independently.
+  Record the modeled input `adt_sha256`, emitted `handoff_sha256` and embedded
+  `uboot_sha256` for each case. Include the empty `regressions` array from a clean
+  handoff check. GPU-only changes may share an ADT and handoff tree when the
+  emulator models the difference through MMIO. Changes of board, CPU count,
+  reader or encoder require distinct ADTs and distinct handoff trees.
+  Each Stage 2 payload must yield the same embedded U-Boot across runs.
+  Record `linux_cpu_count` as an integer from the enabled CPU nodes in the
+  final Linux device tree. It must agree with the CPU count in `cpu_variant`.
+  Check the CPU map against those nodes before exporting the record.
+  Every run needs its own log digest. Profiles or channels can share a lab or
+  emulator capture only when the ZIP, installer metadata and measurements
+  match. Within a set or combined channel check, a repeated log digest must
+  refer to the same trial or the same emulated board and full variant,
+  including GPU count. Reordering rows does not change the comparison.
+  A metadata refresh can change the installed ESP even with the same ZIP.
+  Repeat both tests after a refresh.
+* `lab` is one row from the locked lab machine. Include `lab` with the same provenance
+  choices as above, the measured `stage1_sha256` and the four booleans `internal_ssd`,
+  `one_shot`, `watchdog` and `returned`. Each must be true. Record the result only after
+  confirming the normal system returned. The current raw Stage 1 trial boards are
+  `j316s`, `j473` and `j615`. The configured trial Stage 1 digest must differ
+  from the original template. If the lab row includes `regressions`, it must
+  be an empty array.
+  Record the mounted guest root from `findmnt` in the lab row. Require
+  `root_type` equal to `btrfs` and `root_path` equal to `/root`. Another
+  subvolume on the same filesystem would have the same UUID.
+  Include `esp_clean_sha256` in the lab row only. Use the 64 lowercase hex
+  digits of the SHA-256 digest of the private `lab/esp-clean` record. The
+  guest writes this record to the disposable root after flushing and
+  unmounting the trial ESP. The exporter checks its trial name, boot ID and
+  guest log digest. A completed log alone cannot confirm cleanup. Repeat
+  older trials that lack this record.
+  Read both firmware versions on the Mac before the trial. Record `system_firmware`
+  from `system-fw-version` and `stub_firmware` from `os-fw-version` as dotted numeric
+  strings such as `27.2`. If either label is `unknown`, use the corresponding raw
+  `iboot1-version` or `iboot2-version` string with its `mBoot-` or `iBoot-` prefix.
+  Include the observed loader version in `stage2` and the observation time in
+  `observed_at` as UTC with seconds, for example `2026-12-27T04:35:00+00:00`.
+  Older firmware pairs count for regression testing. Release qualification separately
+  requires current system and stub firmware coverage and fresh installs on both Neo variants.
+* Start each emulation with the configured raw Stage 1 from the delivery.
+  Record the digest of the original `esp/aurora/stage1.bin` before configuring
+  its target as `stage1_template_sha256` on every model and the lab row. All
+  rows must agree. The lab also records the configured trial file's digest
+  in `stage1_sha256`. Starting at Stage 2 alone is useful for diagnosis only.
+* Every row must record `board`, `status` equal to `pass`, `stages` exactly
+  `["stage2","u-boot","menu","kernel"]`, `boot_sha256` of the board's complete
+  Stage 2 payload, `menu` (`grub`, `limine` or `systemd-boot`), `menu_sha256` of
+  `EFI/BOOT/BOOTAA64.EFI` and a distinct `log_sha256`. All rows must use the same
+  menu, EFI file and measured `kernel_release`. All rows for a board must use the same Stage 2 payload.
+
+Each row traces the image's own loader chain into the first kernel messages. Emulation
+can resume from the measured U-Boot entry with that exact U-Boot and handoff tree.
+A separate boot under generic EFI firmware cannot qualify as a continuation. Review the original private captures
+against the receipt before approving it. The release scripts check coverage, consistency
+and catalog identity. They cannot authenticate physical execution from a hash alone.
+Keep captures, ADTs and machine-specific data out of the receipt and repository.
+
+The release gate pins a digest derived from the
+[public FWABI variants](https://github.com/aurora-silicon/linux/blob/4ee2d1cd8e394b0a0eb0d2241b2208a6299cf5c5/tools/aurora-fwabi/variants.json).
+When updating that inventory, review the board and core counts, refresh the test
+fixture in `tests/qa_fixtures.py` and update `FWABI_PAIRS_SHA256` in
+`scripts/first_start.py` together. Run the following from a Linux checkout to
+compute the digest. This uses the public core counts alone.
+
+```python
+import hashlib, json
+from pathlib import Path
+
+spec = json.loads(Path("tools/aurora-fwabi/variants.json").read_bytes())
+pairs = sorted({(board, f"{sum(v['cpu'])}c-{v['gpu']}g")
+                for soc in spec["socs"].values()
+                for board, variants in soc["boards"].items()
+                for v in variants})
+print(hashlib.sha256(json.dumps(pairs, separators=(",", ":")).encode("ascii")).hexdigest())
+```
+
+Nightly collection filters candidates by receipt before dispatch. The adopters check the
+payload identity against authenticated catalogs before writing, and Beta checks it again
+at signing and application. Retain each image's reviewed receipts with the rollback
+artifacts so the same evidence can qualify a return to those files.
+
+### Offering held images again
+
+To re-enable a Mac on an existing image, first review its entry in
+`keys/held-models.json`. Run `withhold-models.yml` with `offer` enabled and give
+the repository paths of the reviewed schema-1 receipts for the affected channels.
+Use `testing_qa` for Testing and `rc_qa` for Beta. If both channels change, supply
+each path. A shared receipt can cover identical images. Include the complete `first_start` record above
+for every affected profile in that channel.
+
+Both `scripts/withhold-models.py sign --offer` and `apply --offer` accept
+`--testing-qa` and `--rc-qa`. Both check each authenticated catalog for a single
+`installationProfile` and match every row's payload digest and release source to the receipt.
+A catalog can change channel, sequence or hold state while retaining the same tested ZIP.
+Holding back Macs or disabling an entire named image with `--whole-image` remains
+available without QA receipts.
+
+### Restoring an earlier delivery
+
+Use `restore-images.yml` with `revision` and `profiles`. Supply `testing_qa` or
+`rc_qa` for each channel where the earlier catalog changes an enabled row or
+re-enables a Mac. Both signing and application check the earlier signed ZIP against
+the reviewed receipts. A restored Beta offer to the Neo also needs both Neo halves
+in `rc_qa`. A passing record for the image being withdrawn cannot qualify a
+different ZIP. Pre-first-start public images recorded in
+`keys/legacy-rollback-images.json` may be restored without a `first_start`
+receipt for their exact recorded payload/metadata digests and originally offered
+models; signature, sequence and `keys/held-models.json` checks remain enforced.
+Images released after the gate always require their reviewed receipts.
+Restoring or re-offering a verified Beta image to the Neo updates
+`neo_tested` and `neo_payload_digest` for the affected profiles in
+`rc-promotion.json`. The publication check compares that digest to the served
+Neo image. The Testing sequence floor stays at the latest promotion.
+A rehearsal on the current revision or a pure withdrawal needs
+no receipt. See [channel recovery](channels.md#going-back-to-earlier-images).
 
 See [validation evidence](VALIDATION.md) for the final NixOS minimal image's encrypted boot, installed-configuration rebuild and rebuilt-generation boot checks. These developer-run VM results do not promote hardware support or establish a source-version upgrade result.
 

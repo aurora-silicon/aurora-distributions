@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from qa_fixtures import write_qa
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('adopt_set65', ROOT / 'scripts/adopt-set.py')
 module = importlib.util.module_from_spec(SPEC)
@@ -28,6 +30,7 @@ class AdoptSet65Tests(unittest.TestCase):
                                                  ('arch', 'alarm-aurora'), ('nixos', 'nixos-aurora')]
                      for index, desktop in enumerate(['minimal', 'kde', 'gnome'], 1)]
         self.items = self.core
+        self.qa = write_qa(self.root, self.items)
         self.calls = []
         self.public_before = (self.root / 'keys/supported-models.json').read_bytes()
         self.installer = self.root / 'site/installer'
@@ -58,8 +61,9 @@ class AdoptSet65Tests(unittest.TestCase):
         self.assertFalse(self.calls)
 
     def test_complete_nine_profile_set_authenticates_every_delivery_and_keeps_root(self):
-        module.adopt_set(self.items, 'models65', self.root, self.fake_run)
+        module.adopt_set(self.items, 'models65', self.root, self.fake_run, self.qa)
         self.assertEqual(len(self.calls), 10)
+        self.assertEqual(self.calls[-2][2:4], ['--qa-receipt', str(self.qa)])
         self.assertEqual(self.calls[-2][-4:], ['--repository', self.items[-1]['repository'],
                                              '--tag', self.items[-1]['tag']])
         self.assertTrue(all(command[1].endswith('/scripts/adopt-delivery.py')
@@ -76,27 +80,8 @@ class AdoptSet65Tests(unittest.TestCase):
             with self.subTest(items=items):
                 self.assert_rejected_before_manifest_change(items)
 
-    def _qa_receipt(self, items):
-        """A real, passing 7-family first-boot QA receipt for `items`."""
-        boards = {'M1': 'j316s', 'M2': 'j473', 'M3': 'j615', 'M4': 'j713', 'M5': 'k114s',
-                  'A18 Pro': 'j700', 'M6': 'k114x'}
-        families = {family: {'status': 'pass', 'lab': 'ryan-lab', 'board': board,
-                             'evidence': f'https://example.invalid/{board}'}
-                    for family, board in boards.items()}
-        families['A18 Pro'].update({'display_driver': 'appledrm', 'backlight_sysfs': True,
-                                    'external_dp': True, 'wifi': True, 'input': True,
-                                    'speakers_granted': True})
-        profiles = {}
-        for item in items:
-            _, family, desktop, *_ = item['tag'].split('-')
-            profiles[f'{family}-{desktop}'] = {'repository': item['repository'], 'tag': item['tag'],
-                                               'families': families}
-        path = self.root / 'qa-receipt.json'
-        path.write_text(json.dumps({'schema': 1, 'profiles': profiles}))
-        return path
-
     def test_cli_accepts_models65_then_enforces_the_complete_set(self):
-        receipt = self._qa_receipt(self.core[:-1])
+        receipt = write_qa(self.root, self.core[:-1])
         result = subprocess.run(
             [sys.executable, str(ROOT / 'scripts/adopt-set.py'), '--model-cohort', 'models65',
              '--qa-receipt', str(receipt), '--deliveries', json.dumps(self.core[:-1])],
@@ -157,7 +142,7 @@ class AdoptSet65Tests(unittest.TestCase):
 
         with patch.object(module.shutil, 'copytree', side_effect=fail_backup):
             with self.assertRaisesRegex(OSError, 'site backup failed'):
-                module.adopt_set(self.items, 'models65', self.root, self.fake_run)
+                module.adopt_set(self.items, 'models65', self.root, self.fake_run, self.qa)
         self.assertFalse(self.calls)
         self.assertEqual((self.installer / 'catalog.json').read_bytes(), self.root_before)
         self.assertEqual((self.root / 'keys/supported-models.json').read_bytes(), self.public_before)
@@ -173,7 +158,7 @@ class AdoptSet65Tests(unittest.TestCase):
 
         with patch.object(module.shutil, 'copyfile', side_effect=fail_copy):
             with self.assertRaisesRegex(OSError, 'manifest copy failed'):
-                module.adopt_set(self.items, 'models65', self.root, self.fake_run)
+                module.adopt_set(self.items, 'models65', self.root, self.fake_run, self.qa)
         self.assertFalse(self.calls)
         self.assertEqual((self.root / 'keys/supported-models.json').read_bytes(), self.public_before)
         self.assertEqual((self.installer / 'catalog.json').read_bytes(), self.root_before)
@@ -184,7 +169,7 @@ class AdoptSet65Tests(unittest.TestCase):
             if self.items[-1]['tag'] in command:
                 raise subprocess.CalledProcessError(1, command)
         with self.assertRaises(subprocess.CalledProcessError):
-            module.adopt_set(self.items, 'models65', self.root, failed)
+            module.adopt_set(self.items, 'models65', self.root, failed, self.qa)
         self.assertEqual(len(self.calls), 9)
         self.assertTrue(all('adopt-delivery.py' in command[1] for command in self.calls))
         self.assertEqual((self.installer / 'catalog.json').read_bytes(), self.root_before)

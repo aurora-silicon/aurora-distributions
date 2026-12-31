@@ -6,9 +6,13 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import qa_fixtures  # noqa: E402
 
 SCRIPT = Path(__file__).resolve().parents[1]/'scripts/prepare-native-only-profiles.py'
 spec = importlib.util.spec_from_file_location('native_only_profiles', SCRIPT)
@@ -56,7 +60,7 @@ class NativeOnlyProfileTests(unittest.TestCase):
                                    'metadataDigest': 'sha256:'+hashlib.sha256(self.metadata).hexdigest(),
                                    'metadataArtifact': {'sourceURL': 'https://example.invalid/metadata'},
                                    'payloadDigest': 'sha256:'+'b'*64,
-                                   'payloadArtifact': {'sourceURL': 'https://example.invalid/image'}}]}
+                                   'payloadArtifact': {'sourceURL': f'https://github.com/aurora-silicon/fedora-aurora/releases/download/payload-{profile}-1/payload.zip'}}]}
             (directory/'catalog.json').write_text(json.dumps(catalog))
             self.sign(directory)
 
@@ -73,7 +77,39 @@ class NativeOnlyProfileTests(unittest.TestCase):
                         '-in', str(directory/'catalog.json'),
                         '-out', str(directory/'catalog.json.sig')], check=True)
 
+    def _fixture_receipt(self, source_dir, name):
+        profiles = {}
+        for directory in sorted((source_dir/'Profiles').iterdir()):
+            cat_path = directory/'catalog.json'
+            if not directory.is_dir() or not cat_path.is_file():
+                continue
+            try:
+                catalog = json.loads(cat_path.read_text())
+            except Exception:
+                continue
+            models = catalog.get('models') or []
+            if not models or not isinstance(models[0], dict):
+                continue
+            profile = directory.name
+            payload = str(models[0].get('payloadDigest', '')).removeprefix('sha256:')
+            if len(payload) != 64:
+                payload = 'b' * 64
+            meta = str(models[0].get('metadataDigest', '')).removeprefix('sha256:')
+            metadata = {profile: meta} if len(meta) == 64 else None
+            tag = f'payload-{profile}-1'
+            receipt = json.loads(qa_fixtures.write_qa(
+                self.root, [{'repository': 'aurora-silicon/fedora-aurora', 'tag': tag}],
+                payload=payload, metadata=metadata).read_text())
+            profiles[profile] = receipt['profiles'][profile]
+        path = self.root/f'{name}-qa.json'
+        path.write_text(json.dumps({'schema': 1, 'profiles': profiles}))
+        return path
+
     def prepare(self, release_tag='v0.1.0-alpha.6', **options):
+        if 'qa_receipt' not in options:
+            options['qa_receipt'] = self._fixture_receipt(self.source, 'testing')
+        if options.get('stable_source') is not None and 'stable_qa' not in options:
+            options['stable_qa'] = self._fixture_receipt(options['stable_source'], 'stable')
         with patch.object(module, 'ROOT', self.root), patch.object(module.time, 'time', return_value=100):
             module.prepare(self.source, self.root/'output', self.key, release_tag, 'a'*40,
                            fetch=lambda _: self.metadata, **options)
@@ -162,7 +198,7 @@ class NativeOnlyProfileTests(unittest.TestCase):
                                    'metadataDigest': 'sha256:'+hashlib.sha256(self.metadata).hexdigest(),
                                    'metadataArtifact': {'sourceURL': 'https://example.invalid/metadata'},
                                    'payloadDigest': 'sha256:'+'b'*64,
-                                   'payloadArtifact': {'sourceURL': 'https://example.invalid/image'}}]}
+                                   'payloadArtifact': {'sourceURL': f'https://github.com/aurora-silicon/fedora-aurora/releases/download/payload-{profile}-1/payload.zip'}}]}
             if channel is not None:
                 catalog['channel'] = channel
             (directory/'catalog.json').write_text(json.dumps(catalog))
@@ -613,6 +649,23 @@ class NativeOnlyProfileTests(unittest.TestCase):
         path.write_bytes(path.read_bytes()+b' ')
         with self.assertRaises(subprocess.CalledProcessError):
             self.prepare()
+
+    def test_prepare_refuses_failed_family_or_neo_simpledrm(self):
+        qa = self._fixture_receipt(self.source, 'bad-family')
+        data = json.loads(qa.read_text())
+        data['profiles']['fedora-gnome']['families']['M2']['status'] = 'fail'
+        qa.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, 'first-boot QA did not pass'):
+            self.prepare(qa_receipt=qa)
+        self.assertFalse((self.root/'output').exists())
+
+        qa2 = self._fixture_receipt(self.source, 'bad-neo')
+        data2 = json.loads(qa2.read_text())
+        data2['profiles']['fedora-gnome']['families']['A18 Pro']['display_driver'] = 'simpledrm'
+        qa2.write_text(json.dumps(data2))
+        with self.assertRaisesRegex(ValueError, 'appledrm'):
+            self.prepare(qa_receipt=qa2)
+        self.assertFalse((self.root/'output').exists())
         self.assertFalse((self.root/'output').exists())
 
     def rewrite(self, template, identifiers):
@@ -872,6 +925,26 @@ class NativeOnlyCatalogsWorkflowTagTests(unittest.TestCase):
                     stable_revision='b'*40 if stable_tag else '',
                 )
                 self.assertNotEqual(result.returncode, 0)
+
+    def test_cli_requires_qa_receipt_and_rejects_missing_first_start(self):
+        missing = subprocess.run(
+            ['python3', str(SCRIPT), '--source', '/nonexistent', '--output', '/nonexistent',
+             '--signing-key', '/nonexistent', '--release-tag', 'v0.1.0', '--source-revision', 'a'*40],
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn('--qa-receipt', missing.stderr)
+
+    def test_prepare_refuses_missing_qa_receipt_or_stable_qa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            qa = Path(tmp) / 'qa.json'
+            qa.write_text(json.dumps({'schema': 1, 'profiles': {}}))
+            with self.assertRaisesRegex(ValueError, 'a first-boot QA receipt is required'):
+                module.prepare(Path(tmp), Path(tmp)/'out', Path(tmp)/'key', 'v0.1.0', 'a'*40)
+            with self.assertRaisesRegex(ValueError, 'Stable baseline requires --stable-qa'):
+                module.prepare(Path(tmp), Path(tmp)/'out', Path(tmp)/'key', 'v0.1.0', 'a'*40,
+                               stable_source=Path(tmp), stable_release_tag='v0.1.0',
+                               stable_source_revision='b'*40, qa_receipt=qa)
 
 
 if __name__ == '__main__':

@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+from qa_fixtures import write_qa
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('adopt_set', ROOT / 'scripts/adopt-set.py')
 adopter = importlib.util.module_from_spec(SPEC)
@@ -38,7 +40,7 @@ class AdoptSetTests(unittest.TestCase):
         self.calls.append(command)
 
     def test_complete_set_selects_manifest_before_validation(self):
-        adopter.adopt_set(self.items, 'models58', self.root, self.fake_run)
+        adopter.adopt_set(self.items, 'models58', self.root, self.fake_run, write_qa(self.root, self.items))
         self.assertEqual(len(self.calls), 10)
         self.assertTrue(self.calls[-1][-1].endswith('/scripts/verify-catalogs'))
 
@@ -80,7 +82,7 @@ class AdoptSetTests(unittest.TestCase):
             self.calls.append(command)
             raise subprocess.CalledProcessError(1, command)
         with self.assertRaises(subprocess.CalledProcessError):
-            adopter.adopt_set(self.items, 'models58', self.root, failed)
+            adopter.adopt_set(self.items, 'models58', self.root, failed, write_qa(self.root, self.items))
         self.assertEqual(len(self.calls), 1)
 
 

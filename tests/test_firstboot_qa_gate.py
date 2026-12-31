@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 
+from qa_fixtures import first_start
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import firstboot_qa_gate as gate  # noqa: E402
@@ -56,11 +58,13 @@ class FirstBootQAGateTests(unittest.TestCase):
                     "repository": "aurora-silicon/debian-aurora",
                     "tag": "payload-debian-kde-50602324403",
                     "families": _complete_families(),
+                    "first_start": first_start(),
                 },
                 "arch-kde": {
                     "repository": "aurora-silicon/alarm-aurora",
                     "tag": "payload-arch-kde-50602697593",
                     "families": _complete_families(),
+                    "first_start": first_start(),
                 },
             },
         }
@@ -134,10 +138,19 @@ class FirstBootQAGateTests(unittest.TestCase):
             adopter.adopt_set(self.items, "current", self.tmp, lambda *a, **k: called.append(a), qa_receipt=path)
         self.assertEqual(called, [])
 
+    def test_testing_takes_a_set_before_the_neo_halves_are_tested(self):
+        path = self._write_receipt(self.receipt_data)
+        self.assertNotIn("neo", self.receipt_data)
+        called = []
+        adopter.adopt_set(self.items, "current", self.tmp, lambda *a, **k: called.append(a), qa_receipt=path)
+        self.assertEqual(len(called), len(self.items) + 1)
+
     def test_promotion_qa_binds_tag_and_catalog_sha(self):
         catalog = {
             "models": [
                 {
+                    "installationProfile": "debian-kde",
+                    "payloadDigest": "sha256:" + "a"*64,
                     "artifactUrl": "https://github.com/aurora-silicon/debian-aurora/releases/download/payload-debian-kde-50602324403/root.img.zst"
                 }
             ]
@@ -151,6 +164,8 @@ class FirstBootQAGateTests(unittest.TestCase):
         bad_catalog = {
             "models": [
                 {
+                    "installationProfile": "debian-kde",
+                    "payloadDigest": "sha256:" + "a"*64,
                     "artifactUrl": "https://github.com/aurora-silicon/debian-aurora/releases/download/payload-debian-kde-99999999999/root.img.zst"
                 }
             ]
@@ -223,7 +238,9 @@ class FirstBootQAGateTests(unittest.TestCase):
             gate.validate_adoption_qa(self._write_receipt(data, "gap-lab.json"), self.items)
 
     def test_promotion_returns_known_gaps(self):
-        catalog = {"models": [{"artifactUrl": "https://github.com/aurora-silicon/debian-aurora/releases/download/payload-debian-kde-50602324403/root.img.zst"}]}
+        catalog = {"models": [{"installationProfile": "debian-kde", "payloadDigest": "sha256:" + "a"*64,
+                               "artifactUrl": "https://github.com/aurora-silicon/debian-aurora/"
+                                              "releases/download/payload-debian-kde-50602324403/root.img.zst"}]}
         data = copy.deepcopy(self.receipt_data)
         self._known_gap(data, "debian-kde", "M6")
         gaps = []
@@ -268,13 +285,36 @@ class FirstBootQAGateTests(unittest.TestCase):
 
 
 class CommittedNightlyReceiptTests(unittest.TestCase):
-    def test_every_committed_nightly_receipt_passes_the_gate(self):
+    def test_historical_nightly_receipts_cannot_qualify_new_images(self):
         receipts = sorted((ROOT / "qa/nightly").glob("*.json"))
         self.assertTrue(receipts)
         for path in receipts:
-            for profile, entry in json.loads(path.read_bytes())["profiles"].items():
-                with self.subTest(receipt=path.name, profile=profile):
-                    gate.validate_adoption_qa(path, [entry])
+            profiles = json.loads(path.read_bytes())["profiles"]
+            historical = path.name.startswith(("20261221-", "20261222-", "20261223-", "20261224-")) or (
+                path.name in ("20261227-beta4.json", "20261227-neofix.json"))
+            if historical:
+                for profile, entry in profiles.items():
+                    with self.subTest(receipt=path.name, profile=profile), self.assertRaisesRegex(ValueError, "first_start"):
+                        gate.validate_adoption_qa(path, [entry])
+            else:
+                # Exercise the same cross-image log checks as adoption.
+                with self.subTest(receipt=path.name):
+                    gate.validate_adoption_qa(path, list(profiles.values()))
+
+    def test_rejects_nonstandard_json_constants_and_unhashable_neo_lab(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            nan_path = Path(tmp) / "nan.json"
+            nan_path.write_text('{"schema": 1, "profiles": {"x": NaN}}')
+            with self.assertRaisesRegex(ValueError, "non-standard JSON constant"):
+                gate.load_qa_receipt(nan_path)
+            bad_lab = Path(tmp) / "lab.json"
+            bad_lab.write_text(json.dumps({
+                "schema": 1,
+                "profiles": {"fedora-gnome": {"tag": "payload-fedora-gnome-1"}},
+                "neo": {"encoder-0": {"status": "pass", "lab": ["ryan-lab"]}},
+            }))
+            with self.assertRaisesRegex(ValueError, "invalid lab"):
+                gate.require_both_neos(bad_lab, {})
 
 
 if __name__ == "__main__":

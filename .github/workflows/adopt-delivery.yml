@@ -2,6 +2,9 @@ name: Adopt a signed installer profile
 on:
   workflow_dispatch:
     inputs:
+      qa-receipt:
+        description: Path to a QA receipt with seven families and both image first-start tests for each profile
+        required: true
       repository:
         type: choice
         options: [aurora-silicon/fedora-aurora, aurora-silicon/alarm-aurora, aurora-silicon/nixos-aurora, aurora-silicon/debian-aurora, aurora-silicon/ubuntu-aurora, aurora-silicon/omarchy-aurora]
@@ -35,17 +38,21 @@ jobs:
       - name: Verify and adopt the profile
         env:
           GH_TOKEN: ${{ github.token }}
+          QA_RECEIPT: ${{ inputs.qa-receipt }}
           REPOSITORY: ${{ inputs.repository }}
           RELEASE_TAG: ${{ inputs.release-tag }}
           RELEASE_CHANNEL: ${{ inputs.channel || 'testing' }}
         run: |
-          python3 scripts/adopt-delivery.py --repository "$REPOSITORY" --tag "$RELEASE_TAG" --channel "$RELEASE_CHANNEL"
+          git --literal-pathspecs ls-files --error-unmatch -- "$QA_RECEIPT" >/dev/null
+          python3 scripts/adopt-delivery.py --qa-receipt "$QA_RECEIPT" --repository "$REPOSITORY" --tag "$RELEASE_TAG" --channel "$RELEASE_CHANNEL"
           bash scripts/verify-catalogs
       - id: record
         name: Record the authenticated resource tree
         env:
           GH_TOKEN: ${{ github.token }}
+          QA_RECEIPT: ${{ inputs.qa-receipt }}
         run: |
+          git --literal-pathspecs ls-files --error-unmatch -- "$QA_RECEIPT" >/dev/null
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add site
@@ -60,6 +67,11 @@ jobs:
               fi
               echo "Push attempt $attempt rejected; rebasing onto origin/main and re-verifying." >&2
               git fetch origin main
+              # A retry can rebase unrelated work. A changed receipt or gate
+              # needs a new adoption using those inputs before publication.
+              git --literal-pathspecs diff --quiet "$GITHUB_SHA" origin/main -- "$QA_RECEIPT" \
+                scripts/{first_start,firstboot_qa_gate,adopt-delivery,channel_policy,neo_edge}.py keys/supported-models.json \
+                || { echo 'First-start QA inputs changed on main. Run adoption again.' >&2; exit 1; }
               git rebase origin/main
               bash scripts/verify-catalogs
               python3 scripts/check_stage1.py

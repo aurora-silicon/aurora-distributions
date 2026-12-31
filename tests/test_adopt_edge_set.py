@@ -15,6 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import edge_fixtures as fx  # noqa: E402
 from edge_fixtures import edge_train  # noqa: E402
 
+from qa_fixtures import write_qa
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('adopt_edge_set', ROOT / 'scripts/adopt-edge-set.py')
 adopter = importlib.util.module_from_spec(SPEC)
@@ -107,7 +109,7 @@ class TrainAdoptionTests(unittest.TestCase):
         return {path.relative_to(self.site): path.read_bytes()
                 for path in sorted(self.site.rglob('*')) if path.is_file()}
 
-    def adopt(self, items=None, train=None):
+    def adopt(self, items=None, train=None, *, omit_metadata=False):
         def opener(url, timeout):
             tag, name = url.rsplit('/', 2)[-2:]
             return io.BytesIO(self.deliveries[tag][name])
@@ -116,8 +118,16 @@ class TrainAdoptionTests(unittest.TestCase):
              patch.object(adopter, 'verify_provenance', return_value='verified'), \
              patch.object(adopter, 'verify_edge_source_refs', return_value=None), \
              patch.object(adopter.urllib.request, 'urlopen', side_effect=opener):
+            metadata = None if omit_metadata else fx.metadata_digests(self.cohort, train)
+            qa = write_qa(self.root, self.items(train), 'd'*64, metadata=metadata)
             adopter.adopt_train(self.items() if items is None else items, self.cohort, train, self.site,
-                                self.evidence, fx.manifests())
+                                self.evidence, fx.manifests(), qa)
+
+    def test_the_train_needs_signed_installer_evidence_before_adoption(self):
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, 'metadata_sha256'):
+            self.adopt(omit_metadata=True)
+        self.assertEqual(self.snapshot(), before)
 
     def test_the_complete_train_is_adopted_with_its_record(self):
         self.adopt()

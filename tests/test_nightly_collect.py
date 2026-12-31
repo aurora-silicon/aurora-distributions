@@ -8,6 +8,8 @@ import unittest
 
 import yaml
 
+from qa_fixtures import first_start
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('nightly_collect', ROOT / 'scripts/nightly-collect.py')
 collector = importlib.util.module_from_spec(SPEC)
@@ -30,6 +32,7 @@ class NightlyCollectTests(unittest.TestCase):
             profile = tag.removeprefix('payload-').rsplit('-', 1)[0]
             profiles[profile] = {
                 'repository': collector.repository(profile), 'tag': tag,
+                'first_start': first_start(),
                 'families': {family: neo if family == 'A18 Pro' else record
                              for family in REQUIRED_CHIP_FAMILIES}}
         path = self.root / name
@@ -64,6 +67,24 @@ class NightlyCollectTests(unittest.TestCase):
                          ([('good.json', ['payload-arch-kde-150'])], ['payload-arch-kde-170']))
         self.assertEqual(self.collect({'arch-kde': 100}, *tags),
                          ([], ['payload-arch-kde-170', 'payload-arch-kde-150']))
+
+    def test_conflicting_logs_block_the_group_before_dispatch(self):
+        tags = ('payload-arch-gnome-120', 'payload-arch-kde-150', 'payload-debian-kde-170')
+        group = self.receipt('group.json', *tags[:2])
+        single = self.receipt('single.json', tags[2])
+        adopted = {'arch-gnome': 100, 'arch-kde': 100, 'debian-kde': 100}
+        record = json.loads(group.read_bytes())
+        profiles = record['profiles']
+        second = profiles['arch-kde']['first_start'] = first_start('b'*64)
+        original = second['lab']['log_sha256']
+        second['lab']['log_sha256'] = profiles['arch-gnome']['first_start']['lab']['log_sha256']
+        group.write_text(json.dumps(record))
+        self.assertEqual(self.collect(adopted, *tags, receipts=[group, single]),
+                         ([('single.json', [tags[2]])], list(tags[:2])))
+        second['lab']['log_sha256'] = original
+        group.write_text(json.dumps(record))
+        self.assertEqual(self.collect(adopted, *tags, receipts=[group, single]),
+                         ([('group.json', list(tags[:2])), ('single.json', [tags[2]])], []))
 
     def test_excluded_payloads_are_never_collected_even_with_a_receipt(self):
         fixed = 'payload-omarchy-hyprland-50800000000'
