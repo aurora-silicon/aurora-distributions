@@ -31,7 +31,9 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 from channel_policy import validate_catalog  # noqa: E402
-from firstboot_qa_gate import report_known_gaps, validate_promotion_qa  # noqa: E402
+from firstboot_qa_gate import neo_tested, report_known_gaps, validate_promotion_qa  # noqa: E402
+
+HELD_LIST = ROOT/'keys/held-models.json'
 
 PUBLIC_DER_PREFIX = bytes.fromhex('302a300506032b6570032100')
 EXECUTION_FIELDS = ('engineVersion', 'engineDigest', 'engineArtifact',
@@ -251,6 +253,7 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
         raise ValueError('the Testing set at the source revision names other profiles than main serves')
     qa_gaps = []
     qa_digest = validate_promotion_qa(qa_receipt, sources, qa_gaps) if qa_receipt is not None else None
+    neo = qa_receipt is not None and neo_tested(qa_receipt, sources, HELD_LIST)
     check_source_age(sources, current, public, allow_older)
     now = int(time.time()) if now is None else now
     issued = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -281,7 +284,7 @@ def sign(source, models_manifest, current, signing_key, output, label, source_re
                 'testing_catalog_sha256': hashlib.sha256(testing_raw).hexdigest(),
                 'rc_catalog_sha256': hashlib.sha256(raw).hexdigest(),
                 'sequence': sequence, 'testing_sequence': testing['sequence'],
-                'models': len(testing['models'])}
+                'models': len(testing['models']), 'neo_tested': neo}
         if ROOT_PROFILE in sources:
             root = staged/'channels/rc'
             root.mkdir(parents=True)
@@ -309,6 +312,9 @@ def apply(signed, source, models_manifest, current, expected, qa_receipt=None, s
     if qa_receipt is not None:
         qa_gaps = []
         qa_digest = validate_promotion_qa(qa_receipt, sources, qa_gaps)
+        neo = neo_tested(qa_receipt, sources, HELD_LIST)
+        if any(record.get('neo_tested') is not neo for record in receipt.get('profiles', {}).values()):
+            raise ValueError('the signed Beta set was made while the MacBook Neo was held differently')
         if receipt.get('qa_receipt_sha256') != qa_digest:
             raise ValueError('the signed Beta set was made with a different first-boot QA receipt')
         if receipt.get('qa_known_gaps', []) != qa_gaps:

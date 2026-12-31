@@ -143,6 +143,53 @@ class WithholdModelsTests(unittest.TestCase):
             self.assertEqual([{**row, 'status': 'enabled'} for row in catalog['models']], old['models'])
             self.assertGreater(catalog['sequence'], 1000)
 
+    def test_the_neo_returns_to_testing_first_and_to_beta_with_both_halves_passed(self):
+        neo, holds, record = {'apple,j700'}, self.root/'held.json', self.site/'rc-promotion.json'
+        for lane, sequence in (('testing', 300), ('rc', 400)):
+            catalog = self.catalog(lane, sequence)
+            catalog['models'] = [{**row, 'installationProfile': 'fedora-gnome', 'payloadDigest': 'sha256:' + '2'*64}
+                                 for row in catalog['models'] + [{'deviceIdentifier': 'apple,j700', 'status': 'enabled'}]]
+            for directory in (self.site, self.site/'Profiles/fedora-gnome'):
+                self.write(directory/'channels'/lane, catalog)
+                if lane == 'testing':
+                    self.write(directory, catalog, envelope=False)
+                    self.write(directory/'channels/edge', catalog, plain=False)
+        record.write_text(json.dumps({'schema': 1, 'channel': 'rc', 'profiles': {'fedora-gnome': {'neo_tested': False}}}))
+        holds.write_text('{}')
+
+        def status(channel):
+            return {row['status'] for catalog, _ in module.served(self.site, rc.pinned_public()).values()
+                    if catalog['channel'] == channel for row in catalog['models']
+                    if row['deviceIdentifier'] == 'apple,j700'}
+
+        self.refused('did not pass on both halves of it: fedora-gnome', module.check, self.site, holds)
+        module.sign(self.site, neo, self.key, self.signed, now=1000)
+        module.apply(self.site, neo, self.signed)
+        module.check(self.site, holds)
+        back = {'offer': True, 'held_file': holds}
+        with self.assertRaisesRegex(ValueError, 'on its own'):
+            module.sign(self.site, neo | {'apple,j313'}, self.key, self.root/'none.json', **back)
+        testing = self.root/'testing.json'
+        module.sign(self.site, neo, self.key, testing, now=2000, **back)
+        module.apply(self.site, neo, testing, **back)
+        self.assertEqual((status('testing'), status('rc')), ({'enabled'}, {'disabled'}))
+        module.check(self.site, holds)
+        gate = module.require_both_neos.__globals__
+        half = {'status': 'pass', 'lab': 'dj-lab', 'payload_tag': 'payload-fedora-gnome-1', 'payload_sha256': '2'*64,
+                **dict.fromkeys(gate['NEO_HALF_FACTS'], 'x'), **dict.fromkeys(gate['NEO_HALF_CHECKS'], True)}
+        qa, beta = self.root/'qa.json', self.root/'beta.json'
+        for change in ({'wifi': False}, {'payload_sha256': '3'*64}, {}):
+            qa.write_text(json.dumps({'schema': 1, 'profiles': {'fedora-gnome': {'tag': 'payload-fedora-gnome-1'}},
+                                      'neo': {'encoder-0': half, 'encoder-1': {**half, **change}}}))
+            if change:
+                with self.assertRaisesRegex(ValueError, 'encoder-1'):
+                    module.sign(self.site, neo, self.key, beta, qa_receipt=qa, **back)
+        module.sign(self.site, neo, self.key, beta, now=3000, qa_receipt=qa, **back)
+        self.refused('other catalogs|no served', module.apply, self.site, neo, beta, None, True, holds)
+        module.apply(self.site, neo, beta, qa_receipt=qa, **back)
+        self.assertEqual((status('testing'), status('rc')), ({'enabled'}, {'enabled'}))
+        module.check(self.site, holds)
+
     def test_an_old_clock_still_advances_and_a_second_run_has_nothing_to_do(self):
         module.sign(self.site, HELD, self.key, self.signed, now=1)
         module.apply(self.site, HELD, self.signed)

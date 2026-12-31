@@ -61,6 +61,20 @@ Before promoting hardware support, complete the installation, owner setup, encry
 - `status: "pass"`. For A18 Pro (MacBook Neo) the record must also show `display_driver: "appledrm"` and true `backlight_sysfs`, `external_dp`, `wifi`, `input` and `speakers_granted`.
 - `status: "known-gap"` with a GitHub `issue` URL and a `release_note`. Known gaps are printed to the job summary and `promote-rc` signs them into `rc-promotion.json` as `qa_known_gaps`, next to `qa_receipt_sha256`; copy them into the release notes.
 
+**Both halves of the MacBook Neo.** Apple builds the Neo with one of two video encoders, and an image that starts on one can hang on the other. The receipt for `promote-rc` therefore needs a top-level `neo` map with `encoder-0` (macOS shows `ave` under arm-io) and `encoder-1` (`ave1`). Each half records a fresh installation of one of the set's own images with the shipping installer, on the system firmware new installations get:
+
+- `status: "pass"`, `lab`, `system_firmware`, `loader`, `kernel`, `time` and `evidence`;
+- `payload_tag` and `payload_sha256` of the installed image. It must be the image the Neo's catalog row names;
+- true `update`, `fresh_install`, `first_setup`, `second_start`, `sleep`, `wifi`, `sound` and `picture`.
+
+A known gap is not accepted for either half. `adopt-set` doesn't ask for them. The other Macs don't have to wait, in this order:
+
+1. With `apple,j700` in `keys/held-models.json`: `adopt-set`, `promote-rc`, then `withhold-models.yml` for every held Mac. Beta serves the images, but not to the Neo. `promote-rc` records `neo_tested: false`.
+2. Take `apple,j700` off the list and run `withhold-models.yml` for it with `offer`. Only Testing offers the Neo now. Say there that it is being tested and not released; both Neos install from it.
+3. Run it again with `offer` and `qa-receipt`. It needs both halves, then Beta offers the Neo too.
+
+If the Neo isn't held, `promote-rc` itself needs both halves. The site is not published while Beta offers the Neo an image without `neo_tested: true` in `rc-promotion.json`.
+
 `fail`, a missing family, another lab, an unbound tag or catalog, and a Neo `simpledrm` fallback (even as a known gap) are refused.
 
 See [validation evidence](VALIDATION.md) for the final NixOS minimal image's encrypted boot, installed-configuration rebuild and rebuilt-generation boot checks. These developer-run VM results do not promote hardware support or establish a source-version upgrade result.

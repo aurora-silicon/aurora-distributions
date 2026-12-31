@@ -134,6 +134,13 @@ class FirstBootQAGateTests(unittest.TestCase):
             adopter.adopt_set(self.items, "current", self.tmp, lambda *a, **k: called.append(a), qa_receipt=path)
         self.assertEqual(called, [])
 
+    def test_testing_takes_a_set_before_the_neo_halves_are_tested(self):
+        path = self._write_receipt(self.receipt_data)
+        self.assertNotIn("neo", self.receipt_data)
+        called = []
+        adopter.adopt_set(self.items, "current", self.tmp, lambda *a, **k: called.append(a), qa_receipt=path)
+        self.assertEqual(len(called), len(self.items) + 1)
+
     def test_promotion_qa_binds_tag_and_catalog_sha(self):
         catalog = {
             "models": [
