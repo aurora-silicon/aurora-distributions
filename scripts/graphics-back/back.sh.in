@@ -1,0 +1,272 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Aurora Silicon contributors
+#
+# Puts back the graphics driver from before the update of January 2027:
+#
+#   curl -fL @SHORT@ | sudo bash              go back
+#   curl -fL @SHORT@ | sudo bash -s forward   allow the new driver again
+#
+# Only packages that are installed are replaced. Every file is checked against
+# the SHA-256 below before anything changes, and one package manager run does
+# the change, so it happens completely or not at all. The new version is blocked
+# for every installed graphics package, also for one that hadn't been updated yet.
+# Only that version is blocked where the package manager can do it: a later,
+# repaired driver still arrives with the normal updates.
+set -uo pipefail
+export LC_ALL=C
+
+MESA_COMMIT=@MESA_COMMIT@
+BASE=${AURORA_BACK_URL:-@BASE@}
+# system package previous-version new-version sha256 file
+FILES='@FILES@'
+
+say() { printf '%s\n' "$*"; }
+die() { printf '\nStopped: %s\n' "$*" >&2; exit 1; }
+
+detect() {
+	local ID='' VERSION_ID=''
+	# shellcheck source=/dev/null
+	. "${AURORA_BACK_OS_RELEASE:-/etc/os-release}"
+	if [[ -e /etc/NIXOS || $ID == nixos ]]; then
+		say 'On NixOS go back with:  sudo nixos-rebuild switch --rollback'
+		say 'or choose the previous generation in the start menu.'
+		exit 0
+	elif [[ $ID == fedora ]]; then
+		[[ $VERSION_ID == 45 ]] || die "this is for Fedora 45, and this is Fedora $VERSION_ID, which didn't get the new driver."
+		system=fedora
+	elif [[ $ID == ubuntu || $ID == debian ]]; then
+		system=$ID
+	elif command -v pacman >/dev/null; then
+		system=arch
+	else
+		die "this system isn't known here ($ID)."
+	fi
+}
+
+# After an update that was cut off, rpm can have two versions installed (take
+# the newer one) and dpkg can have one that is unpacked but not set up.
+version_of() {
+	case $system in
+	fedora) rpm -q --qf '%{EPOCHNUM}:%{VERSION}-%{RELEASE}\n' "$1" 2>/dev/null | grep '^[0-9]*:' | sort -V | tail -n 1 ;;
+	arch) pacman -Q "$1" 2>/dev/null | cut -d' ' -f2 ;;
+	*) dpkg-query -W -f '${db:Status-Status} ${Version}\n' "$1" 2>/dev/null | sed -nE 's/^(installed|unpacked|half-configured|half-installed|triggers-[a-z]+) //p' | head -n 1 ;;
+	esac
+}
+
+# settled PACKAGE: dpkg can have the right version unpacked, but not set up.
+settled() {
+	[[ $system == fedora || $system == arch ]] ||
+		[[ $(dpkg-query -W -f '${db:Status-Status}' "$1" 2>/dev/null) == installed ]]
+}
+
+# newer A B: is A newer than B?
+newer() {
+	case $system in
+	fedora) [[ $(rpm --eval "%{lua: print(rpm.vercmp('${1/:/.}', '${2/:/.}'))}") == 1 ]] ;;
+	arch) [[ $(vercmp "$1" "$2") == 1 ]] ;;
+	*) dpkg --compare-versions "$1" gt "$2" ;;
+	esac
+}
+
+# pacman leaves its lock behind when it is cut off, and then refuses to work.
+# Wait while a program has the lock open, and remove it when none does.
+arch_unlock() {
+	local lock=/var/lib/pacman/db.lck tries
+	for tries in {1..60}; do
+		[[ -e $lock ]] || return 0
+		# Not find's exit code: it is an error whenever a process ends meanwhile.
+		if [[ -z $(find /proc/[0-9]*/fd -lname "$lock" 2>/dev/null) ]]; then
+			rm -f "$lock"
+			return 0
+		fi
+		(( tries > 1 )) || say 'Waiting for another update to finish'
+		sleep 5
+	done
+	return 1
+}
+
+# change FILE...: put these packages in place of the installed ones.
+# Never removes another package: if something needs the new driver, stop and say so.
+change() {
+	case $system in
+	fedora)
+		# rpm, not dnf: it also drops a second version that a cut-off update
+		# left behind, of these packages only, and in the same run. The files
+		# have been checked against their SHA-256 already.
+		local out rc
+		for _ in {1..60}; do
+			out=$(rpm -U --oldpackage --replacepkgs --nosignature "$@" 2>&1)
+			rc=$?
+			[[ $out == *'transaction lock'* ]] || break
+			sleep 5
+		done
+		printf '%s\n' "$out"
+		return $rc ;;
+	arch)
+		arch_unlock || { say 'Another update is still running.'; return 1; }
+		pacman -U --noconfirm "$@" ;;
+	*)
+		export DEBIAN_FRONTEND=noninteractive
+		# A local file can turn an automatic dependency into a manual
+		# install. Remember only the packages we are naming to apt.
+		local auto
+		local -a packages=("${want[@]}" "${same[@]}") saved=()
+		if auto=$(apt-mark showauto "${packages[@]%%=*}"); then
+			if [[ -n $auto ]]; then mapfile -t saved <<<"$auto"; fi
+		else
+			mark_warning=1
+		fi
+		dpkg --configure -a
+		# Name the packages that are right already, too: otherwise apt may
+		# refuse when they need exactly this version of the others.
+		apt-get -o DPkg::Lock::Timeout=300 install -y --no-remove --allow-downgrades --only-upgrade "$@" "${same[@]}" || return $?
+		if (( ${#saved[@]} )); then
+			apt-mark auto "${saved[@]}" || mark_warning=1
+		fi ;;
+	esac
+}
+
+pins=/etc/apt/preferences.d/00aurora-graphics-back
+locks=/etc/dnf/versionlock.toml
+note='aurora-graphics-back: keep the previous graphics driver'
+
+unblock() {
+	case $system in
+	fedora)
+		# Drop our own entries only, each from [[packages]] to the next one.
+		[[ -f $locks ]] || return 0
+		awk -v note="$note" '
+			function flush() { if (!index(entry, note)) printf "%s", entry; entry = "" }
+			/^\[\[packages\]\]/ { flush() }
+			{ entry = entry $0 "\n" }
+			END { flush() }' "$locks" >"$locks.new" && cat "$locks.new" >"$locks"
+		rm -f "$locks.new" ;;
+	arch) sed -i "/^# $note\$/,+1d" /etc/pacman.conf ;;
+	*) rm -f "$pins" ;;
+	esac
+}
+
+# block 'PACKAGE=VERSION [VERSION]'...: keep exactly these versions away.
+block() {
+	local pair version
+	case $system in
+	fedora)
+		# "dnf versionlock exclude" only takes versions a feed still offers,
+		# and says yes to others too. So write its entries and ask dnf.
+		# One entry for each package: two entries would allow each other's version.
+		local listed expect
+		[[ -s $locks ]] || printf 'version = "1.0"\n' >"$locks"
+		for pair; do
+			printf '\n[[packages]]\nname = "%s"\ncomment = "%s"\n' "${pair%%=*}" "$note"
+			for version in ${pair#*=}; do
+				printf '\n[[packages.conditions]]\nkey = "evr"\ncomparator = "!="\nvalue = "%s"\n' "$version"
+			done
+		done >>"$locks"
+		listed=$(dnf versionlock list 2>/dev/null)
+		for pair; do
+			expect="Package name: ${pair%%=*}"
+			for version in ${pair#*=}; do expect+=$'\n'"evr != $version"; done
+			[[ $listed == *"$expect"* ]] || return 1
+		done ;;
+	arch)
+		# pacman can only hold a package, not one version of it.
+		sed -i "0,/^\[options\]/s//[options]\n# $note\nIgnorePkg = ${*%%=*}/" /etc/pacman.conf &&
+			grep -qxF "# $note" /etc/pacman.conf ;;
+	*)
+		for pair; do
+			for version in ${pair#*=}; do
+				printf '%s\n' "Explanation: $note" "Package: ${pair%%=*}" \
+					"Pin: version $version" 'Pin-Priority: -1' ''
+			done
+		done >"$pins" ;;
+	esac
+}
+
+# The packages' own setup refuses an older Flatpak driver, so name the exact one.
+flatpak_back() {
+	command -v flatpak >/dev/null || return 0
+	local ref url rev dir rc=0
+	url=$(flatpak remotes --system --columns=name,url 2>/dev/null | awk '$1 == "aurora-gl" {print $2}')
+	[[ $url == file://* ]] || return 0
+	while read -r ref; do
+		[[ -n $ref ]] || continue
+		ref=runtime/$ref
+		dir=$(flatpak info --system --show-location "$ref") || { rc=1; continue; }
+		[[ $(cat "$dir/files/.aurora-mesa-commit" 2>/dev/null) != "$MESA_COMMIT" ]] || continue
+		rev=$(cat "${url#file://}/refs/heads/$ref" 2>/dev/null)
+		[[ $rev =~ ^[0-9a-f]{64}$ ]] || { rc=1; continue; }
+		flatpak update --system --noninteractive -y --no-deps --no-related --commit="$rev" "$ref" >/dev/null || rc=1
+		dir=$(flatpak info --system --show-location "$ref") &&
+			[[ $(cat "$dir/files/.aurora-mesa-commit" 2>/dev/null) == "$MESA_COMMIT" ]] || rc=1
+	done < <(flatpak list --system --runtime --columns=ref | grep '^org\.freedesktop\.Platform\.GL\.aurora/')
+	return $rc
+}
+
+main() {
+	local system old new name sum file have work rc mark_warning=0
+	local -a want=() same=() paths=() bad=()
+	(( EUID == 0 )) || die 'please run it with sudo.'
+	detect
+	case ${1-} in
+	'') ;;
+	forward)
+		unblock
+		say 'The new graphics driver is allowed again. It comes with your next normal update.'
+		exit 0 ;;
+	*) die "unknown word: $1" ;;
+	esac
+
+	work=$(mktemp -d /var/tmp/aurora-graphics-back.XXXXXX) || die 'no room for the download.'
+	# shellcheck disable=SC2064
+	trap "rm -rf '$work'" EXIT
+	chmod 755 "$work"
+
+	while read -r on name old new sum file; do
+		[[ $on == "$system" ]] || continue
+		have=$(version_of "$name")
+		[[ -n $have ]] || continue
+		if ! newer "$have" "$old" && settled "$name"; then
+			bad+=("$name=$new")
+			[[ $have != "$old" ]] || same+=("$name=$old")
+			continue
+		fi
+		# Another version than the one of the update is blocked as well.
+		if newer "$have" "$old" && [[ $have != "$new" ]]; then new="$new $have"; fi
+		bad+=("$name=$new")
+		want+=("$name=$old")
+		say "Fetching $name"
+		curl -fsSL --retry 3 -o "$work/$file" "$BASE/$file" || die "the download of $file failed. Is the network up? Nothing was changed."
+		sha256sum --status -c - <<<"$sum  $work/$file" || die "$file isn't the file it should be. Nothing was changed."
+		paths+=("$work/$file")
+	done <<<"$FILES"
+
+	if (( ${#bad[@]} )); then
+		unblock
+		block "${bad[@]}" || say "Note: the new driver could not be blocked. Don't install updates until we write."
+	fi
+	if (( ${#want[@]} )); then
+		say 'Putting the previous graphics driver back. This can take a few minutes.'
+		change "${paths[@]}" >"$work/log" 2>&1 </dev/null
+		rc=$?
+		if (( mark_warning )); then
+			say 'Warning: could not preserve APT automatic installation marks. Check them before removing any packages.'
+		fi
+		for name in "${want[@]}" "${same[@]}"; do
+			[[ $(version_of "${name%%=*}") == "${name#*=}" ]] && settled "${name%%=*}" || rc=1
+		done
+		(( rc == 0 )) || { unblock; tail -n 20 "$work/log" >&2; die 'the package manager refused. See the lines above.'; }
+	else
+		say 'The graphics packages are already the previous ones.'
+	fi
+	flatpak_back || say 'Note: apps from Flathub may still use the new driver.'
+	say '' 'Done. Please restart now:  sudo reboot'
+	if [[ $system == arch ]]; then
+		say 'Your updates skip the graphics driver from now on. When we write that a repair is out,'
+		say 'run the same line again with  -s forward  at the end, then update.'
+	else
+		say 'Updates are fine: they skip the version that made trouble and bring a later one.'
+	fi
+}
+
+main "$@"
