@@ -183,23 +183,53 @@ block() {
 	esac
 }
 
-# The packages' own setup refuses an older Flatpak driver, so name the exact one.
+# Downgrading aurora-flatpak-gl replaces its local OSTree repo with an older
+# unrelated commit, so flatpak update can leave installed 25.08 / 26.08
+# branches on the newer driver. Remove each stale branch and install it again
+# from its downgraded local remote, preserving its Flatpak pin.
 flatpak_back() {
 	command -v flatpak >/dev/null || return 0
-	local ref url rev dir rc=0
-	url=$(flatpak remotes --system --columns=name,url 2>/dev/null | awk '$1 == "aurora-gl" {print $2}')
-	[[ $url == file://* ]] || return 0
-	while read -r ref; do
-		[[ -n $ref ]] || continue
+	local ref origin url rev dir pinned rc=0
+	local -A remote_urls=()
+	while read -r origin url; do
+		[[ $origin == aurora-gl || $origin == aurora-gl-x86_64 ]] || continue
+		[[ $url == file://* ]] || continue
+		remote_urls[$origin]=$url
+	done < <(flatpak remotes --system --columns=name,url 2>/dev/null)
+	(( ${#remote_urls[@]} )) || return 0
+	while read -r ref origin; do
+		[[ $ref == org.freedesktop.Platform.GL.aurora/* ]] || continue
+		url=${remote_urls[$origin]:-}
+		[[ -n $url ]] || continue
 		ref=runtime/$ref
 		dir=$(flatpak info --system --show-location "$ref") || { rc=1; continue; }
-		[[ $(cat "$dir/files/.aurora-mesa-commit" 2>/dev/null) != "$MESA_COMMIT" ]] || continue
 		rev=$(cat "${url#file://}/refs/heads/$ref" 2>/dev/null)
 		[[ $rev =~ ^[0-9a-f]{64}$ ]] || { rc=1; continue; }
-		flatpak update --system --noninteractive -y --no-deps --no-related --commit="$rev" "$ref" >/dev/null || rc=1
+		if [[ $(cat "$dir/files/.aurora-mesa-commit" 2>/dev/null) == "$MESA_COMMIT" ]] &&
+			[[ $(flatpak info --system --show-commit "$ref" 2>/dev/null) == "$rev" ]]; then
+			continue
+		fi
+		pinned=0
+		if flatpak pin --system 2>/dev/null | grep -Fxq "$ref"; then
+			pinned=1
+			flatpak pin --system --remove "$ref" >/dev/null 2>&1 || true
+		fi
+		if ! flatpak uninstall --system --noninteractive -y "$ref" >/dev/null; then
+			(( pinned )) && flatpak pin --system "$ref" >/dev/null 2>&1 || true
+			rc=1
+			continue
+		fi
+		if ! flatpak install --system --noninteractive -y --no-deps --no-related "$origin" "$ref" >/dev/null; then
+			rc=1
+			continue
+		fi
+		if (( pinned )); then
+			flatpak pin --system "$ref" >/dev/null 2>&1 || rc=1
+		fi
 		dir=$(flatpak info --system --show-location "$ref") &&
-			[[ $(cat "$dir/files/.aurora-mesa-commit" 2>/dev/null) == "$MESA_COMMIT" ]] || rc=1
-	done < <(flatpak list --system --runtime --columns=ref | grep '^org\.freedesktop\.Platform\.GL\.aurora/')
+			[[ $(cat "$dir/files/.aurora-mesa-commit" 2>/dev/null) == "$MESA_COMMIT" ]] &&
+			[[ $(flatpak info --system --show-commit "$ref" 2>/dev/null) == "$rev" ]] || rc=1
+	done < <(flatpak list --system --runtime --columns=ref,origin 2>/dev/null)
 	return $rc
 }
 
